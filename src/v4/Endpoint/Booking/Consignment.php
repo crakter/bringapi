@@ -19,6 +19,8 @@ final class Consignment
     /**
      * @param list<Package>           $packages
      * @param \DateTimeInterface|null $shippingDateTime defaults to now
+     * @param Address|null            $importer         parties.importer, see customs information
+     * @param Address|null            $exporter         parties.exporter, see customs information
      */
     public function __construct(
         public readonly BookingProduct $product,
@@ -27,6 +29,9 @@ final class Consignment
         public readonly array $packages,
         public readonly ?string $correlationId = null,
         ?\DateTimeInterface $shippingDateTime = null,
+        public readonly ?CustomsInformation $customsInformation = null,
+        public readonly ?Address $importer = null,
+        public readonly ?Address $exporter = null,
     ) {
         $this->shippingDateTime = $shippingDateTime ?? new \DateTimeImmutable();
     }
@@ -43,8 +48,17 @@ final class Consignment
             ],
             'packages' => array_map(static fn (Package $p): array => $p->toArray(), $this->packages),
         ];
+        if ($this->importer !== null) {
+            $a['parties']['importer'] = $this->importer->toArray();
+        }
+        if ($this->exporter !== null) {
+            $a['parties']['exporter'] = $this->exporter->toArray();
+        }
         if ($this->correlationId !== null) {
             $a['correlationId'] = $this->correlationId;
+        }
+        if ($this->customsInformation !== null) {
+            $a['customsInformation'] = $this->customsInformation->toArray();
         }
 
         return $a;

@@ -8,6 +8,10 @@ use Bring\Api\Enum\Country;
 
 final class Address
 {
+    /**
+     * @param string|null $vatNumber         organisation/VAT number (Booking API parties, e.g. the customs importer)
+     * @param string|null $declarationNumber import/export declaration reference number (Booking API parties)
+     */
     public function __construct(
         public readonly string $name,
         public readonly string $addressLine,
@@ -18,6 +22,8 @@ final class Address
         public readonly ?string $reference = null,
         public readonly ?string $additionalAddressInfo = null,
         public readonly ?Contact $contact = null,
+        public readonly ?string $vatNumber = null,
+        public readonly ?string $declarationNumber = null,
     ) {
     }
 
@@ -39,6 +45,12 @@ final class Address
         }
         if ($this->additionalAddressInfo !== null) {
             $a['additionalAddressInfo'] = $this->additionalAddressInfo;
+        }
+        if ($this->vatNumber !== null) {
+            $a['vatNumber'] = $this->vatNumber;
+        }
+        if ($this->declarationNumber !== null) {
+            $a['declarationNumber'] = $this->declarationNumber;
         }
         if ($this->contact !== null) {
             $a['contact'] = $this->contact->toArray();

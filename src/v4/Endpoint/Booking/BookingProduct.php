@@ -12,11 +12,13 @@ final class BookingProduct
     /**
      * @param Product                 $id
      * @param list<AdditionalService> $additionalServices
-     * @param array<string, mixed>    $customsDeclaration  free-form customs payload (Bring schema varies by product)
+     * @param array<string, mixed>    $customsDeclaration  deprecated: product.customsDeclaration is not part of
+     *                                                     Bring's schema; use {@see Consignment::$customsInformation}
      */
     public function __construct(
         public readonly Product $id,
         public readonly array $additionalServices = [],
+        /** @deprecated use {@see Consignment::$customsInformation} (Bring: BOOK-INPUT-099) */
         public readonly array $customsDeclaration = [],
     ) {
     }
