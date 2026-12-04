@@ -11,8 +11,14 @@ use Bring\Api\Http\Transport;
 /**
  * Reports API — https://developer.bring.com/api/reports/.
  *
- * Bring's documented rate limit is 20 concurrent requests per customer; the
- * library does not enforce this — callers should pace their own polling.
+ * Rate limiting (since 17 June 2024) applies to creating reports
+ * ({@see generate()}): each user may have at most 20 report requests in
+ * progress at once and must wait for one to finish before creating another,
+ * and repeating identical requests in a short time is throttled too. Either
+ * way Bring answers HTTP 429 at once; the default retry decorator retries
+ * a few times before it surfaces as a
+ * {@see \Bring\Api\Exception\BringApiException}. The library does not
+ * enforce these limits; pace report creation yourself.
  */
 final class ReportsApi
 {
