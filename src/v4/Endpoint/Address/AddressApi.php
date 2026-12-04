@@ -75,6 +75,20 @@ final class AddressApi
     }
 
     /**
+     * Validate an address. Pass a structured {@see AddressQuery} (its
+     * postal code is required here) or a one-line address with a comma
+     * between the address and the postal code part, e.g.
+     * "storgata 5, 1723 Sarpsborg" or "Postboks 100, 1556 Son".
+     *
+     * An address that does not validate is not an error: check
+     * {@see AddressValidationResult::$valid}, its reasons and suggestions.
+     */
+    public function validate(Country $country, AddressQuery|string $address): AddressValidationResult
+    {
+        return $this->transport->send(new AddressValidationEndpoint($country, $address));
+    }
+
+    /**
      * Streets and places matching a name, for a street/place input with a
      * separate house number input (see {@see streetNumbers()}). Narrow a
      * complete name with ", city" or ", postal code", e.g. "storgata, son".
