@@ -249,4 +249,28 @@ final class PriceRequestTest extends TestCase
             self::assertArrayNotHasKey($field, $c);
         }
     }
+
+    public function testPackagesCarryDecimalsAndCargoMeasurements(): void
+    {
+        // As in the "Multiple packages, mixed measurements" request example,
+        // plus the cargo-only fields of the Package schema.
+        $c = self::consignment((new PriceRequest(
+            fromCountry: Country::NO,
+            fromPostalCode: '1555',
+            toCountry: Country::NO,
+            toPostalCode: '0173',
+            packages: [
+                ['weightInGrams' => 250, 'length' => 25, 'width' => 20.5, 'height' => 10.5],
+                ['weightInGrams' => 442, 'volume' => 34.5],
+                ['weightInGrams' => 120000.5, 'numberOfPallets' => 2, 'loadMeter' => 0.8, 'nonStackable' => true, 'volumeSpecial' => false],
+            ],
+            products: [Product::CARGO_GROUPAGE],
+        ))->toJsonBody());
+
+        self::assertSame([
+            ['id' => '1', 'grossWeight' => 250, 'length' => 25, 'width' => 20.5, 'height' => 10.5],
+            ['id' => '2', 'grossWeight' => 442, 'volume' => 34.5],
+            ['id' => '3', 'grossWeight' => 120000.5, 'volumeSpecial' => false, 'nonStackable' => true, 'numberOfPallets' => 2, 'loadMeter' => 0.8],
+        ], $c['packages']);
+    }
 }

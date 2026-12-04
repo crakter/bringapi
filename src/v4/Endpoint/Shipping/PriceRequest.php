@@ -23,7 +23,9 @@ final class PriceRequest
     /**
      * @param list<Product>           $products             at least one: Bring prices only the services asked for
      * @param list<AdditionalService> $additional
-     * @param array<int, array{weightInGrams:int, length?:int, width?:int, height?:int}> $packages at least one
+     * @param array<int, array{weightInGrams:int|float, length?:int|float, width?:int|float, height?:int|float, volume?:int|float, volumeSpecial?:bool, nonStackable?:bool, numberOfPallets?:int, loadMeter?:int|float}> $packages
+     *        at least one; weight in grams, dimensions in cm, volume in dm³. Cargo services (5100, 5300,
+     *        9100) need the weight and one of volume, loadMeter, the dimensions or numberOfPallets.
      * @param int|null                $numberOfAlternativeDeliveryDates alternative delivery dates to suggest, 0-9 (needs withExpectedDelivery)
      * @param bool                    $withEstimatedDeliveryTime        arrival time window at the pickup point, for the services that have one
      * @param bool                    $withEnvironmentalData            fossil-free/electric share per transport leg
@@ -73,8 +75,8 @@ final class PriceRequest
             throw new InvalidArgumentException('PriceRequest: at least one package must be provided.');
         }
         foreach ($packages as $i => $pkg) {
-            if ($pkg['weightInGrams'] < 1) {
-                throw new InvalidArgumentException(sprintf('PriceRequest: packages[%d].weightInGrams must be a positive integer.', $i));
+            if ($pkg['weightInGrams'] <= 0) {
+                throw new InvalidArgumentException(sprintf('PriceRequest: packages[%d].weightInGrams must be positive.', $i));
             }
         }
         if ($numberOfAlternativeDeliveryDates !== null && ($numberOfAlternativeDeliveryDates < 0 || $numberOfAlternativeDeliveryDates > 9)) {
@@ -110,10 +112,12 @@ final class PriceRequest
     {
         $packages = [];
         foreach (array_values($this->packages) as $i => $pkg) {
-            $package = ['id' => (string) ($i + 1), 'grossWeight' => (int) $pkg['weightInGrams']];
-            foreach (['length', 'width', 'height'] as $dimension) {
-                if (isset($pkg[$dimension])) {
-                    $package[$dimension] = (int) $pkg[$dimension];
+            // The schema types weight, dimensions, volume and load meters as
+            // numbers, so decimals are sent as they are.
+            $package = ['id' => (string) ($i + 1), 'grossWeight' => $pkg['weightInGrams']];
+            foreach (['length', 'width', 'height', 'volume', 'volumeSpecial', 'nonStackable', 'numberOfPallets', 'loadMeter'] as $field) {
+                if (isset($pkg[$field])) {
+                    $package[$field] = $pkg[$field];
                 }
             }
             $packages[] = $package;
