@@ -179,6 +179,21 @@ final class AddressApiTest extends TestCase
         new PostalCodeFilter(postalCodeType: PostalCodeType::UNKNOWN);
     }
 
+    public function testMailboxDeliveryDates(): void
+    {
+        // Example "Mailbox delivery dates".
+        $client = new RecordingClient([self::json('{"delivery_dates":["2023-02-06","2023-02-08","2023-02-10","2023-02-14","2023-02-16","2023-02-20"]}')]);
+
+        $resp = self::api($client)->address()->mailboxDeliveryDates(Country::NO, '1555');
+
+        self::assertSame(
+            'https://api.bring.com/address/api/NO/postal-codes/1555/mailbox-delivery-dates',
+            (string) $client->lastRequest()->getUri(),
+        );
+        self::assertCount(6, $resp->deliveryDates);
+        self::assertSame('2023-02-06', $resp->deliveryDates[0]->format('Y-m-d'));
+    }
+
     public function testSuggestionsSendsQParameter(): void
     {
         $client = new RecordingClient([self::json(self::SUGGESTIONS)]);

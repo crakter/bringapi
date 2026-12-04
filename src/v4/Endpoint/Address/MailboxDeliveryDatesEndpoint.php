@@ -9,7 +9,12 @@ use Bring\Api\Enum\Country;
 use Bring\Api\Http\HttpMethod;
 
 /**
- * GET https://api.bring.com/address/api/{country}/postal-codes/{postal-code}/mailbox-delivery-dates
+ * GET https://api.bring.com/address/api/{country-code}/postal-codes/{postal-code}/mailbox-delivery-dates
+ *
+ * Norwegian postal codes only; other countries get
+ * INVALID_MAILBOX_DELIVERY_COUNTRY. Unlike the other Postal Code API
+ * paths, Bring's spec gives the country code of this one in upper case
+ * ("NO"), so it is sent that way.
  *
  * @extends AbstractJsonEndpoint<MailboxDeliveryDatesResponse>
  */
@@ -32,7 +37,7 @@ final class MailboxDeliveryDatesEndpoint extends AbstractJsonEndpoint
     {
         return sprintf(
             'https://api.bring.com/address/api/%s/postal-codes/%s/mailbox-delivery-dates',
-            strtolower($this->country->value),
+            $this->country->value,
             rawurlencode($this->postalCode),
         );
     }
