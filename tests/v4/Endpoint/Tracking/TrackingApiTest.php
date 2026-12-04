@@ -13,6 +13,7 @@ use Bring\Api\Endpoint\Tracking\TrackEndpoint;
 use Bring\Api\Endpoint\Tracking\TrackingApi;
 use Bring\Api\Endpoint\Tracking\TrackingResponse;
 use Bring\Api\Enum\Language;
+use Bring\Api\Enum\TrackingEventStatus;
 use Bring\Api\Exception\BringApiException;
 use Bring\Api\Exception\InvalidArgumentException;
 use Bring\Api\Tests\Support\RecordingClient;
@@ -27,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(TrackedConsignment::class)]
 #[CoversClass(TrackingResponse::class)]
 #[CoversClass(TrackEndpoint::class)]
+#[CoversClass(TrackingEventStatus::class)]
 final class TrackingApiTest extends TestCase
 {
     private const LINK = 'api/parcel-hub/signature?consignmentItemNumber=TESTPACKAGEDELIVERED&imageName=imageName';
@@ -46,6 +48,12 @@ final class TrackingApiTest extends TestCase
 
         $latest = $resp->latestEvent();
         self::assertNotNull($latest);
+        self::assertSame('The shipment has been delivered.', $latest->description);
+        self::assertSame('DELIVERED', $latest->status);
+        self::assertSame(TrackingEventStatus::DELIVERED, $latest->eventStatus());
+        self::assertEquals(new \DateTimeImmutable('2010-09-30T17:45:25+02:00'), $latest->dateIso);
+        self::assertSame(TrackingEventStatus::TRANSPORT_TO_RECIPIENT, $package->events[1]->eventStatus());
+        self::assertSame(TrackingEventStatus::IN_TRANSIT, $package->events[2]->eventStatus());
         self::assertSame('OSLO', $package->events[1]->city);
         self::assertSame('NO', $package->events[1]->countryCode);
     }
@@ -66,6 +74,14 @@ final class TrackingApiTest extends TestCase
         // Events without a signature carry {"name": ""} and no linkToImage.
         self::assertNull($events[1]->signatureLink);
         self::assertNull($events[1]->recipientSignatureName);
+    }
+
+    public function testUnknownOrMissingStatusMapsToUnknown(): void
+    {
+        self::assertSame(TrackingEventStatus::UNKNOWN, TrackedEvent::fromArray(['status' => 'SOMETHING_NEW'])->eventStatus());
+        self::assertSame(TrackingEventStatus::UNKNOWN, TrackedEvent::fromArray([])->eventStatus());
+        self::assertSame('SOMETHING_NEW', TrackedEvent::fromArray(['status' => 'SOMETHING_NEW'])->status);
+        self::assertSame(TrackingEventStatus::READY_FOR_PICKUP, TrackingEventStatus::fromApi('ready_for_pickup '));
     }
 
     public function testEmptyLinkToImageMeansNoSignature(): void

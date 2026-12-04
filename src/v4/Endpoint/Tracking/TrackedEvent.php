@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Bring\Api\Endpoint\Tracking;
 
+use Bring\Api\Enum\TrackingEventStatus;
+
 final class TrackedEvent
 {
     public function __construct(
         public readonly ?\DateTimeImmutable $dateIso,
         public readonly string $description,
+        /** Bring's raw event status, e.g. "DELIVERED"; see {@see eventStatus()} for the enum. */
         public readonly ?string $status,
         public readonly ?string $city,
         public readonly ?string $countryCode,
@@ -29,6 +32,15 @@ final class TrackedEvent
          */
         public readonly ?string $recipientSignatureName = null,
     ) {
+    }
+
+    /**
+     * {@see $status} as an enum; statuses Bring adds later, and a missing
+     * status, map to {@see TrackingEventStatus::UNKNOWN}.
+     */
+    public function eventStatus(): TrackingEventStatus
+    {
+        return TrackingEventStatus::fromApi($this->status);
     }
 
     /** @param array<mixed, mixed> $a */

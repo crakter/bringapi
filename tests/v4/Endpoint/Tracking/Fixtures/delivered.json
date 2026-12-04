@@ -21,6 +21,8 @@
      "weightInKgs": 16.5,
      "eventSet": [
       {
+       "description": "The shipment has been delivered.",
+       "status": "DELIVERED",
        "recipientSignature": {
         "name": "HOME OWNER",
         "linkToImage": "api/parcel-hub/signature?consignmentItemNumber=TESTPACKAGEDELIVERED&imageName=imageName"
@@ -31,11 +33,15 @@
        "city": "",
        "countryCode": "",
        "country": "",
-       "displayTime": "",
+       "displayTime": "17.45",
        "consignmentEvent": false,
-       "insignificant": false
+       "insignificant": false,
+       "dateIso": "2010-09-30T17:45:25.000+02:00",
+       "displayDate": "30.09.2010"
       },
       {
+       "description": "The shipment has been loaded for delivery.",
+       "status": "TRANSPORT_TO_RECIPIENT",
        "recipientSignature": {
         "name": ""
        },
@@ -45,11 +51,15 @@
        "city": "OSLO",
        "countryCode": "NO",
        "country": "Norway",
-       "displayTime": "",
+       "displayTime": "16.48",
        "consignmentEvent": false,
-       "insignificant": false
+       "insignificant": false,
+       "dateIso": "2010-09-30T16:48:57.000+02:00",
+       "displayDate": "30.09.2010"
       },
       {
+       "description": "The shipment has been handed in at terminal and forwarded.",
+       "status": "IN_TRANSIT",
        "recipientSignature": {
         "name": ""
        },
@@ -59,9 +69,11 @@
        "city": "OSLO",
        "countryCode": "NO",
        "country": "Norway",
-       "displayTime": "",
+       "displayTime": "08.27",
        "consignmentEvent": false,
-       "insignificant": false
+       "insignificant": false,
+       "dateIso": "2010-09-30T08:27:08.000+02:00",
+       "displayDate": "30.09.2010"
       }
      ],
      "additionalServiceSet": [
