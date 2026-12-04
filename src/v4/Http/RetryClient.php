@@ -23,16 +23,26 @@ use Psr\Log\NullLogger;
  *   - HTTP 429 (Too Many Requests) — honours Retry-After
  *   - HTTP 502/503/504
  *
- * Idempotency: retries every request regardless of method. Bring's POST
- * endpoints (booking, pickup, modify-delivery) are guarded server-side by
- * correlationId / consignment dedup; the alternative — failing fast on
- * transient 503s during a booking — is worse than a duplicate write that
- * Bring rejects with a clear error code.
+ * Idempotency: POST and PATCH are not idempotent, and Bring documents no
+ * server-side de-duplication for them — a booking retried after a 500 or a
+ * read timeout may book the shipment twice. For those methods only 429 and
+ * 503 are retried (Bring turned the request away before acting on it);
+ * other errors and transport failures are surfaced at once. Pass
+ * retryUnsafeMethods: true to retry them like GET anyway.
  */
 final class RetryClient implements ClientInterface
 {
     /** HTTP statuses that should trigger another attempt. */
     public const DEFAULT_RETRY_STATUSES = [408, 425, 429, 500, 502, 503, 504];
+
+    /**
+     * Statuses that are safe to retry for a non-idempotent request: the
+     * server refused it before doing any work.
+     */
+    public const UNSAFE_METHOD_RETRY_STATUSES = [429, 503];
+
+    /** Methods that may change state when repeated. */
+    private const UNSAFE_METHODS = ['POST', 'PATCH'];
 
     /** @param list<int> $retryStatuses */
     public function __construct(
@@ -42,6 +52,7 @@ final class RetryClient implements ClientInterface
         private readonly BackoffStrategy $backoff = new ExponentialBackoff(),
         private readonly Sleeper $sleeper = new SystemSleeper(),
         ?LoggerInterface $logger = null,
+        private readonly bool $retryUnsafeMethods = false,
     ) {
         if ($maxAttempts < 1) {
             throw new \InvalidArgumentException('RetryClient: maxAttempts must be >= 1.');
@@ -50,6 +61,12 @@ final class RetryClient implements ClientInterface
     }
 
     private LoggerInterface $logger;
+
+    /** The client this decorator wraps. */
+    public function inner(): ClientInterface
+    {
+        return $this->inner;
+    }
 
     #[\Override]
     public function sendRequest(RequestInterface $request): ResponseInterface
@@ -82,7 +99,7 @@ final class RetryClient implements ClientInterface
                 // attempts on permanent failures.
                 if ($e instanceof \GuzzleHttp\Exception\BadResponseException) {
                     $response = $e->getResponse();
-                    if (!in_array($response->getStatusCode(), $this->retryStatuses, true)) {
+                    if (!$this->isRetryableStatus($request, $response->getStatusCode())) {
                         throw $e;
                     }
                     $lastResponse = $response;
@@ -102,7 +119,9 @@ final class RetryClient implements ClientInterface
                 $lastException = $e;
                 $lastResponse = null;
                 $response = null;
-                if ($attempt >= $this->maxAttempts) {
+                // The request may have reached Bring before the connection
+                // failed; repeating a booking could book it twice.
+                if ($attempt >= $this->maxAttempts || !$this->isRetryableMethod($request)) {
                     throw $e;
                 }
                 $this->sleeper->sleepSeconds($this->backoff->delaySeconds($attempt));
@@ -113,7 +132,7 @@ final class RetryClient implements ClientInterface
                 continue;
             }
 
-            if (!in_array($response->getStatusCode(), $this->retryStatuses, true)) {
+            if (!$this->isRetryableStatus($request, $response->getStatusCode())) {
                 return $response;
             }
 
@@ -137,6 +156,22 @@ final class RetryClient implements ClientInterface
             return $lastResponse;
         }
         throw $lastException ?? new \RuntimeException('RetryClient: exhausted retries with no response.');
+    }
+
+    private function isRetryableMethod(RequestInterface $request): bool
+    {
+        return $this->retryUnsafeMethods
+            || !in_array(strtoupper($request->getMethod()), self::UNSAFE_METHODS, true);
+    }
+
+    private function isRetryableStatus(RequestInterface $request, int $status): bool
+    {
+        if (!in_array($status, $this->retryStatuses, true)) {
+            return false;
+        }
+
+        return $this->isRetryableMethod($request)
+            || in_array($status, self::UNSAFE_METHOD_RETRY_STATUSES, true);
     }
 
     /**

@@ -254,7 +254,7 @@ abstract class Base
     }
 
     /**
-     * Sets the Header to say we want XLS back from Bring API
+     * Sets the Header to say we want an Excel (.xlsx) file back from Bring API
      * @return ClientsInterface All clients must implement ClientsInterface
      */
     public function setReturnXls(): self
@@ -404,7 +404,7 @@ abstract class Base
 
                 return json_encode($xml);
             case ReturnFileTypes::XLS:
-                $tmpFile = tempnam(sys_get_temp_dir(), 'BringApi') ?: sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'bringapi_' . bin2hex(random_bytes(8)) . '.xls';
+                $tmpFile = tempnam(sys_get_temp_dir(), 'BringApi') ?: sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'bringapi_' . bin2hex(random_bytes(8)) . '.xlsx';
                 file_put_contents($tmpFile, (string) $this->getResponse()->getBody());
                 if (!class_exists(PhpSpreadsheetIOFactory::class) && !class_exists(\PHPExcel_IOFactory::class)) {
                     @unlink($tmpFile);
@@ -672,6 +672,38 @@ abstract class Base
         $this->setResponse($request);
 
         return $this;
+    }
+
+    /**
+     * Move the legacy `testIndicator` body flag into the X-Bring-Test-Indicator
+     * HTTP header.
+     *
+     * Bring stopped honouring the payload flag on 12 October 2026 for the
+     * Booking and Pickup APIs ("We are discontinuing support for marking test
+     * orders in the request payload. Use the dedicated HTTP header
+     * (X-Bring-Test-Indicator) for this instead."; BOOK-INPUT-030). A payload
+     * flag alone would therefore create a REAL, invoiced order.
+     *
+     * The flag is removed from the payload; when it is true the header is set
+     * to "true", otherwise any header left over from a previous send() is
+     * removed so production calls never carry it.
+     *
+     * @param  array<array-key, mixed> $payload entity payload, as produced by ApiEntityInterface::toArray()
+     * @return array<array-key, mixed> the payload without the testIndicator key
+     */
+    protected function moveTestIndicatorToHeader(array $payload): array
+    {
+        // Accept the loose values the magic setters allow (1, "1", "true", ...).
+        $isTest = filter_var($payload['testIndicator'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        unset($payload['testIndicator']);
+
+        if ($isTest) {
+            $this->setHeader('X-Bring-Test-Indicator', 'true');
+        } else {
+            unset($this->options['headers']['X-Bring-Test-Indicator']);
+        }
+
+        return $payload;
     }
 
     /**

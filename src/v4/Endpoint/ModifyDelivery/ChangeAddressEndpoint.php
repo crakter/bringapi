@@ -8,7 +8,7 @@ use Bring\Api\Endpoint\AbstractJsonEndpoint;
 use Bring\Api\Http\HttpMethod;
 
 /**
- * POST https://www.mybring.com/modifydelivery/api/change-address
+ * POST https://www.mybring.com/modify-delivery/modifications/address
  *
  * @extends AbstractJsonEndpoint<ModifyDeliveryResponse>
  */
@@ -27,7 +27,7 @@ final class ChangeAddressEndpoint extends AbstractJsonEndpoint
     #[\Override]
     protected function baseUri(): string
     {
-        return 'https://www.mybring.com/modifydelivery/api/change-address';
+        return ModifyDeliveryApi::BASE_URL . '/modifications/address';
     }
 
     /** @return array<mixed, mixed>|null */

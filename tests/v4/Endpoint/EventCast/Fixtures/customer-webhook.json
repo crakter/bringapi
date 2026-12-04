@@ -1,0 +1,23 @@
+{
+  "id": "6e5ee30a-1419-4cdf-b63d-e75fbd83720f",
+  "customerNumber": "123456789",
+  "eventSet": [
+    "DELIVERED",
+    "DELIVERY_CHANGED",
+    "PRE_NOTIFIED"
+  ],
+  "webhookConfiguration": {
+    "webhookUrl": "https://example.com",
+    "contentType": "application/json",
+    "headers": [
+      {
+        "key": "x-protection-header"
+      },
+      {
+        "key": "x-required-company-header"
+      }
+    ]
+  },
+  "created": "2024-05-22T07:42:13.86645",
+  "expiry": "2025-05-22T07:42:13.86645"
+}

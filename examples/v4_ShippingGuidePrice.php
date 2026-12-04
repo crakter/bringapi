@@ -33,12 +33,19 @@ $request = new PriceRequest(
 try {
     $resp = $bring->shippingGuide()->price($request);
     foreach ($resp->products as $p) {
+        // Bring answers 200 and reports a service it cannot price per service.
+        foreach ($p->errors as $error) {
+            printf("%-6s  %s: %s\n", $p->productId, $error->errorCode ?? $error->code, $error->description);
+        }
+        if ($p->errors !== []) {
+            continue;
+        }
         printf(
-            "%-30s  %7.2f %s  (delivery: %d days)\n",
+            "%-6s  %7.2f %s  (delivery: %s)\n",
             $p->productId,
             $p->priceWithVat ?? 0.0,
             $p->currency ?? 'NOK',
-            $p->expectedDeliveryDays ?? 0,
+            $p->expectedDelivery?->formattedExpectedDeliveryDate ?? 'unknown',
         );
     }
 } catch (BringException $e) {

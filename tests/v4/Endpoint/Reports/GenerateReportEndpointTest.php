@@ -15,11 +15,29 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(GenerateReportEndpoint::class)]
 final class GenerateReportEndpointTest extends TestCase
 {
+    /** The documented 202 response of "Generate a report". */
+    private const ACCEPTED_BODY = '{"statusUrl":"https://www.mybring.com/reports/api/report/db285042-6e8d-4563-94ca-eb1100706a73/status/"}';
+
     private function client(): RecordingClient
     {
         return new RecordingClient([
-            new Response(200, ['Content-Type' => 'application/json'], '{"reportId":"abc"}'),
+            new Response(202, ['Content-Type' => 'application/json'], self::ACCEPTED_BODY),
         ]);
+    }
+
+    public function testReportIdIsTakenFromTheStatusUrl(): void
+    {
+        // Bring's 202 body only carries statusUrl; there is no reportId key.
+        $client = $this->client();
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        $response = $api->reports()->generate('PARCELS_NORWAY-00012341234', 'PARCELS_COMPLETE_STATUS');
+
+        self::assertSame('db285042-6e8d-4563-94ca-eb1100706a73', $response->reportId);
+        self::assertSame(
+            'https://www.mybring.com/reports/api/report/db285042-6e8d-4563-94ca-eb1100706a73/status/',
+            $response->statusUrl,
+        );
     }
 
     public function testUsesGetNotPost(): void
@@ -81,5 +99,27 @@ final class GenerateReportEndpointTest extends TestCase
         self::assertStringContainsString('onlyProcessed=false', $uri);
         self::assertStringNotContainsString('includeSpecification=1', $uri);
         self::assertStringNotContainsString('onlyProcessed=0', $uri);
+    }
+
+    public function testDateParametersAreFormattedAsDdMmYyyy(): void
+    {
+        // Bring documents date report parameters as "Format: DD.MM.YYYY".
+        // Regression: http_build_query silently dropped DateTime objects, so
+        // fromDate/toDate never reached Bring.
+        $client = $this->client();
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        $api->reports()->generate(
+            'PARCELS_NORWAY-00012341234',
+            'PARCELS_COMPLETE_STATUS',
+            [
+                'fromDate' => new \DateTimeImmutable('2026-01-15'),
+                'toDate' => new \DateTime('2026-02-03'),
+            ],
+        );
+
+        $uri = (string) $client->lastRequest()->getUri();
+        self::assertStringContainsString('fromDate=15.01.2026', $uri);
+        self::assertStringContainsString('toDate=03.02.2026', $uri);
     }
 }

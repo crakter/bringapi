@@ -17,6 +17,7 @@ use Crakter\BringApi\Exception\BringClientException;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 
@@ -91,5 +92,26 @@ class ListCustomersTest extends TestCase
         $this->assertInstanceOf(ClientsInterface::class, $this->class->setClient($client));
         $this->assertInstanceOf(ClientsInterface::class, $this->class->send());
         $this->assertJsonStringEqualsJsonString($this->json, $this->class->toJson());
+    }
+
+    /**
+     * Customer Info API: GET https://api.bring.com/customer-info/customers,
+     * response example "Customer Response" from Bring's docs.
+     */
+    public function testSendUsesCustomerInfoApi(): void
+    {
+        $json = file_get_contents(dirname(dirname(__DIR__)).'/Data/CustomerInfoResponse.json');
+        $history = [];
+        $stack = HandlerStack::create(new MockHandler([new Response(200, [], $json)]));
+        $stack->push(Middleware::history($history));
+        $this->class->setClient(new Client(['handler' => $stack]));
+        $this->class->send();
+
+        $request = $history[0]['request'];
+        $this->assertSame('GET', $request->getMethod());
+        $this->assertSame('https://api.bring.com/customer-info/customers', (string) $request->getUri());
+        $this->assertContains('3584', $this->class->getProductsCustomer('5'));
+        $this->assertContains('0344', $this->class->getProductsCustomer('6'));
+        $this->assertSame([], $this->class->getProductsCustomer('7'));
     }
 }

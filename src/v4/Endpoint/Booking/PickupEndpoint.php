@@ -5,15 +5,22 @@ declare(strict_types=1);
 namespace Bring\Api\Endpoint\Booking;
 
 use Bring\Api\Endpoint\AbstractJsonEndpoint;
+use Bring\Api\Endpoint\RequiresClientUrl;
+use Bring\Api\Endpoint\SupportsTestMode;
 use Bring\Api\Http\HeaderNames;
 use Bring\Api\Http\HttpMethod;
 
 /**
- * POST https://api.bring.com/booking/api/pickupOrder
+ * POST https://api.bring.com/pickup/api/create
+ *
+ * Bring no longer documents the old /booking/api/pickupOrder; this endpoint
+ * now sends the legacy {@see PickupRequest} to the Pickup API.
+ *
+ * @deprecated since 4.x, use {@see \Bring\Api\Endpoint\Pickup\CreatePickupEndpoint}
  *
  * @extends AbstractJsonEndpoint<PickupResponse>
  */
-final class PickupEndpoint extends AbstractJsonEndpoint
+final class PickupEndpoint extends AbstractJsonEndpoint implements SupportsTestMode, RequiresClientUrl
 {
     public function __construct(private readonly PickupRequest $request)
     {
@@ -28,7 +35,7 @@ final class PickupEndpoint extends AbstractJsonEndpoint
     #[\Override]
     protected function baseUri(): string
     {
-        return 'https://api.bring.com/booking/api/pickupOrder';
+        return 'https://api.bring.com/pickup/api/create';
     }
 
     /** @return array<mixed, mixed>|null */

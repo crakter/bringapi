@@ -13,12 +13,16 @@ declare(strict_types=1);
 
 namespace Crakter\BringApi\Clients;
 
+use Crakter\BringApi\DefaultData\ReturnFileContentTypes;
 use Crakter\BringApi\DefaultData\ReturnFileTypes;
 use Crakter\BringApi\Exception\BringClientException;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PHPUnit\Framework\TestCase;
 
 class GetReportTest extends TestCase
@@ -72,5 +76,45 @@ class GetReportTest extends TestCase
         $this->assertInstanceOf(ClientsInterface::class, $this->class->setReportId('x'));
         $this->assertInstanceOf(ClientsInterface::class, $this->class->send());
         $this->assertEquals($array, $this->class->toArray());
+    }
+
+    /**
+     * Get report: "/api/report/{reportId}.xlsx", Accept
+     * application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.
+     */
+    public function testSendRequestsXlsxReport(): void
+    {
+        $spreadsheet = new Spreadsheet();
+        $spreadsheet->getActiveSheet()->fromArray([['Shipment number', 'Status'], ['70438101015432113', 'DELIVERED']]);
+        $file = (string) tempnam(sys_get_temp_dir(), 'BringApiTest');
+        (new Xlsx($spreadsheet))->save($file);
+        $xlsx = (string) file_get_contents($file);
+        unlink($file);
+
+        $history = [];
+        $stack = HandlerStack::create(new MockHandler([new Response(200, [], $xlsx)]));
+        $stack->push(Middleware::history($history));
+        $this->class->setClient(new Client(['handler' => $stack]));
+        $this->class->setReportId('4cb1f149-19b9-4403-a871-17e1d142214f')->setReturnXls()->send();
+
+        $request = $history[0]['request'];
+        $this->assertSame(
+            'https://www.mybring.com/reports/api/report/4cb1f149-19b9-4403-a871-17e1d142214f.xlsx',
+            (string) $request->getUri(),
+        );
+        $this->assertSame(
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            $request->getHeaderLine('Accept'),
+        );
+        $this->assertSame(['Shipment number' => '70438101015432113', 'Status' => 'DELIVERED'], $this->class->toArray());
+    }
+
+    /**
+     * Get report: "/api/report/{reportId}.csv (delivered as ZIP)", Accept application/zip.
+     */
+    public function testCsvConstantsMatchDocumentedFormat(): void
+    {
+        $this->assertSame('csv', ReturnFileTypes::CSV);
+        $this->assertSame('application/zip', ReturnFileContentTypes::CSV);
     }
 }

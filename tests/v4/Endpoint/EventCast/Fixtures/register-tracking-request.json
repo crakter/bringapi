@@ -1,0 +1,22 @@
+{
+  "trackingId": "7XXXXXXXXXXXXX123",
+  "configuration": {
+    "url": "https://domain.com/bring/callback",
+    "content_type": "application/json",
+    "headers": [
+      {
+        "key": "x-api-username",
+        "value": "bring-event-cast"
+      },
+      {
+        "key": "x-api-key",
+        "value": "secure-api-key"
+      }
+    ]
+  },
+  "event_groups": [
+    "DELIVERED",
+    "IN_TRANSIT",
+    "DEVIATION"
+  ]
+}

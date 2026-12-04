@@ -1,0 +1,79 @@
+[
+  {
+    "id": "6e5ee30a-1419-4cdf-b63d-e75fbd83720f",
+    "customerNumber": "example-customer-number",
+    "eventSet": [
+      "DELIVERED",
+      "DELIVERED_SENDER",
+      "DELIVERY_CANCELLED",
+      "RETURN",
+      "TERMINAL"
+    ],
+    "webhookConfiguration": {
+      "webhookUrl": "example-webhook-url-1",
+      "contentType": "application/json",
+      "headers": [
+        {
+          "key": "x-protection-header"
+        },
+        {
+          "key": "x-required-company-header"
+        }
+      ]
+    },
+    "created": "2025-06-23T10:50:28.329749",
+    "expiry": "2026-08-12T17:13:21.597011",
+    "createdBy": "employee-1@mailservice.com"
+  },
+  {
+    "id": "6e5ee30a-1419-4cdf-b63d-e75fbd83720a",
+    "customerNumber": "example-customer-number",
+    "eventSet": [
+      "DELIVERED",
+      "PRE_NOTIFIED"
+    ],
+    "webhookConfiguration": {
+      "webhookUrl": "example-webhook-url-2",
+      "contentType": "application/json",
+      "headers": [
+        {
+          "key": "x-protection-header"
+        },
+        {
+          "key": "x-required-company-header"
+        }
+      ]
+    },
+    "created": "2025-09-09T11:20:33.864513",
+    "expiry": "2026-09-09T11:20:33.864519",
+    "createdBy": "employee-2@mailservice.com"
+  },
+  {
+    "id": "6e5ee30a-1419-4cdf-b63d-e75fbd83720b",
+    "customerNumber": "example-customer-number",
+    "eventSet": [
+      "DELIVERED",
+      "DELIVERED_SENDER",
+      "DELIVERY_CANCELLED",
+      "DELIVERY_CHANGED",
+      "IN_TRANSIT",
+      "PRE_NOTIFIED",
+      "READY_FOR_PICKUP"
+    ],
+    "webhookConfiguration": {
+      "webhookUrl": "example-webhook-url-3",
+      "contentType": "application/json",
+      "headers": [
+        {
+          "key": "x-protection-header"
+        },
+        {
+          "key": "x-auth-key"
+        }
+      ]
+    },
+    "created": "2025-08-26T09:03:21.205615",
+    "expiry": "2026-08-26T09:03:21.214897",
+    "createdBy": "employee-1@mailservice.com"
+  }
+]

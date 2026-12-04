@@ -9,7 +9,16 @@ use Bring\Api\Enum\Country;
 use Bring\Api\Http\HttpMethod;
 
 /**
- * GET https://api.bring.com/shippingguide/api/postalCode.json
+ * GET https://api.bring.com/shippingguide/api/postalCode.json?pnr={postalCode}&country={country}
+ *
+ * Legacy, undocumented lookup that Bring still serves (without
+ * authentication). Its replacement is the Postal Code API,
+ * GET https://api.bring.com/address/api/{country-code}/postal-codes/{postal-code}.
+ * The ".json" suffix is kept on purpose: without it this path answers
+ * 401 to anonymous calls, so the suffix-less form is not known to work.
+ *
+ * @deprecated Use {@see \Bring\Api\Endpoint\Address\PostalCodeLookupEndpoint}
+ *             (via {@see \Bring\Api\Endpoint\Address\AddressApi::postalCode()}).
  *
  * @extends AbstractJsonEndpoint<PostalCodeResponse>
  */
@@ -49,6 +58,6 @@ final class PostalCodeEndpoint extends AbstractJsonEndpoint
     #[\Override]
     protected function parseDecoded(array $decoded): PostalCodeResponse
     {
-        return PostalCodeResponse::fromArray($decoded);
+        return PostalCodeResponse::fromArray($decoded, $this->postalCode);
     }
 }

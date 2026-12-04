@@ -7,6 +7,176 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Checked against Bring's API documentation as of December 2026.
+
+### Added
+- **Pickup API**: `$bring->pickup()->create()`, `modify()`, `cancel()` and
+  `options()` (`https://api.bring.com/pickup/api/...`).
+- **Customer Info API**: `$bring->customerInfo()->customers()`, with each
+  customer's country code and products.
+- **Event Cast**: `$bring->eventCast()` registers, lists, gets, deletes and
+  tests tracking-number webhooks (one or a batch of up to 100) and
+  customer-number webhooks (also lists all accessible ones and renews them).
+  `WebhookReceiver` parses a callback from a PSR-7 request or a raw body
+  into `WebhookEvent`s and checks the shared secret in constant time
+  (`WebhookVerificationException`). Example: `examples/v4_EventCast.php`.
+- **Invoice API**: `$bring->invoice()->listInvoices()` (typed `InvoiceList`
+  / `Invoice`) and `downloadPdf()`.
+- **Documents API**: `$bring->documents()->search()` and `fetch()`
+  (`DocumentContent`, JSON or PDF).
+- **Address API**: `$bring->address()->addresses()`,
+  `addressSuggestions()`, `addressById()`, `streetOrPlaceSuggestions()`,
+  `street()`, `streetNumbers()` and `validate()` (structured `AddressQuery`
+  or a one-line address).
+- **Postal Code API**: `$bring->address()->postalCodes()` with
+  `PostalCodeFilter` and paging (`Navigation`); `fromDate` / `lookAheadDays`
+  on `mailboxDeliveryDates()`; `PostalCodeLookupResponse::$postalCodes`,
+  `first()` and `cities()` with `PostalCodeDetails` (municipality,
+  coordinates, Dutch variations); `PostalCodeType`.
+- **Pickup Point**: `PickupPointSearchOptions` (street, street number,
+  opening hours, free text, type, capabilities, number of responses) for
+  `byPostalCode()` / `byLocation()`; `defaultByPostalCode()`;
+  `requestCountryCode` on `all()` / `byId()`; `PickupPointListResponse::$attribution`;
+  the documented `PickupPoint` fields (weekly `$openingHours`,
+  `openingHoursOn()`, type, distance, `MaxParcelDimensions`, capabilities,
+  map links, ...) with `Capability`, `PickupPointType` and
+  `OpeningHoursSearchType`.
+- **Booking**: `BookingRequest::create($customerNumber, Consignment)`;
+  `BookingApi::errorTypes()` (`GET /booking/api/errors`);
+  `options.label.generation` (`LabelGeneration`); typed customs information
+  (`CustomsInformation`, `CustomsDeclaration`, `NatureOfCargo`, importer and
+  exporter parties, `Address::$vatNumber` / `$declarationNumber`);
+  `BookingAdditionalService` for services with extra attributes
+  (`cashOnDelivery()`); raw string product and service codes; product
+  `whoPaysInvoice`, `incotermRule`, `messageForRecipient`; consignment
+  `pickupPoint`, `returnTo`, `consignor`, `consignee`, `returnProduct`,
+  `generateQrCodes`, `consolidatedShipmentId` and the customer-specified
+  delivery / dispatch times; package `volumeInDm3`, `packageType`,
+  `numberOfItems`, `containerId`, `isStackable`, `numberOfPallets`,
+  `loadMeters`, `consolidatedPalletId`; up-front checks of Bring's maximum
+  field lengths.
+- **Booking response**: links, return links, labels, dates and times,
+  booked packages, return consignment number, product-specific data,
+  correlation id and per-consignment errors;
+  `BookedConsignment::consignmentNumber()`, `trackingUrl()`, `isSuccessful()`.
+- **Shipping Guide**: `Product::codeFor(Country $from, Country $to)`;
+  `Product` cases for the whole service portfolio; every value-added service
+  in `AdditionalService` with `shippingGuideCode()` / `bookingCode()`;
+  `PriceRequest` alternative delivery dates, estimated delivery time,
+  environmental data, rewards, `customerNumber`, address line, city, pickup
+  point(s), dangerous goods and the package volume / pallet / load-meter
+  fields; `ProductPrice` list and net price, customer number, shipping
+  weight, production code, errors, warnings, expected delivery, GUI
+  information, environmental data and estimated delivery times.
+- **Tracking**: `track()` takes an optional `Language` and `$extraInfo`;
+  `TrackingEventStatus` and `TrackedEvent::eventStatus()`; new
+  `TrackedEvent`, `TrackedPackage` and `TrackingResponse` fields
+  (`errors()`, `hasErrors()`, `isErrorOnly()`).
+- **Modify Delivery**: `allowedModifications()`, `changeAddressPrice()`,
+  `currentRecipientAddress()`, `city()`, `changeCashOnDelivery()`,
+  `modificationsHistory()`, `contactData()`.
+- **Order Management**: order items, dates and times, order line sets,
+  parties and error fields on `OrderResponse`; status and error fields on
+  `PackagingListResponse`.
+- **Reports**: `ReportFormat::XLSX` / `CSV`; `compress` on `download()`;
+  `ReportStatusResponse` `xmlUrl` / `xlsUrl` / `csvUrl`, `isFailed()`,
+  `isPending()`, `urlFor()`; optional `Language` on generate / status /
+  download; `Reports\ReportType`. Example: `examples/v4_Reports.php`.
+- `RequiresClientUrl` marks endpoints that need `X-Bring-Client-URL`; a
+  request without it fails before it is sent.
+- `UnexpectedResponseException` for 2xx answers that are not the JSON the
+  endpoint expects; `BringApiException` reads every error envelope Bring
+  uses (field and unique id on `BringApiError`).
+- `AcceptType::XLSX`, `ZIP`, `PDF`, `TEXT`, `IMAGE`, `ANY`.
+- `.claude/hooks/session-start.sh` installs the composer dependencies in
+  Claude Code cloud sessions.
+- Legacy v3: `StatusOfReport::isFailed()` / `getCsvUrl()`, CSV return
+  types, `Products::BUSINESS_GROUPAGE` / `BUSINESS_PARTLOAD`.
+
+### Changed
+- `X-Bring-Test-Indicator` is sent to the Booking and Pickup APIs only;
+  every other API ignores it, so test mode never hid a real change there.
+  The `testIndicator` body field is no longer sent (Bring ignores it from
+  12 October 2026, BOOK-INPUT-030); the legacy v3 `setTestIndicator(true)`
+  sends the header too.
+- `RetryClient` retries POST and PATCH only on 429 and 503, which Bring
+  answers before it acts; a 5xx or a timeout could follow a stored booking.
+  `retryUnsafeMethods: true` restores the old behaviour.
+- `ApiClient::async()` keeps the retry policy.
+- Bookings post to `/booking/api/create`; the product code follows the
+  sender's and recipient's countries (`HOME_DELIVERY_PARCEL` is `5600` in
+  Norway, `0349` across a border); a request with more than one
+  consignment throws (BOOK-INPUT-005); `Consignment::$shippingDateTime`
+  defaults to now and is always sent; `Package::$weightInKg` takes floats.
+- The deprecated `BookingApi::pickup()` and `customers()` call the Pickup
+  API and the Customer Info API; a legacy `PickupRequest` now needs a
+  contact e-mail and phone number.
+- `AdditionalService` values are Bring's service codes
+  (`EVARSLING->value` is `'2084'`; `AdditionalService::from('EVARSLING')`
+  no longer works). `PriceRequest` needs at least one product; package
+  measurements are no longer cast to int; `ProductPrice` prices are the
+  net price when Bring returns one.
+- Tracking calls `https://api.bring.com/tracking/api/v2/tracking.json`. A
+  2xx answer holding only errors ("No shipments found") throws
+  `BringApiException` with the error's status (404). Signatures are fetched
+  from `https://api.bring.com/tracking/` and absolute signature links must
+  point to a Bring host over https.
+- Modify Delivery uses the documented URLs and request bodies
+  (`StopShipmentRequest`, `ChangeAddressRequest`, `UpdateContactRequest`).
+- `AddressApi::suggestions()` sends the documented `q` (`$prefix` is now
+  `$query`, with `$page` and `$limit`); `SuggestionsResponse::$matches` is a
+  `list<PostalCodeDetails>`.
+- Pickup point URLs no longer use the deprecated `.json` suffix.
+- `ReportsApi::download()` defaults to XML; `ReportFormat::XLS` fetches
+  `.xlsx`.
+- `Contact::$mobileNumber` is sent as `phoneNumber`.
+- Legacy v3: booking, customers, tracking and signature URLs follow the
+  current APIs; `StatusOfReport::getResultReportId()` returns the bare id.
+
+### Deprecated
+- `Product::shippingGuideCode()`, `legacyNumericCode()` and
+  `bookingProductId()` (including the `shippingGuideCode()` added below in
+  this release): use `codeFor()`.
+- Retired products and services, e.g. `Product::EXPRESS_NORDIC_0900`
+  (use `BUSINESS_PARCEL_EXPRESS`), `CARGO_GROUPAGE` (use
+  `BUSINESS_GROUPAGE`) and `AdditionalService::INSURANCE`; each says what
+  replaces it.
+- `BookingApi::pickup()`, `PickupRequest`, `PickupEndpoint`,
+  `PickupResponse`: use `$bring->pickup()->create()`.
+- `BookingApi::customers()`, `Booking\CustomersEndpoint`,
+  `Booking\CustomersResponse`: use `$bring->customerInfo()->customers()`.
+- `BookingRequest::$schemaVersion`, `BookedConsignment::$pdfUrl`,
+  `BookingProduct::$customsDeclaration`, `Contact::$mobileNumber`.
+- `PostalCodeEndpoint` / `PostalCodeResponse`: use
+  `$bring->address()->postalCode()`.
+- `PickupPoint::$openingHoursToday`: use `$openingHours` /
+  `openingHoursOn()`.
+- `ReportFormat::JSON` / `HTML` / `XLS`, `ReportStatusResponse::$downloadUrl`,
+  `ReportsApi::listInvoiceNumbers()`: use `$bring->invoice()->listInvoices()`.
+- `ModifyDeliveryResponse::$modificationId` (Bring never returns it).
+
+### Fixed
+- Cross-border prices and bookings used the domestic-Norway product codes.
+- Value-added services were sent as words instead of Bring's codes.
+- `BookedConsignment::$labelUrl` was always null and the pickup
+  confirmation number was never read.
+- The postal code lookup always returned an empty city; postal code
+  suggestions sent `postal_code` instead of `q`.
+- `PickupPointApi::byId()` always returned null, and pickup point
+  coordinates were always null.
+- The legacy postal code lookup reported "Ugyldig postnummer" as the city.
+- `TrackedEvent::$signatureLink` was always null; tracking error entries
+  became empty consignments.
+- Modify Delivery called URLs that do not exist and reported every call as
+  OK.
+- `OrderResponse` order number and status were always null;
+  `PackagingListResponse` reported a FAILED list as accepted.
+- `GenerateReportResponse::$reportId` was always null; date report
+  parameters were dropped; a FAILED report looked pending.
+- Legacy v3: test orders were sent as real orders once Bring stops reading
+  the body flag; `setPickupIsReadyAtTime()` used the month as minutes; PHP
+  8.2 dynamic-property deprecations.
+
 ### Added
 - `ReportsApi::listInvoiceNumbers()` and `ListInvoiceNumbersEndpoint`
   now accept `fromDate` / `toDate` (`\DateTimeInterface`) plus

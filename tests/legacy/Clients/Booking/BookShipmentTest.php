@@ -19,6 +19,7 @@ use Crakter\BringApi\Exception\BringClientException;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 
@@ -73,5 +74,70 @@ class BookShipmentTest extends TestCase
         $this->assertInstanceOf(ClientsInterface::class, $this->class->setApiEntity(new BookShipmentsEntity()));
         $this->assertInstanceOf(ClientsInterface::class, $this->class->send());
         $this->assertJsonStringEqualsJsonString($this->json, $this->class->toJson());
+    }
+
+    /**
+     * Bring stopped honouring the payload flag on 12 October 2026
+     * (BOOK-INPUT-030: "Please use X-Bring-Test-Indicator HTTP header for
+     * making a test booking.").
+     */
+    public function testSendMovesTestIndicatorToHeader(): void
+    {
+        $history = [];
+        $request = $this->sendWith((new BookShipmentsEntity())->setTestIndicator(true), $history);
+
+        $this->assertSame('true', $request->getHeaderLine('X-Bring-Test-Indicator'));
+        $body = json_decode((string) $request->getBody(), true);
+        $this->assertArrayNotHasKey('testIndicator', $body);
+        $this->assertSame(1, $body['schemaVersion']);
+        $this->assertSame([], $body['consignments']);
+    }
+
+    public function testSendDefaultsToTestMode(): void
+    {
+        $history = [];
+        $request = $this->sendWith(new BookShipmentsEntity(), $history);
+
+        $this->assertSame('true', $request->getHeaderLine('X-Bring-Test-Indicator'));
+    }
+
+    public function testSendPostsToDocumentedCreateEndpoint(): void
+    {
+        $history = [];
+        $request = $this->sendWith(new BookShipmentsEntity(), $history);
+
+        $this->assertSame('POST', $request->getMethod());
+        $this->assertSame('https://api.bring.com/booking/api/create', (string) $request->getUri());
+    }
+
+    public function testSendWithoutTestIndicatorOmitsHeader(): void
+    {
+        $history = [];
+        $request = $this->sendWith((new BookShipmentsEntity())->setTestIndicator(false), $history);
+
+        $this->assertFalse($request->hasHeader('X-Bring-Test-Indicator'));
+        $this->assertArrayNotHasKey('testIndicator', json_decode((string) $request->getBody(), true));
+    }
+
+    public function testResendWithoutTestIndicatorDropsHeader(): void
+    {
+        $entity = new BookShipmentsEntity();
+        $history = [];
+        $this->sendWith($entity, $history);
+        $entity->setTestIndicator(false);
+        $request = $this->sendWith($entity, $history);
+
+        $this->assertFalse($request->hasHeader('X-Bring-Test-Indicator'));
+    }
+
+    private function sendWith(BookShipmentsEntity $entity, array &$history): \Psr\Http\Message\RequestInterface
+    {
+        $stack = HandlerStack::create(new MockHandler([new Response(200, [], $this->json)]));
+        $stack->push(Middleware::history($history));
+        $this->class->setClient(new Client(['handler' => $stack]));
+        $this->class->setApiEntity($entity);
+        $this->class->send();
+
+        return end($history)['request'];
     }
 }

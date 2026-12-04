@@ -7,6 +7,10 @@ namespace Bring\Api\Auth;
 /**
  * Immutable Bring credentials.
  *
+ * Bring asks for X-Bring-Client-URL (the clientUrl here: your site or
+ * application) on every call, and Booking and Pickup reject requests
+ * without it. Always pass it.
+ *
  * The API key is wrapped in #[\SensitiveParameter] so PHP 8.2+ scrubs it from
  * stack traces. __debugInfo() also masks it: print_r/var_dump on this object
  * yields a SHA-256 fingerprint, never the raw key.

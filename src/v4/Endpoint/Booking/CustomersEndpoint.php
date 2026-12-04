@@ -8,10 +8,13 @@ use Bring\Api\Endpoint\AbstractJsonEndpoint;
 use Bring\Api\Http\HttpMethod;
 
 /**
- * GET https://api.bring.com/booking/api/customers.json
+ * GET https://api.bring.com/customer-info/customers
  *
- * Bring also exposes an `.xml` variant, but this endpoint extends
- * AbstractJsonEndpoint — XML responses cannot be parsed here.
+ * Bring moved the customer list from the Booking API
+ * (/booking/api/customers.json, no longer documented) to the Customer
+ * Info API; this legacy endpoint now calls the new URL.
+ *
+ * @deprecated since 4.x, use {@see \Bring\Api\Endpoint\CustomerInfo\CustomersEndpoint}
  *
  * @extends AbstractJsonEndpoint<CustomersResponse>
  */
@@ -26,7 +29,7 @@ final class CustomersEndpoint extends AbstractJsonEndpoint
     #[\Override]
     protected function baseUri(): string
     {
-        return 'https://api.bring.com/booking/api/customers.json';
+        return 'https://api.bring.com/customer-info/customers';
     }
 
     /** @param array<mixed, mixed> $decoded */

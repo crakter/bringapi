@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Bring\Api\Endpoint\Reports;
 
 use Bring\Api\Endpoint\Endpoint;
+use Bring\Api\Enum\Language;
 use Bring\Api\Enum\ReportFormat;
+use Bring\Api\Exception\InvalidArgumentException;
 use Bring\Api\Http\AcceptType;
 use Bring\Api\Http\HttpMethod;
 use Psr\Http\Message\RequestFactoryInterface;
@@ -16,7 +18,13 @@ use Psr\Http\Message\UriFactoryInterface;
 use Psr\Http\Message\UriInterface;
 
 /**
- * GET https://www.mybring.com/reports/api/report/{reportId}.{format} (raw body)
+ * GET https://www.mybring.com/reports/api/report/{reportId}.{xml|xlsx|csv} (raw body)
+ *
+ * "Get report" returns the generated file. Bring documents XML
+ * (Accept: application/xml), Excel (application/vnd.openxmlformats-
+ * officedocument.spreadsheetml.sheet) and CSV delivered as a ZIP archive
+ * (application/zip). With `compress=true` the XML report comes as a ZIP
+ * archive as well.
  *
  * @implements Endpoint<string>
  */
@@ -24,8 +32,15 @@ final class DownloadEndpoint implements Endpoint
 {
     public function __construct(
         private readonly string $reportId,
-        private readonly ReportFormat $format = ReportFormat::JSON,
+        private readonly ReportFormat $format = ReportFormat::XML,
+        private readonly bool $compress = false,
+        private readonly ?Language $language = null,
     ) {
+        if ($compress && $format !== ReportFormat::XML) {
+            throw new InvalidArgumentException(
+                'DownloadEndpoint: compress is only supported for the XML report format.',
+            );
+        }
     }
 
     #[\Override]
@@ -34,25 +49,29 @@ final class DownloadEndpoint implements Endpoint
         return HttpMethod::GET;
     }
 
+    /** The Accept value Bring documents for the requested format. */
     #[\Override]
     public function accept(): AcceptType
     {
         return match ($this->format) {
             ReportFormat::JSON => AcceptType::JSON,
-            ReportFormat::XML => AcceptType::XML,
-            ReportFormat::XLS => AcceptType::XLS,
             ReportFormat::HTML => AcceptType::HTML,
+            ReportFormat::XLS, ReportFormat::XLSX => AcceptType::XLSX,
+            ReportFormat::XML => AcceptType::XML,
+            ReportFormat::CSV => AcceptType::ZIP,
         };
     }
 
     #[\Override]
     public function uri(UriFactoryInterface $uris): UriInterface
     {
-        return $uris->createUri(sprintf(
+        $uri = $uris->createUri(sprintf(
             'https://www.mybring.com/reports/api/report/%s.%s',
             rawurlencode($this->reportId),
-            $this->format->value,
+            $this->format->extension(),
         ));
+
+        return $this->compress ? $uri->withQuery('compress=true') : $uri;
     }
 
     #[\Override]
@@ -61,9 +80,13 @@ final class DownloadEndpoint implements Endpoint
         StreamFactoryInterface $streams,
         UriFactoryInterface $uris,
     ): RequestInterface {
-        return $requests
+        $request = $requests
             ->createRequest($this->method()->value, $this->uri($uris))
             ->withHeader('Accept', $this->accept()->value);
+
+        return $this->language === null
+            ? $request
+            : $request->withHeader('Accept-Language', $this->language->value);
     }
 
     #[\Override]

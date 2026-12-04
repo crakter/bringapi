@@ -19,7 +19,7 @@ use Crakter\BringApi\Clients\Tracking\TrackingEndpoint;
 use Crakter\BringApi\Entity\TrackingEntity;
 use Crakter\BringApi\Exception\BringClientException;
 
-// Gets the environment variables we have set - you can track without authorization aswell.
+// Gets the environment variables we have set - the Tracking API requires authentication.
 $apiKey = getenv('BRING_API_KEY');
 $uid = getenv('BRING_UID');
 $customerNumber = getenv('BRING_CUSTOMER_NUMBER');
@@ -29,7 +29,7 @@ $clientUrl = 'http://example.com';
 // Sets the tracking query, passed through terminal like "php PostalCode.php query"
 $q = $argv[1];
 
-// Sets the authorizationModule - you can track without authorization aswell.
+// Sets the authorizationModule - required, Bring rejects unauthenticated tracking requests.
 $credentials = (new Authorization())
     ->setApiKey($apiKey)
     ->setClientId($uid)

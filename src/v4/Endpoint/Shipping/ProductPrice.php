@@ -4,9 +4,27 @@ declare(strict_types=1);
 
 namespace Bring\Api\Endpoint\Shipping;
 
-/** A single product row from the Shipping Guide price/products response. */
+/**
+ * One service of a Shipping Guide answer (`ProductOutputType`).
+ *
+ * {@see $priceWithVat}, {@see $priceWithoutVat}, {@see $vat} and
+ * {@see $currency} are the price to pay: the net (agreement) price when Bring
+ * returned one — it does when the request names a customer number — else
+ * the list price, in both cases with the requested additional services.
+ * {@see $listPrice} and {@see $netPrice} hold the full breakdown.
+ */
 final class ProductPrice
 {
+    /**
+     * @param array<mixed, mixed>         $raw
+     * @param string|null                 $productionCode         the code EDI bookings need for this service
+     * @param list<ProductError>          $errors                 why Bring could not answer for this service
+     * @param list<ProductWarning>        $warnings               why part of the answer is missing
+     * @param ExpectedDelivery|null       $expectedDelivery       lead time, dates and pickup times (withExpectedDelivery)
+     * @param GuiInformation|null         $guiInformation         texts and logos for the service (withGuiInformation)
+     * @param list<EnvironmentalData>     $environmentalData      per transport leg (withEnvironmentalData)
+     * @param list<EstimatedDeliveryTime> $estimatedDeliveryTimes per pickup point (withEstimatedDeliveryTime)
+     */
     public function __construct(
         public readonly string $productId,
         public readonly ?float $priceWithVat,
@@ -14,8 +32,18 @@ final class ProductPrice
         public readonly ?float $vat,
         public readonly ?string $currency,
         public readonly ?int $expectedDeliveryDays,
-        /** @var array<mixed, mixed> */
         public readonly array $raw,
+        public readonly ?PriceDetails $listPrice = null,
+        public readonly ?PriceDetails $netPrice = null,
+        public readonly ?string $customerNumber = null,
+        public readonly ?float $shippingWeight = null,
+        public readonly ?string $productionCode = null,
+        public readonly array $errors = [],
+        public readonly array $warnings = [],
+        public readonly ?ExpectedDelivery $expectedDelivery = null,
+        public readonly ?GuiInformation $guiInformation = null,
+        public readonly array $environmentalData = [],
+        public readonly array $estimatedDeliveryTimes = [],
     ) {
     }
 
@@ -26,38 +54,45 @@ final class ProductPrice
             ?? $a['expectedDelivery'][0]['workingDays']
             ?? null;
 
-        $block = $a['price']['listPrice'] ?? $a['price']['netPrice'] ?? $a['price'] ?? [];
-        $block = \is_array($block) ? $block : [];
-        // The POST Shipping Guide nests the amounts one level down, as plain
-        // strings: listPrice.priceWithAdditionalServices.amountWithVAT = "123.45".
-        // Older answers carried them flat, each as {"value": …}.
-        $nested = $block['priceWithAdditionalServices'] ?? $block['priceWithoutAdditionalServices'] ?? null;
-        $amounts = \is_array($nested) ? $nested : $block;
+        $price = \is_array($a['price'] ?? null) ? $a['price'] : [];
+        $listPrice = PriceDetails::fromMixed($price['listPrice'] ?? null);
+        $netPrice = PriceDetails::fromMixed($price['netPrice'] ?? null);
+        $chosen = $netPrice ?? $listPrice;
 
-        $currency = $block['currencyCode']
-            ?? $amounts['amountWithVAT']['currencyIdentificationCode']
-            ?? $amounts['currencyIdentificationCode']
-            ?? $block['currencyIdentificationCode']
-            ?? null;
-
-        return new self(
-            productId: (string) ($a['productId'] ?? $a['id'] ?? ''),
-            priceWithVat: self::amount($amounts['amountWithVAT'] ?? null),
-            priceWithoutVat: self::amount($amounts['amountWithoutVAT'] ?? null),
-            vat: self::amount($amounts['vat'] ?? null),
-            currency: \is_scalar($currency) ? (string) $currency : null,
-            expectedDeliveryDays: is_numeric($expected) ? (int) $expected : null,
-            raw: $a,
-        );
-    }
-
-    /** An amount as Bring writes it: a number, a numeric string, or {"value": …}. */
-    private static function amount(mixed $raw): ?float
-    {
-        if (\is_array($raw)) {
-            $raw = $raw['value'] ?? null;
+        if ($chosen !== null) {
+            $total = $chosen->total();
+            $withVat = $total?->withVat;
+            $withoutVat = $total?->withoutVat;
+            $vat = $total?->vat;
+            $currency = $chosen->currency;
+        } else {
+            // Answers before the POST Shipping Guide carried the amounts flat
+            // under `price`, each as {"value": …}.
+            $withVat = Amount::number($price['amountWithVAT'] ?? null);
+            $withoutVat = Amount::number($price['amountWithoutVAT'] ?? null);
+            $vat = Amount::number($price['vat'] ?? null);
+            $currency = Field::string($price['amountWithVAT']['currencyIdentificationCode'] ?? $price['currencyIdentificationCode'] ?? null);
         }
 
-        return is_numeric($raw) ? (float) $raw : null;
+        return new self(
+            productId: Field::string($a['id'] ?? $a['productId'] ?? null) ?? '',
+            priceWithVat: $withVat,
+            priceWithoutVat: $withoutVat,
+            vat: $vat,
+            currency: $currency,
+            expectedDeliveryDays: Field::int($expected),
+            raw: $a,
+            listPrice: $listPrice,
+            netPrice: $netPrice,
+            customerNumber: Field::string($a['customerNumber'] ?? null),
+            shippingWeight: Amount::number($a['shippingWeight'] ?? null),
+            productionCode: Field::string($a['productionCode'] ?? null),
+            errors: Field::list($a['errors'] ?? null, ProductError::fromArray(...)),
+            warnings: Field::list($a['warnings'] ?? null, ProductWarning::fromArray(...)),
+            expectedDelivery: ExpectedDelivery::fromMixed($a['expectedDelivery'] ?? null),
+            guiInformation: GuiInformation::fromMixed($a['guiInformation'] ?? null),
+            environmentalData: Field::list($a['environmentalData'] ?? null, EnvironmentalData::fromArray(...)),
+            estimatedDeliveryTimes: Field::list($a['estimatedDeliveryTimes'] ?? null, EstimatedDeliveryTime::fromArray(...)),
+        );
     }
 }

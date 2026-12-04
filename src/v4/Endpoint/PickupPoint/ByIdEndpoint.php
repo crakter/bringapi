@@ -9,7 +9,7 @@ use Bring\Api\Enum\Country;
 use Bring\Api\Http\HttpMethod;
 
 /**
- * GET https://api.bring.com/pickuppoint/api/pickuppoint/{country}/id/{id}.json
+ * GET https://api.bring.com/pickuppoint/api/pickuppoint/{country}/id/{id}
  *
  * @extends AbstractJsonEndpoint<PickupPointResponse>
  */
@@ -18,6 +18,7 @@ final class ByIdEndpoint extends AbstractJsonEndpoint
     public function __construct(
         private readonly Country $country,
         private readonly string $id,
+        private readonly ?Country $requestCountryCode = null,
     ) {
     }
 
@@ -31,10 +32,17 @@ final class ByIdEndpoint extends AbstractJsonEndpoint
     protected function baseUri(): string
     {
         return sprintf(
-            'https://api.bring.com/pickuppoint/api/pickuppoint/%s/id/%s.json',
+            'https://api.bring.com/pickuppoint/api/pickuppoint/%s/id/%s',
             $this->country->value,
             rawurlencode($this->id),
         );
+    }
+
+    /** @return array<string, mixed> */
+    #[\Override]
+    protected function queryParameters(): array
+    {
+        return $this->requestCountryCode === null ? [] : ['requestCountryCode' => $this->requestCountryCode->value];
     }
 
     /** @param array<mixed, mixed> $decoded */

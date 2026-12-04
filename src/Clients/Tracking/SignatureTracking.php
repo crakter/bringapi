@@ -19,9 +19,11 @@ use Crakter\BringApi\DefaultData\ClientUrls;
 use Crakter\BringApi\DefaultData\HttpMethods;
 
 /**
- * BringApi GenerateReport
+ * BringApi SignatureTracking
  *
- * A Client to send request to Bring API get signature endpoint
+ * A Client to fetch the recipient signature image linked from a tracking
+ * response (eventSet[].recipientSignature.linkToImage). Requires an
+ * Authorization module; only the sender or recipient can see signatures.
  *
  * Quick setup: <code>$signatureTracking = new SignatureTracking();</code>
  *
@@ -46,7 +48,7 @@ class SignatureTracking extends Base implements ClientsInterface
 
     /**
      * Gets the SignatureLink for clientUrl
-     * @example api/signatur.png?kollinummer=3707xxxxxxxxx&dateTimeIso=2017-05-30T10:03:56+02:00
+     * @example api/parcel-hub/signature?consignmentItemNumber=TESTPACKAGEDELIVERED&imageName=imageName
      */
     public function getSignatureLink(): string
     {
@@ -55,7 +57,7 @@ class SignatureTracking extends Base implements ClientsInterface
 
     /**
      * Sets the signatureLink for clientUrl
-     * @example api/signatur.png?kollinummer=3707xxxxxxxxx&dateTimeIso=2017-05-30T10:03:56+02:00
+     * @example api/parcel-hub/signature?consignmentItemNumber=TESTPACKAGEDELIVERED&imageName=imageName
      * @return ClientsInterface All clients must implement ClientsInterface
      */
     public function setSignatureLink(string $signatureLink): ClientsInterface

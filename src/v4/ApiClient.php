@@ -10,8 +10,13 @@ use Bring\Api\Auth\HeaderAuthorization;
 use Bring\Api\Auth\NullAuthorization;
 use Bring\Api\Endpoint\Address\AddressApi;
 use Bring\Api\Endpoint\Booking\BookingApi;
+use Bring\Api\Endpoint\CustomerInfo\CustomerInfoApi;
+use Bring\Api\Endpoint\Documents\DocumentsApi;
+use Bring\Api\Endpoint\EventCast\EventCastApi;
+use Bring\Api\Endpoint\Invoice\InvoiceApi;
 use Bring\Api\Endpoint\ModifyDelivery\ModifyDeliveryApi;
 use Bring\Api\Endpoint\OrderManagement\OrderManagementApi;
+use Bring\Api\Endpoint\Pickup\PickupApi;
 use Bring\Api\Endpoint\PickupPoint\PickupPointApi;
 use Bring\Api\Endpoint\PostalCode\PostalCodeApi;
 use Bring\Api\Endpoint\Reports\ReportsApi;
@@ -131,11 +136,19 @@ final class ApiClient
     /**
      * Returns an async transport that yields Guzzle promises. Throws if the
      * configured HTTP client is not Guzzle.
+     *
+     * The async path talks to the Guzzle client directly: {@see RetryClient}
+     * is a synchronous PSR-18 decorator, so async requests are not retried.
      */
     public function async(): AsyncTransport
     {
+        $client = $this->httpClient;
+        while ($client instanceof RetryClient) {
+            $client = $client->inner();
+        }
+
         return new AsyncTransport(
-            $this->httpClient,
+            $client,
             $this->requests,
             $this->streams,
             $this->uris,
@@ -155,6 +168,18 @@ final class ApiClient
         return new BookingApi($this->transport);
     }
 
+    /** Pickup API: order, modify and cancel pickups, list pickup options. */
+    public function pickup(): PickupApi
+    {
+        return new PickupApi($this->transport);
+    }
+
+    /** Customer Info API: customer numbers and the services each may book. */
+    public function customerInfo(): CustomerInfoApi
+    {
+        return new CustomerInfoApi($this->transport);
+    }
+
     public function tracking(): TrackingApi
     {
         return new TrackingApi($this->transport);
@@ -163,6 +188,16 @@ final class ApiClient
     public function reports(): ReportsApi
     {
         return new ReportsApi($this->transport);
+    }
+
+    public function invoice(): InvoiceApi
+    {
+        return new InvoiceApi($this->transport);
+    }
+
+    public function documents(): DocumentsApi
+    {
+        return new DocumentsApi($this->transport);
     }
 
     public function postalCode(): PostalCodeApi
@@ -188,5 +223,10 @@ final class ApiClient
     public function orderManagement(): OrderManagementApi
     {
         return new OrderManagementApi($this->transport);
+    }
+
+    public function eventCast(): EventCastApi
+    {
+        return new EventCastApi($this->transport);
     }
 }

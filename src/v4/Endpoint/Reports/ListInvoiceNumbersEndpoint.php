@@ -8,19 +8,21 @@ use Bring\Api\Endpoint\AbstractJsonEndpoint;
 use Bring\Api\Http\HttpMethod;
 
 /**
- * GET https://www.mybring.com/invoicearchive/api/invoices/{customerNumberOrGroupId}.json
+ * GET https://www.mybring.com/invoicearchive/api/invoices/{customerNumber}.json
  *
- * Bring's invoice archive accepts date-range filtering via two query
- * parameters (Bring's own format — dd.mm.yyyy, not ISO 8601). Without
- * any filter, callers get every invoice Bring has on file for the
- * customer/group, which can be hundreds of MB for large accounts. Pass
- * a {@see \DateTimeInterface} range to scope the export.
+ * Bring's Invoice API ("List of all Invoices"). The path parameter is the
+ * API customer number. By default Bring returns the invoices of the last
+ * 65 days; the fromDate/toDate query parameters (dd.mm.yyyy, not ISO 8601)
+ * give access to the last 365 days.
  *
  *   $bring->reports()->listInvoiceNumbers(
  *       'PARCELS_NORWAY-00012341234',
  *       fromDate: new \DateTimeImmutable('-1 month'),
  *       toDate: new \DateTimeImmutable(),
  *   );
+ *
+ * @deprecated Use {@see \Bring\Api\Endpoint\Invoice\ListInvoicesEndpoint}, which
+ *             parses the response into typed invoices.
  *
  * @extends AbstractJsonEndpoint<GenericReportResponse>
  */

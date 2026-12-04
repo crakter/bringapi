@@ -19,7 +19,7 @@ use Crakter\BringApi\Entity\ApiEntityInterface;
 use Crakter\BringApi\Exception\ApiEntityNotCorrectException;
 
 /**
- * BringApi PartiesEntity
+ * BringApi ProductEntity
  *
  * An class to supply correct information to Bring Api servers
  *
@@ -27,13 +27,18 @@ use Crakter\BringApi\Exception\ApiEntityNotCorrectException;
  *                     ->setId(Products::SERVICEPAKKE)
  *                     ->setCustomerNumber('PARCELS_NORWAY-10005540322');</code>
  *
- * @property array $services                Add services to product. <code></code>
+ * @property array $services                Deprecated by Bring ("Use additionalServices element instead").
+ *                                          Do not combine with additionalServices: Bring rejects the
+ *                                          mix with BOOK-INPUT-077 ("Additional services cannot be
+ *                                          requested in combination of both old and new way"). Use
+ *                                          setAdditionalServices() instead.
  * @property array $customsDeclaration      Add customs declaration to product. <code></code>
  * @method ApiEntityInterface setId(string $string)
  * @method string getId()
  * @method ApiEntityInterface setCustomerNumber(string $string)
  * @method string getCustomerNumber()
- * @method ApiEntityInterface setAdditionalServices(ApiEntityInterface $array)
+ * @method ApiEntityInterface setServices(array $array)             Deprecated by Bring, use setAdditionalServices()
+ * @method array getServices()                                        Deprecated by Bring, use getAdditionalServices()
  * @method array getAdditionalServices()
  * @method ApiEntityInterface setCustomsDeclaration(array $array)
  * @method array getCustomsDeclaration()

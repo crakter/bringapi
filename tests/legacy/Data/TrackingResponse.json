@@ -1,0 +1,92 @@
+{
+  "apiVersion": "2",
+  "consignmentSet": [
+    {
+      "consignmentId": "SHIPMENTNUMBER",
+      "isLoggedInSenderOrReceiver": false,
+      "isPickupNoticeAvailable": false,
+      "packageSet": [
+        {
+          "additionalServiceSet": [
+            {
+              "amount": "",
+              "currencyCode": "",
+              "description": "eAdvising",
+              "id": "1091",
+              "longDescription": "Delivery advising will be sent via sms +4700000000 and/or e-mail"
+            }
+          ],
+          "brand": "POSTEN",
+          "descriptions": [],
+          "eventSet": [
+            {
+              "city": "",
+              "consignmentEvent": false,
+              "country": "",
+              "countryCode": "",
+              "displayTime": "",
+              "insignificant": false,
+              "postalCode": "",
+              "recipientSignature": {
+                "linkToImage": "api/parcel-hub/signature?consignmentItemNumber=TESTPACKAGEDELIVERED&imageName=imageName",
+                "name": "HOME OWNER"
+              },
+              "unitId": "971190",
+              "unitType": "BRING"
+            },
+            {
+              "city": "OSLO",
+              "consignmentEvent": false,
+              "country": "Norway",
+              "countryCode": "NO",
+              "displayTime": "",
+              "insignificant": false,
+              "postalCode": "0001",
+              "recipientSignature": {
+                "name": ""
+              },
+              "unitId": "971190",
+              "unitType": "BRING"
+            },
+            {
+              "city": "OSLO",
+              "consignmentEvent": false,
+              "country": "Norway",
+              "countryCode": "NO",
+              "displayTime": "",
+              "insignificant": false,
+              "postalCode": "0024",
+              "recipientSignature": {
+                "name": ""
+              },
+              "unitId": "032850",
+              "unitType": "BRING"
+            }
+          ],
+          "heightInCm": 29,
+          "isLoggedInSenderOrReceiver": false,
+          "lengthInCm": 41,
+          "packageNumber": "TESTPACKAGEDELIVERED",
+          "previousPackageNumber": "",
+          "productCode": "1736",
+          "productLink": "http://www.bring.no/english/shortcuts/1736",
+          "productName": "HOME DELIVERY",
+          "statusDescription": "",
+          "volumeInDm3": 45.2,
+          "weightInKgs": 16.5,
+          "widthInCm": 38
+        }
+      ],
+      "previousConsignmentId": "",
+      "recipientCustomerMasterNumber": "",
+      "recipientCustomerNumber": "",
+      "recipientCustomerType": "",
+      "senderCustomerMasterNumber": "",
+      "senderCustomerNumber": "",
+      "senderCustomerType": "",
+      "senderReference": "",
+      "totalVolumeInDm3": 45.2,
+      "totalWeightInKgs": 16.5
+    }
+  ]
+}

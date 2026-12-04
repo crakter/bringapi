@@ -4,46 +4,109 @@ declare(strict_types=1);
 
 namespace Bring\Api\Endpoint\Booking;
 
+/**
+ * One entry of the booking response's consignments[] (ResponseDtoConsignment
+ * with its DtoConfirmation flattened in).
+ *
+ * A consignment Bring rejected has no confirmation but a non-empty
+ * {@see $errors}; check {@see isSuccessful()}.
+ */
 final class BookedConsignment
 {
+    /**
+     * @param string|null                $confirmation           consignment number (confirmation.consignmentNumber)
+     * @param string|null                $labelUrl               URL of the label PDF (confirmation.links.labels, else confirmation.labels.link)
+     * @param string|null                $pdfUrl                 same as $labelUrl; kept for backward compatibility
+     * @param list<string>               $packageNumbers
+     * @param array<mixed, mixed>        $raw
+     * @param list<BookedPackage>        $packages
+     * @param array<string, string>      $productSpecificData    e.g. upsShipmentNumber / upsTrackingNumber
+     * @param list<BookingError>         $errors
+     */
     public function __construct(
         public readonly ?string $confirmation,
         public readonly ?string $labelUrl,
+        /** @deprecated use {@see $labelUrl} or {@see $links}->labels */
         public readonly ?string $pdfUrl,
-        /** @var list<string> */
         public readonly array $packageNumbers,
-        /** @var array<mixed, mixed> */
         public readonly array $raw,
+        public readonly ?string $correlationId = null,
+        public readonly ?string $returnConsignmentNumber = null,
+        public readonly ?BookingLinks $links = null,
+        public readonly ?BookingLinks $returnLinks = null,
+        public readonly ?BookingLabels $labels = null,
+        public readonly ?BookingDateAndTimes $dateAndTimes = null,
+        public readonly array $packages = [],
+        public readonly array $productSpecificData = [],
+        public readonly array $errors = [],
+        public readonly ?int $id = null,
     ) {
     }
 
     /** @param array<mixed, mixed> $a */
     public static function fromArray(array $a): self
     {
-        $confirmation = $a['confirmation']['consignmentNumber']
-            ?? $a['confirmation']['shipmentNumber']
-            ?? $a['confirmation']['bookingNumber']
-            ?? null;
+        $c = ResponseValue::map($a['confirmation'] ?? null) ?? [];
 
+        $packages = [];
         $packageNumbers = [];
-        if (isset($a['confirmation']['packages']) && is_array($a['confirmation']['packages'])) {
-            foreach ($a['confirmation']['packages'] as $p) {
-                if (is_array($p) && isset($p['packageNumber'])) {
-                    $packageNumbers[] = (string) $p['packageNumber'];
-                }
+        foreach (ResponseValue::listOfMaps($c['packages'] ?? null) as $p) {
+            $package = BookedPackage::fromArray($p);
+            if ($package !== null) {
+                $packages[] = $package;
+                $packageNumbers[] = $package->packageNumber;
             }
         }
 
+        $productSpecificData = [];
+        foreach (ResponseValue::map($c['productSpecificData'] ?? null) ?? [] as $key => $value) {
+            $value = ResponseValue::string($value);
+            if (is_string($key) && $value !== null) {
+                $productSpecificData[$key] = $value;
+            }
+        }
+
+        $errors = array_map(
+            static fn (array $e): BookingError => BookingError::fromArray($e),
+            ResponseValue::listOfMaps($a['errors'] ?? null),
+        );
+
+        $links = BookingLinks::fromArray(ResponseValue::map($c['links'] ?? null));
+        $labels = BookingLabels::fromArray(ResponseValue::map($c['labels'] ?? null));
+        $labelUrl = $links?->labels ?? $labels?->link;
+
         return new self(
-            confirmation: $confirmation !== null ? (string) $confirmation : null,
-            labelUrl: $a['confirmation']['links']['label']
-                ?? $a['confirmation']['labels']['label']
-                ?? null,
-            pdfUrl: $a['confirmation']['links']['labels']
-                ?? $a['confirmation']['labels']['pdf']
-                ?? null,
+            confirmation: ResponseValue::string($c['consignmentNumber'] ?? null),
+            labelUrl: $labelUrl,
+            pdfUrl: $labelUrl,
             packageNumbers: $packageNumbers,
             raw: $a,
+            correlationId: ResponseValue::string($a['correlationId'] ?? null),
+            returnConsignmentNumber: ResponseValue::string($c['returnConsignmentNumber'] ?? null),
+            links: $links,
+            returnLinks: BookingLinks::fromArray(ResponseValue::map($c['returnLinks'] ?? null)),
+            labels: $labels,
+            dateAndTimes: BookingDateAndTimes::fromArray(ResponseValue::map($c['dateAndTimes'] ?? null)),
+            packages: $packages,
+            productSpecificData: $productSpecificData,
+            errors: $errors,
+            id: ResponseValue::int($c['id'] ?? null),
         );
+    }
+
+    /** Alias of {@see $confirmation} under Bring's field name. */
+    public function consignmentNumber(): ?string
+    {
+        return $this->confirmation;
+    }
+
+    public function trackingUrl(): ?string
+    {
+        return $this->links?->tracking;
+    }
+
+    public function isSuccessful(): bool
+    {
+        return $this->errors === [] && $this->confirmation !== null;
     }
 }

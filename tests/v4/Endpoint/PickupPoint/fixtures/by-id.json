@@ -1,0 +1,133 @@
+{
+  "pickupPoint": [
+    {
+      "id": "111755",
+      "unitId": "111755",
+      "name": "Pakkeboks KIWI Lervig Brygge",
+      "address": "BREIVIKVEIEN 29 D",
+      "postalCode": "4014",
+      "city": "STAVANGER",
+      "countryCode": "NO",
+      "municipality": "STAVANGER",
+      "county": "ROGALAND",
+      "visitingAddress": "VARGVEIEN 16 A",
+      "visitingPostalCode": "4014",
+      "visitingCity": "STAVANGER",
+      "locationDescription": "Står inntil veggen, i hjørnet til høyre for inngangen til Kiwi Lervig Brygge.",
+      "openingHoursNorwegian": "Man - Søn: 0000-2359",
+      "openingHoursEnglish": "Mon - Sun: 0000-2359",
+      "openingHoursFinnish": "Ma - Su: 0000-2359",
+      "openingHoursDanish": "Man - Søn: 0000-2359",
+      "openingHoursSwedish": "Mån - Sön: 0000-2359",
+      "latitude": 58.965419182506565,
+      "longitude": 5.761571676696005,
+      "utmX": "-30216",
+      "utmY": "6572951",
+      "postenMapsLink": "http://www.posten.no/kundeservice/kart?ID=111755",
+      "googleMapsLink": "http://maps.google.com/maps?f=q&hl=en&geocode=&q=58.9654191825066,5.76157167669601",
+      "distanceInKm": "",
+      "type": "37",
+      "additionalServiceCode": "1036",
+      "cutOffTimeExpress": "",
+      "cutOffTimeExpressEnglish": "",
+      "maxParcelDimensions": {
+        "length": 60.0,
+        "width": 20.0,
+        "height": 40.0
+      },
+      "pickupPointType": "LOCKER",
+      "capabilities": [],
+      "openingHours": [
+        {
+          "day": "MONDAY",
+          "opening": "0000",
+          "closing": "2359"
+        },
+        {
+          "day": "TUESDAY",
+          "opening": "0000",
+          "closing": "2359"
+        },
+        {
+          "day": "WEDNESDAY",
+          "opening": "0000",
+          "closing": "2359"
+        },
+        {
+          "day": "THURSDAY",
+          "opening": "0000",
+          "closing": "2359"
+        },
+        {
+          "day": "FRIDAY",
+          "opening": "0000",
+          "closing": "2359"
+        },
+        {
+          "day": "SATURDAY",
+          "opening": "0000",
+          "closing": "2359"
+        },
+        {
+          "day": "SUNDAY",
+          "opening": "0000",
+          "closing": "2359"
+        }
+      ],
+      "temporaryOpeningHours": [
+        {
+          "fromDate": "2022-08-03",
+          "toDate": "2022-08-04",
+          "comment": "Closed for maintenance",
+          "openingHours": [
+            {
+              "day": "WEDNESDAY",
+              "opening": "0800",
+              "closing": "1600"
+            }
+          ]
+        }
+      ],
+      "specialOpeningHours": [
+        "24. December: 1000-1400",
+        "31. December: 1200-1800"
+      ],
+      "specialOpeningHourDates": [
+        {
+          "date": "2024-12-24",
+          "openingHours": [
+            {
+              "from": "10:00:00",
+              "to": "14:00:00"
+            }
+          ],
+          "closed": false,
+          "open24Hours": false
+        },
+        {
+          "date": "2024-12-31",
+          "openingHours": [
+            {
+              "from": "12:00:00",
+              "to": "18:00:00"
+            }
+          ],
+          "closed": false,
+          "open24Hours": false
+        }
+      ],
+      "photos": [],
+      "activeMessages": [
+        {
+          "text": "Pakkeboksen er midlertidig stengt grunnet vedlikehold",
+          "fromDate": "2024-12-01",
+          "toDate": "2024-12-14"
+        }
+      ],
+      "coordinate": {
+        "latitude": 58.96541918,
+        "longitude": 5.76157168
+      }
+    }
+  ]
+}

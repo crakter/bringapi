@@ -71,20 +71,30 @@ echo $result->city;
 | `Clients\ShippingGuide\ShipmentPrices` | `$bring->shippingGuide()->price(PriceRequest)` |
 | `Clients\ShippingGuide\ShipmentDeliveryTime` | `$bring->shippingGuide()->deliveryTime(PriceRequest)` |
 | `Clients\ShippingGuide\ShipmentAll` | `$bring->shippingGuide()->products(PriceRequest)` |
-| `Clients\Booking\BookShipment` | `$bring->booking()->book(BookingRequest)` |
-| `Clients\Booking\OrderPickup` | `$bring->booking()->pickup(PickupRequest)` |
-| `Clients\Booking\ListCustomers` | `$bring->booking()->customers()` |
+| `Clients\Booking\BookShipment` | `$bring->booking()->book(BookingRequest::create($customerNumber, Consignment))` |
+| `Clients\Booking\OrderPickup` | `$bring->pickup()->create(PickupOrderRequest)` |
+| `Clients\Booking\ListCustomers` | `$bring->customerInfo()->customers()` |
 | `Clients\Tracking\TrackingEndpoint` | `$bring->tracking()->track('NUMBER')` |
-| `Clients\Tracking\SignatureTracking` | `$bring->tracking()->signature($id)` |
+| `Clients\Tracking\SignatureTracking` | `$bring->tracking()->signature($event->signatureLink)` |
 | `Clients\Reports\GenerateReport` | `$bring->reports()->generate(...)` |
 | `Clients\Reports\StatusOfReport` | `$bring->reports()->status($id)` |
 | `Clients\Reports\GetReport` | `$bring->reports()->download($id)` |
-| `Clients\PostalCode\PostalCode` (legacy) | `$bring->postalCode()->lookup(...)` *or* `$bring->address()->postalCode(...)` |
-| — | `$bring->address()->suggestions(...)` (new) |
-| — | `$bring->address()->mailboxDeliveryDates(...)` (new) |
-| — | `$bring->pickupPoint()->all|byId|byPostalCode|byLocation(...)` (new) |
-| — | `$bring->modifyDelivery()->stopShipment|changeAddress|updateContactDetails(...)` (new) |
+| `Clients\PostalCode\PostalCode` (legacy) | `$bring->address()->postalCode(...)` (`$bring->postalCode()->lookup(...)` is deprecated) |
+| — | `$bring->address()->postalCodes|suggestions|mailboxDeliveryDates(...)` (new) |
+| — | `$bring->address()->addresses|addressSuggestions|addressById|streetOrPlaceSuggestions|street|streetNumbers|validate(...)` (new) |
+| — | `$bring->pickupPoint()->all|byId|byPostalCode|byLocation|defaultByPostalCode(...)` (new) |
+| — | `$bring->pickup()->create|modify|cancel|options(...)` (new) |
+| — | `$bring->modifyDelivery()->allowedModifications|stopShipment|changeAddress|changeAddressPrice|currentRecipientAddress|city|changeCashOnDelivery|updateContactDetails|contactData|modificationsHistory(...)` (new) |
 | — | `$bring->orderManagement()->getOrder|sendPackagingList(...)` (new REST) |
+| — | `$bring->eventCast()->...` webhooks (new) |
+| — | `$bring->invoice()->listInvoices|downloadPdf(...)` (new) |
+| — | `$bring->documents()->search|fetch(...)` (new) |
+
+Product and value-added service enums now carry Bring's service codes:
+`AdditionalService::EVARSLING->value` is `'2084'`, so code that stored the
+old names and called `AdditionalService::from('EVARSLING')` must switch to
+the case name (`AdditionalService::EVARSLING`) or the code. Product codes
+depend on the route: use `Product::codeFor($from, $to)`.
 
 ## Automated migration with Rector
 

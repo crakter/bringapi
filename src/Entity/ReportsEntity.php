@@ -24,8 +24,8 @@ use Crakter\BringApi\DefaultData\ValidateParameters;
  *                     ->setRequiredParameters(ReportsListAvailableReportsCustomer->getParameters());</code>
  *
  * @property string $selectedCriteria This should be either FIXED_DATE_RANGE for fixed data range or INVOICE_NUMBER for the report PARCELS-ADDITIONAL-COSTS
- * @property string $fromDate         This is used on most reports format DD.MM.YYY
- * @property string $toDate           This is used on most reports format DD.MM.YYY
+ * @property string $fromDate         This is used on most reports format DD.MM.YYYY
+ * @property string $toDate           This is used on most reports format DD.MM.YYYY
  * @property string $invoiceNumber    This is used on some reports
  * @property string $reporttype       This is used on some reports  (can be INVOICED)
  * @property string $year             This is used on some reports
@@ -45,12 +45,15 @@ use Crakter\BringApi\DefaultData\ValidateParameters;
  */
 class ReportsEntity extends ApiEntityBase implements ApiEntityInterface
 {
-    public string $selectedCriteria = '';
-    public ?string $fromDate = '';
-    public ?string $toDate = '';
-    public ?string $invoiceNumber = '';
-    public ?string $reporttype = '';
-    public ?string $year = '';
+    // Unset parameters are null so toArray() leaves them out of the query
+    // string; each report type only takes the parameters listed for it by
+    // ListAvailableReportsCustomer.
+    public ?string $selectedCriteria = null;
+    public ?string $fromDate = null;
+    public ?string $toDate = null;
+    public ?string $invoiceNumber = null;
+    public ?string $reporttype = null;
+    public ?string $year = null;
 
     /**
      * Sets the required Parameters, if you need extra checking.

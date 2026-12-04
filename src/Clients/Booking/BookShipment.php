@@ -74,7 +74,8 @@ class BookShipment extends Base implements ClientsInterface
         } catch (\Throwable) {
             throw new ApiEntityNotCorrectException('Api Entity needs to be set.');
         }
-        $this->setOptionsJson($this->getApiEntity()->toArray());
+        // The body flag is no longer honoured by Bring; send the header instead.
+        $this->setOptionsJson($this->moveTestIndicatorToHeader($this->getApiEntity()->toArray()));
 
         return $this;
     }

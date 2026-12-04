@@ -27,13 +27,21 @@ $bring = ApiClient::withCredentials(new Credentials(
 ));
 
 try {
-    // Modern endpoint (preferred):
+    // Postal Code API (preferred). A postal code can map to several cities.
     $modern = $bring->address()->postalCode($country, $postalCode);
-    printf("address API → city=%s, type=%s\n", $modern->city, $modern->postalCodeType ?? '-');
+    foreach ($modern->postalCodes as $pc) {
+        printf(
+            "postal code API → %s %s, municipality=%s, type=%s\n",
+            $pc->postalCode,
+            $pc->city,
+            $pc->municipality ?? '-',
+            $pc->postalCodeType ?? '-',
+        );
+    }
 
-    // Legacy endpoint (still works, marked @deprecated):
+    // Legacy lookup (deprecated): city is null when the code is invalid.
     $legacy = $bring->postalCode()->lookup($postalCode, $country);
-    printf("legacy API  → city=%s, valid=%s\n", $legacy->city ?? '?', $legacy->valid ? 'yes' : 'no');
+    printf("legacy lookup   → city=%s, valid=%s\n", $legacy->city ?? '-', $legacy->valid ? 'yes' : 'no');
 } catch (BringException $e) {
     fprintf(STDERR, "Bring error: %s\n", $e->getMessage());
     exit(1);

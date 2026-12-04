@@ -7,13 +7,20 @@ namespace Bring\Api\Tests\Http;
 use Bring\Api\Auth\Credentials;
 use Bring\Api\Auth\HeaderAuthorization;
 use Bring\Api\Auth\NullAuthorization;
+use Bring\Api\Dto\Address;
+use Bring\Api\Dto\Package;
+use Bring\Api\Endpoint\Booking\BookEndpoint;
+use Bring\Api\Endpoint\Booking\BookingRequest;
 use Bring\Api\Endpoint\PostalCode\PostalCodeEndpoint;
 use Bring\Api\Endpoint\Shipping\DeliveryTimeEndpoint;
 use Bring\Api\Endpoint\Shipping\PriceEndpoint;
 use Bring\Api\Endpoint\Shipping\PriceRequest;
 use Bring\Api\Enum\Country;
+use Bring\Api\Enum\Product;
 use Bring\Api\Exception\BringApiException;
 use Bring\Api\Exception\BringTransportException;
+use Bring\Api\Exception\InvalidArgumentException;
+use Bring\Api\Exception\UnexpectedResponseException;
 use Bring\Api\Http\HeaderNames;
 use Bring\Api\Http\Transport;
 use Bring\Api\Tests\Support\RecordingClient;
@@ -61,11 +68,50 @@ final class TransportTest extends TestCase
             $this->factory,
             $this->factory,
             $this->factory,
+            new HeaderAuthorization(new Credentials('me@example.com', 'k', 'https://example.com')),
+        ))->withTestMode(true);
+
+        $transport->send(new BookEndpoint(self::bookingRequest()));
+        self::assertSame('true', $client->lastRequest()->getHeaderLine(HeaderNames::TEST_MODE));
+    }
+
+    public function testTestModeLeavesEndpointsWithoutTestSupportAlone(): void
+    {
+        // Bring honours the indicator on Booking and Pickup only; anywhere
+        // else a "test" call acts on real data, so the header must not
+        // suggest otherwise.
+        $client = new RecordingClient([new Response(200, [], '{}')]);
+        $transport = (new Transport(
+            $client,
+            $this->factory,
+            $this->factory,
+            $this->factory,
             new NullAuthorization(),
         ))->withTestMode(true);
 
         $transport->send(new PostalCodeEndpoint('0150'));
-        self::assertSame('true', $client->lastRequest()->getHeaderLine(HeaderNames::TEST_MODE));
+        self::assertFalse($client->lastRequest()->hasHeader(HeaderNames::TEST_MODE));
+    }
+
+    private static function bookingRequest(): BookingRequest
+    {
+        $address = new Address(
+            name: 'Acme AS',
+            addressLine: 'Testsvingen 12',
+            addressLine2: null,
+            postalCode: '0150',
+            city: 'Oslo',
+            countryCode: Country::NO,
+        );
+
+        return BookingRequest::single(
+            schemaVersion: '1',
+            customerNumber: 'PARCELS_NORWAY-10001123123',
+            product: Product::BUSINESS_PARCEL,
+            sender: $address,
+            recipient: $address,
+            packages: [new Package(weightInKg: 1)],
+        );
     }
 
     public function testThrowsBringApiExceptionOnNon2xx(): void
@@ -190,6 +236,7 @@ final class TransportTest extends TestCase
             toCountry: Country::NO,
             toPostalCode: '5003',
             packages: [['weightInGrams' => 1200], ['weightInGrams' => 800], ['weightInGrams' => 800]],
+            products: [Product::PICKUP_PARCEL],
         );
         $transport->send(new PriceEndpoint($request));
 
@@ -220,6 +267,7 @@ final class TransportTest extends TestCase
             toCountry: Country::NO,
             toPostalCode: '5003',
             packages: [['weightInGrams' => 1200]],
+            products: [Product::PICKUP_PARCEL],
         )));
 
         $body = json_decode((string) $client->lastRequest()->getBody(), true, flags: JSON_THROW_ON_ERROR);
@@ -252,7 +300,7 @@ final class TransportTest extends TestCase
         $transport->send(new \Bring\Api\Endpoint\Tracking\TrackEndpoint('TESTPACKAGE'));
 
         $uri = (string) $client->lastRequest()->getUri();
-        self::assertStringStartsWith('https://tracking.bring.com/api/v2/tracking.json', $uri);
+        self::assertStringStartsWith('https://api.bring.com/tracking/api/v2/tracking.json?', $uri);
         self::assertStringContainsString('q=TESTPACKAGE', $uri);
     }
 
@@ -265,5 +313,41 @@ final class TransportTest extends TestCase
         $req = $client->lastRequest();
         self::assertInstanceOf(RequestInterface::class, $req);
         self::assertSame('GET', $req->getMethod());
+    }
+
+    public function testInvalidJsonBodyRaisesABringException(): void
+    {
+        $client = new RecordingClient([new Response(200, ['Content-Type' => 'text/html'], '<html>gateway</html>')]);
+        $transport = new Transport($client, $this->factory, $this->factory, $this->factory, new NullAuthorization());
+
+        $this->expectException(UnexpectedResponseException::class);
+        $transport->send(new PriceEndpoint(new PriceRequest(
+            fromCountry: Country::NO,
+            fromPostalCode: '0150',
+            toCountry: Country::NO,
+            toPostalCode: '5003',
+            packages: [['weightInGrams' => 1000]],
+            products: [Product::PICKUP_PARCEL],
+        )));
+    }
+
+    public function testBookingWithoutClientUrlFailsBeforeSending(): void
+    {
+        $client = new RecordingClient([new Response(200, [], '{}')]);
+        $transport = new Transport(
+            $client,
+            $this->factory,
+            $this->factory,
+            $this->factory,
+            new HeaderAuthorization(new Credentials('me@example.com', 'k')),
+        );
+
+        try {
+            $transport->send(new BookEndpoint(self::bookingRequest()));
+            self::fail('expected InvalidArgumentException');
+        } catch (InvalidArgumentException $e) {
+            self::assertStringContainsString('X-Bring-Client-URL', $e->getMessage());
+        }
+        self::assertSame([], $client->requests);
     }
 }

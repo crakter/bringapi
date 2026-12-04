@@ -1,0 +1,754 @@
+{
+  "pickupPoint": [
+    {
+      "id": "112181",
+      "unitId": "112181",
+      "name": "Cykelbutikken",
+      "address": "Hostrupsvej 3",
+      "postalCode": "1950",
+      "city": "Frederiksberg C",
+      "countryCode": "DK",
+      "visitingAddress": "Hostrupsvej 3",
+      "visitingPostalCode": "1950",
+      "visitingCity": "Frederiksberg C",
+      "openingHoursNorwegian": "Man - Fre: 0900-1800, Lør: 0900-1500",
+      "openingHoursEnglish": "Mon - Fri: 0900-1800, Sat: 0900-1500",
+      "openingHoursFinnish": "Ma - Pe: 0900-1800, La: 0900-1500",
+      "openingHoursDanish": "Man - Fre: 0900-1800, Lør: 0900-1500",
+      "openingHoursSwedish": "Mån - Fre: 0900-1800, Lör: 0900-1500",
+      "latitude": 55.68203981006596,
+      "longitude": 12.535517116082584,
+      "utmX": "722258",
+      "utmY": "6176359",
+      "googleMapsLink": "http://maps.google.com/maps?f=q&hl=en&geocode=&q=55.682039810066,12.5355171160826",
+      "distanceInKm": "0.0",
+      "distanceType": "DRIVING_DISTANCE",
+      "durationInMinutes": 0,
+      "durationType": "DRIVING_TIME",
+      "type": "085",
+      "additionalServiceCode": "0010",
+      "routeMapsLink": "https://api.bring.com/pickuppoint/map/route?origlat=55.6817651&origlong=12.534965&origplaceid=ChIJdS24DbtTUkYRf_ChVWwZE-k&destlat=55.68203981&destlong=12.53551712",
+      "capabilities": [],
+      "openingHours": [
+        {
+          "day": "MONDAY",
+          "opening": "0900",
+          "closing": "1800"
+        },
+        {
+          "day": "TUESDAY",
+          "opening": "0900",
+          "closing": "1800"
+        },
+        {
+          "day": "WEDNESDAY",
+          "opening": "0900",
+          "closing": "1800"
+        },
+        {
+          "day": "THURSDAY",
+          "opening": "0900",
+          "closing": "1800"
+        },
+        {
+          "day": "FRIDAY",
+          "opening": "0900",
+          "closing": "1800"
+        },
+        {
+          "day": "SATURDAY",
+          "opening": "0900",
+          "closing": "1500"
+        }
+      ],
+      "temporaryOpeningHours": [],
+      "specialOpeningHours": [],
+      "specialOpeningHourDates": [],
+      "photos": [],
+      "activeMessages": [],
+      "coordinate": {
+        "latitude": 55.68203981,
+        "longitude": 12.53551712
+      }
+    },
+    {
+      "id": "107714",
+      "unitId": "107714",
+      "name": "Spilhuset",
+      "address": "Rolighedsvej 5",
+      "postalCode": "1958",
+      "city": "Frederiksberg C",
+      "countryCode": "DK",
+      "visitingAddress": "Rolighedsvej 5",
+      "visitingPostalCode": "1958",
+      "visitingCity": "Frederiksberg C",
+      "openingHoursNorwegian": "Man - Søn: 0900-2359",
+      "openingHoursEnglish": "Mon - Sun: 0900-2359",
+      "openingHoursFinnish": "Ma - Su: 0900-2359",
+      "openingHoursDanish": "Man - Søn: 0900-2359",
+      "openingHoursSwedish": "Mån - Sön: 0900-2359",
+      "latitude": 55.68535055315357,
+      "longitude": 12.540129405905926,
+      "utmX": "722529",
+      "utmY": "6176742",
+      "googleMapsLink": "http://maps.google.com/maps?f=q&hl=en&geocode=&q=55.6853505531536,12.5401294059059",
+      "distanceInKm": "0.5",
+      "distanceType": "DRIVING_DISTANCE",
+      "durationInMinutes": 2,
+      "durationType": "DRIVING_TIME",
+      "type": "085",
+      "additionalServiceCode": "0010",
+      "routeMapsLink": "https://api.bring.com/pickuppoint/map/route?origlat=55.6817651&origlong=12.534965&origplaceid=ChIJdS24DbtTUkYRf_ChVWwZE-k&destlat=55.68535055&destlong=12.54012941",
+      "capabilities": [],
+      "openingHours": [
+        {
+          "day": "MONDAY",
+          "opening": "0900",
+          "closing": "2359"
+        },
+        {
+          "day": "TUESDAY",
+          "opening": "0900",
+          "closing": "2359"
+        },
+        {
+          "day": "WEDNESDAY",
+          "opening": "0900",
+          "closing": "2359"
+        },
+        {
+          "day": "THURSDAY",
+          "opening": "0900",
+          "closing": "2359"
+        },
+        {
+          "day": "FRIDAY",
+          "opening": "0900",
+          "closing": "2359"
+        },
+        {
+          "day": "SATURDAY",
+          "opening": "0900",
+          "closing": "2359"
+        },
+        {
+          "day": "SUNDAY",
+          "opening": "0900",
+          "closing": "2359"
+        }
+      ],
+      "temporaryOpeningHours": [],
+      "specialOpeningHours": [],
+      "specialOpeningHourDates": [],
+      "photos": [],
+      "activeMessages": [],
+      "coordinate": {
+        "latitude": 55.68535055,
+        "longitude": 12.54012941
+      }
+    },
+    {
+      "id": "111946",
+      "unitId": "111946",
+      "name": "Godthåb Cykler2",
+      "address": "Nordre Fasanvej 45",
+      "postalCode": "2000",
+      "city": "Frederiksberg",
+      "countryCode": "DK",
+      "visitingAddress": "Nordre Fasanvej 45",
+      "visitingPostalCode": "2000",
+      "visitingCity": "Frederiksberg",
+      "openingHoursNorwegian": "Man - Søn: 0900-1730",
+      "openingHoursEnglish": "Mon - Sun: 0900-1730",
+      "openingHoursFinnish": "Ma - Su: 0900-1730",
+      "openingHoursDanish": "Man - Søn: 0900-1730",
+      "openingHoursSwedish": "Mån - Sön: 0900-1730",
+      "latitude": 55.68421962588468,
+      "longitude": 12.52382514009048,
+      "utmX": "721511",
+      "utmY": "6176564",
+      "googleMapsLink": "http://maps.google.com/maps?f=q&hl=en&geocode=&q=55.6842196258847,12.5238251400905",
+      "distanceInKm": "0.8",
+      "distanceType": "DRIVING_DISTANCE",
+      "durationInMinutes": 2,
+      "durationType": "DRIVING_TIME",
+      "type": "085",
+      "additionalServiceCode": "0010",
+      "routeMapsLink": "https://api.bring.com/pickuppoint/map/route?origlat=55.6817651&origlong=12.534965&origplaceid=ChIJdS24DbtTUkYRf_ChVWwZE-k&destlat=55.68421963&destlong=12.52382514",
+      "capabilities": [],
+      "openingHours": [
+        {
+          "day": "MONDAY",
+          "opening": "0900",
+          "closing": "1730"
+        },
+        {
+          "day": "TUESDAY",
+          "opening": "0900",
+          "closing": "1730"
+        },
+        {
+          "day": "WEDNESDAY",
+          "opening": "0900",
+          "closing": "1730"
+        },
+        {
+          "day": "THURSDAY",
+          "opening": "0900",
+          "closing": "1730"
+        },
+        {
+          "day": "FRIDAY",
+          "opening": "0900",
+          "closing": "1730"
+        },
+        {
+          "day": "SATURDAY",
+          "opening": "0900",
+          "closing": "1730"
+        },
+        {
+          "day": "SUNDAY",
+          "opening": "0900",
+          "closing": "1730"
+        }
+      ],
+      "temporaryOpeningHours": [],
+      "specialOpeningHours": [],
+      "specialOpeningHourDates": [],
+      "photos": [],
+      "activeMessages": [],
+      "coordinate": {
+        "latitude": 55.68421963,
+        "longitude": 12.52382514
+      }
+    },
+    {
+      "id": "107554",
+      "unitId": "107554",
+      "name": "Kiosk 43",
+      "address": "Godthåbsvej 43",
+      "postalCode": "2000",
+      "city": "Frederiksberg",
+      "countryCode": "DK",
+      "visitingAddress": "Godthåbsvej 43",
+      "visitingPostalCode": "2000",
+      "visitingCity": "Frederiksberg",
+      "openingHoursNorwegian": "Man - Søn: 1100-2200",
+      "openingHoursEnglish": "Mon - Sun: 1100-2200",
+      "openingHoursFinnish": "Ma - Su: 1100-2200",
+      "openingHoursDanish": "Man - Søn: 1100-2200",
+      "openingHoursSwedish": "Mån - Sön: 1100-2200",
+      "latitude": 55.68683938928618,
+      "longitude": 12.532464943872252,
+      "utmX": "722039",
+      "utmY": "6176883",
+      "googleMapsLink": "http://maps.google.com/maps?f=q&hl=en&geocode=&q=55.6868393892862,12.5324649438723",
+      "distanceInKm": "0.9",
+      "distanceType": "DRIVING_DISTANCE",
+      "durationInMinutes": 3,
+      "durationType": "DRIVING_TIME",
+      "type": "085",
+      "additionalServiceCode": "0010",
+      "routeMapsLink": "https://api.bring.com/pickuppoint/map/route?origlat=55.6817651&origlong=12.534965&origplaceid=ChIJdS24DbtTUkYRf_ChVWwZE-k&destlat=55.68683939&destlong=12.53246494",
+      "capabilities": [],
+      "openingHours": [
+        {
+          "day": "MONDAY",
+          "opening": "1100",
+          "closing": "2200"
+        },
+        {
+          "day": "TUESDAY",
+          "opening": "1100",
+          "closing": "2200"
+        },
+        {
+          "day": "WEDNESDAY",
+          "opening": "1100",
+          "closing": "2200"
+        },
+        {
+          "day": "THURSDAY",
+          "opening": "1100",
+          "closing": "2200"
+        },
+        {
+          "day": "FRIDAY",
+          "opening": "1100",
+          "closing": "2200"
+        },
+        {
+          "day": "SATURDAY",
+          "opening": "1100",
+          "closing": "2200"
+        },
+        {
+          "day": "SUNDAY",
+          "opening": "1100",
+          "closing": "2200"
+        }
+      ],
+      "temporaryOpeningHours": [],
+      "specialOpeningHours": [],
+      "specialOpeningHourDates": [],
+      "photos": [],
+      "activeMessages": [],
+      "coordinate": {
+        "latitude": 55.68683939,
+        "longitude": 12.53246494
+      }
+    },
+    {
+      "id": "109115",
+      "unitId": "109115",
+      "name": "Shop N Play",
+      "address": "Rosenørns Alle 38",
+      "postalCode": "1970",
+      "city": "Frederiksberg C",
+      "countryCode": "DK",
+      "visitingAddress": "Rosenørns Alle 38",
+      "visitingPostalCode": "1970",
+      "visitingCity": "Frederiksberg C",
+      "openingHoursNorwegian": "Man - Søn: 0000-2359",
+      "openingHoursEnglish": "Mon - Sun: 0000-2359",
+      "openingHoursFinnish": "Ma - Su: 0000-2359",
+      "openingHoursDanish": "Man - Søn: 0000-2359",
+      "openingHoursSwedish": "Mån - Sön: 0000-2359",
+      "latitude": 55.682673627251035,
+      "longitude": 12.550613981889496,
+      "utmX": "723203",
+      "utmY": "6176478",
+      "googleMapsLink": "http://maps.google.com/maps?f=q&hl=en&geocode=&q=55.682673627251,12.5506139818895",
+      "distanceInKm": "1.2",
+      "distanceType": "DRIVING_DISTANCE",
+      "durationInMinutes": 3,
+      "durationType": "DRIVING_TIME",
+      "type": "085",
+      "additionalServiceCode": "0010",
+      "routeMapsLink": "https://api.bring.com/pickuppoint/map/route?origlat=55.6817651&origlong=12.534965&origplaceid=ChIJdS24DbtTUkYRf_ChVWwZE-k&destlat=55.68267363&destlong=12.55061398",
+      "capabilities": [],
+      "openingHours": [
+        {
+          "day": "MONDAY",
+          "opening": "0000",
+          "closing": "2359"
+        },
+        {
+          "day": "TUESDAY",
+          "opening": "0000",
+          "closing": "2359"
+        },
+        {
+          "day": "WEDNESDAY",
+          "opening": "0000",
+          "closing": "2359"
+        },
+        {
+          "day": "THURSDAY",
+          "opening": "0000",
+          "closing": "2359"
+        },
+        {
+          "day": "FRIDAY",
+          "opening": "0000",
+          "closing": "2359"
+        },
+        {
+          "day": "SATURDAY",
+          "opening": "0000",
+          "closing": "2359"
+        },
+        {
+          "day": "SUNDAY",
+          "opening": "0000",
+          "closing": "2359"
+        }
+      ],
+      "temporaryOpeningHours": [],
+      "specialOpeningHours": [],
+      "specialOpeningHourDates": [],
+      "photos": [],
+      "activeMessages": [],
+      "coordinate": {
+        "latitude": 55.68267363,
+        "longitude": 12.55061398
+      }
+    },
+    {
+      "id": "102757",
+      "unitId": "102757",
+      "name": "Candylicious",
+      "address": "Nordre Fasanvej 134",
+      "postalCode": "2000",
+      "city": "Frederiksberg",
+      "countryCode": "DK",
+      "visitingAddress": "Nordre Fasanvej 134",
+      "visitingPostalCode": "2000",
+      "visitingCity": "Frederiksberg",
+      "openingHoursNorwegian": "Man - Lør: 1100-2200, Søn: 1200-2100",
+      "openingHoursEnglish": "Mon - Sat: 1100-2200, Sun: 1200-2100",
+      "openingHoursFinnish": "Ma - La: 1100-2200, Su: 1200-2100",
+      "openingHoursDanish": "Man - Lør: 1100-2200, Søn: 1200-2100",
+      "openingHoursSwedish": "Mån - Lör: 1100-2200, Sön: 1200-2100",
+      "latitude": 55.69143799385868,
+      "longitude": 12.531081277348857,
+      "utmX": "721926",
+      "utmY": "6177390",
+      "googleMapsLink": "http://maps.google.com/maps?f=q&hl=en&geocode=&q=55.6914379938587,12.5310812773489",
+      "distanceInKm": "1.6",
+      "distanceType": "DRIVING_DISTANCE",
+      "durationInMinutes": 4,
+      "durationType": "DRIVING_TIME",
+      "type": "085",
+      "additionalServiceCode": "0010",
+      "routeMapsLink": "https://api.bring.com/pickuppoint/map/route?origlat=55.6817651&origlong=12.534965&origplaceid=ChIJdS24DbtTUkYRf_ChVWwZE-k&destlat=55.69143799&destlong=12.53108128",
+      "capabilities": [],
+      "openingHours": [
+        {
+          "day": "MONDAY",
+          "opening": "1100",
+          "closing": "2200"
+        },
+        {
+          "day": "TUESDAY",
+          "opening": "1100",
+          "closing": "2200"
+        },
+        {
+          "day": "WEDNESDAY",
+          "opening": "1100",
+          "closing": "2200"
+        },
+        {
+          "day": "THURSDAY",
+          "opening": "1100",
+          "closing": "2200"
+        },
+        {
+          "day": "FRIDAY",
+          "opening": "1100",
+          "closing": "2200"
+        },
+        {
+          "day": "SATURDAY",
+          "opening": "1100",
+          "closing": "2200"
+        },
+        {
+          "day": "SUNDAY",
+          "opening": "1200",
+          "closing": "2100"
+        }
+      ],
+      "temporaryOpeningHours": [],
+      "specialOpeningHours": [],
+      "specialOpeningHourDates": [],
+      "photos": [],
+      "activeMessages": [],
+      "coordinate": {
+        "latitude": 55.69143799,
+        "longitude": 12.53108128
+      }
+    },
+    {
+      "id": "109645",
+      "unitId": "109645",
+      "name": "Beautycos Frederiksberg",
+      "address": "Gl. Kongevej 159",
+      "postalCode": "1850",
+      "city": "Frederiksberg C",
+      "countryCode": "DK",
+      "visitingAddress": "Gl. Kongevej 159",
+      "visitingPostalCode": "1850",
+      "visitingCity": "Frederiksberg C",
+      "openingHoursNorwegian": "Man - Fre: 1000-1730, Lør: 1000-1500",
+      "openingHoursEnglish": "Mon - Fri: 1000-1730, Sat: 1000-1500",
+      "openingHoursFinnish": "Ma - Pe: 1000-1730, La: 1000-1500",
+      "openingHoursDanish": "Man - Fre: 1000-1730, Lør: 1000-1500",
+      "openingHoursSwedish": "Mån - Fre: 1000-1730, Lör: 1000-1500",
+      "latitude": 55.677628767169075,
+      "longitude": 12.536630490614652,
+      "utmX": "722353",
+      "utmY": "6175872",
+      "googleMapsLink": "http://maps.google.com/maps?f=q&hl=en&geocode=&q=55.6776287671691,12.5366304906147",
+      "distanceInKm": "1.5",
+      "distanceType": "DRIVING_DISTANCE",
+      "durationInMinutes": 4,
+      "durationType": "DRIVING_TIME",
+      "type": "085",
+      "additionalServiceCode": "0010",
+      "routeMapsLink": "https://api.bring.com/pickuppoint/map/route?origlat=55.6817651&origlong=12.534965&origplaceid=ChIJdS24DbtTUkYRf_ChVWwZE-k&destlat=55.67762877&destlong=12.53663049",
+      "capabilities": [],
+      "openingHours": [
+        {
+          "day": "MONDAY",
+          "opening": "1000",
+          "closing": "1730"
+        },
+        {
+          "day": "TUESDAY",
+          "opening": "1000",
+          "closing": "1730"
+        },
+        {
+          "day": "WEDNESDAY",
+          "opening": "1000",
+          "closing": "1730"
+        },
+        {
+          "day": "THURSDAY",
+          "opening": "1000",
+          "closing": "1730"
+        },
+        {
+          "day": "FRIDAY",
+          "opening": "1000",
+          "closing": "1730"
+        },
+        {
+          "day": "SATURDAY",
+          "opening": "1000",
+          "closing": "1500"
+        }
+      ],
+      "temporaryOpeningHours": [],
+      "specialOpeningHours": [],
+      "specialOpeningHourDates": [],
+      "photos": [],
+      "activeMessages": [],
+      "coordinate": {
+        "latitude": 55.67762877,
+        "longitude": 12.53663049
+      }
+    },
+    {
+      "id": "110798",
+      "unitId": "110798",
+      "name": "Skjold Burne Godthåbsvej",
+      "address": "Godthåbsvej 52",
+      "postalCode": "2000",
+      "city": "Frederiksberg",
+      "countryCode": "DK",
+      "visitingAddress": "Godthåbsvej 52",
+      "visitingPostalCode": "2000",
+      "visitingCity": "Frederiksberg",
+      "openingHoursNorwegian": "Man - Tor: 0700-2300, Fre - Søn: 0700-2359",
+      "openingHoursEnglish": "Mon - Thu: 0700-2300, Fri - Sun: 0700-2359",
+      "openingHoursFinnish": "Ma - To: 0700-2300, Pe - Su: 0700-2359",
+      "openingHoursDanish": "Man - Tor: 0700-2300, Fre - Søn: 0700-2359",
+      "openingHoursSwedish": "Mån - Tor: 0700-2300, Fre - Sön: 0700-2359",
+      "latitude": 55.687451026347595,
+      "longitude": 12.530896634497742,
+      "utmX": "721937",
+      "utmY": "6176946",
+      "googleMapsLink": "http://maps.google.com/maps?f=q&hl=en&geocode=&q=55.6874510263476,12.5308966344977",
+      "distanceInKm": "1.6",
+      "distanceType": "DRIVING_DISTANCE",
+      "durationInMinutes": 5,
+      "durationType": "DRIVING_TIME",
+      "type": "085",
+      "additionalServiceCode": "0010",
+      "routeMapsLink": "https://api.bring.com/pickuppoint/map/route?origlat=55.6817651&origlong=12.534965&origplaceid=ChIJdS24DbtTUkYRf_ChVWwZE-k&destlat=55.68745103&destlong=12.53089663",
+      "capabilities": [],
+      "openingHours": [
+        {
+          "day": "MONDAY",
+          "opening": "0700",
+          "closing": "2300"
+        },
+        {
+          "day": "TUESDAY",
+          "opening": "0700",
+          "closing": "2300"
+        },
+        {
+          "day": "WEDNESDAY",
+          "opening": "0700",
+          "closing": "2300"
+        },
+        {
+          "day": "THURSDAY",
+          "opening": "0700",
+          "closing": "2300"
+        },
+        {
+          "day": "FRIDAY",
+          "opening": "0700",
+          "closing": "2359"
+        },
+        {
+          "day": "SATURDAY",
+          "opening": "0700",
+          "closing": "2359"
+        },
+        {
+          "day": "SUNDAY",
+          "opening": "0700",
+          "closing": "2359"
+        }
+      ],
+      "temporaryOpeningHours": [],
+      "specialOpeningHours": [],
+      "specialOpeningHourDates": [],
+      "photos": [],
+      "activeMessages": [],
+      "coordinate": {
+        "latitude": 55.68745103,
+        "longitude": 12.53089663
+      }
+    },
+    {
+      "id": "109392",
+      "unitId": "109392",
+      "name": "Din Pakkeshop Kingos",
+      "address": "Kingosgade 17 st tv",
+      "postalCode": "1818",
+      "city": "Frederiksberg C",
+      "countryCode": "DK",
+      "visitingAddress": "Kingosgade 17 st tv",
+      "visitingPostalCode": "1818",
+      "visitingCity": "Frederiksberg C",
+      "openingHoursNorwegian": "Man - Fre: 1000-2000, Lør - Søn: 1000-1600",
+      "openingHoursEnglish": "Mon - Fri: 1000-2000, Sat - Sun: 1000-1600",
+      "openingHoursFinnish": "Ma - Pe: 1000-2000, La - Su: 1000-1600",
+      "openingHoursDanish": "Man - Fre: 1000-2000, Lør - Søn: 1000-1600",
+      "openingHoursSwedish": "Mån - Fre: 1000-2000, Lör - Sön: 1000-1600",
+      "latitude": 55.67319745218548,
+      "longitude": 12.544360809939304,
+      "utmX": "722864",
+      "utmY": "6175404",
+      "googleMapsLink": "http://maps.google.com/maps?f=q&hl=en&geocode=&q=55.6731974521855,12.5443608099393",
+      "distanceInKm": "1.8",
+      "distanceType": "DRIVING_DISTANCE",
+      "durationInMinutes": 5,
+      "durationType": "DRIVING_TIME",
+      "type": "085",
+      "additionalServiceCode": "0010",
+      "routeMapsLink": "https://api.bring.com/pickuppoint/map/route?origlat=55.6817651&origlong=12.534965&origplaceid=ChIJdS24DbtTUkYRf_ChVWwZE-k&destlat=55.67319745&destlong=12.54436081",
+      "capabilities": [],
+      "openingHours": [
+        {
+          "day": "MONDAY",
+          "opening": "1000",
+          "closing": "2000"
+        },
+        {
+          "day": "TUESDAY",
+          "opening": "1000",
+          "closing": "2000"
+        },
+        {
+          "day": "WEDNESDAY",
+          "opening": "1000",
+          "closing": "2000"
+        },
+        {
+          "day": "THURSDAY",
+          "opening": "1000",
+          "closing": "2000"
+        },
+        {
+          "day": "FRIDAY",
+          "opening": "1000",
+          "closing": "2000"
+        },
+        {
+          "day": "SATURDAY",
+          "opening": "1000",
+          "closing": "1600"
+        },
+        {
+          "day": "SUNDAY",
+          "opening": "1000",
+          "closing": "1600"
+        }
+      ],
+      "temporaryOpeningHours": [],
+      "specialOpeningHours": [],
+      "specialOpeningHourDates": [],
+      "photos": [],
+      "activeMessages": [],
+      "coordinate": {
+        "latitude": 55.67319745,
+        "longitude": 12.54436081
+      }
+    },
+    {
+      "id": "107742",
+      "unitId": "107742",
+      "name": "Mælkebøtten",
+      "address": "Vesterbrogade 198",
+      "postalCode": "1800",
+      "city": "Frederiksberg C",
+      "countryCode": "DK",
+      "visitingAddress": "Vesterbrogade 198",
+      "visitingPostalCode": "1800",
+      "visitingCity": "Frederiksberg C",
+      "openingHoursNorwegian": "Man - Søn: 0800-2200",
+      "openingHoursEnglish": "Mon - Sun: 0800-2200",
+      "openingHoursFinnish": "Ma - Su: 0800-2200",
+      "openingHoursDanish": "Man - Søn: 0800-2200",
+      "openingHoursSwedish": "Mån - Sön: 0800-2200",
+      "latitude": 55.67096146050244,
+      "longitude": 12.533355442180364,
+      "utmX": "722185",
+      "utmY": "6175120",
+      "googleMapsLink": "http://maps.google.com/maps?f=q&hl=en&geocode=&q=55.6709614605024,12.5333554421804",
+      "distanceInKm": "2.3",
+      "distanceType": "DRIVING_DISTANCE",
+      "durationInMinutes": 8,
+      "durationType": "DRIVING_TIME",
+      "type": "085",
+      "additionalServiceCode": "0010",
+      "routeMapsLink": "https://api.bring.com/pickuppoint/map/route?origlat=55.6817651&origlong=12.534965&origplaceid=ChIJdS24DbtTUkYRf_ChVWwZE-k&destlat=55.67096146&destlong=12.53335544",
+      "capabilities": [],
+      "openingHours": [
+        {
+          "day": "MONDAY",
+          "opening": "0800",
+          "closing": "2200"
+        },
+        {
+          "day": "TUESDAY",
+          "opening": "0800",
+          "closing": "2200"
+        },
+        {
+          "day": "WEDNESDAY",
+          "opening": "0800",
+          "closing": "2200"
+        },
+        {
+          "day": "THURSDAY",
+          "opening": "0800",
+          "closing": "2200"
+        },
+        {
+          "day": "FRIDAY",
+          "opening": "0800",
+          "closing": "2200"
+        },
+        {
+          "day": "SATURDAY",
+          "opening": "0800",
+          "closing": "2200"
+        },
+        {
+          "day": "SUNDAY",
+          "opening": "0800",
+          "closing": "2200"
+        }
+      ],
+      "temporaryOpeningHours": [],
+      "specialOpeningHours": [],
+      "specialOpeningHourDates": [],
+      "photos": [],
+      "activeMessages": [],
+      "coordinate": {
+        "latitude": 55.67096146,
+        "longitude": 12.53335544
+      }
+    }
+  ]
+}

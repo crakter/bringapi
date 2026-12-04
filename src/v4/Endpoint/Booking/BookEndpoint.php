@@ -5,15 +5,20 @@ declare(strict_types=1);
 namespace Bring\Api\Endpoint\Booking;
 
 use Bring\Api\Endpoint\AbstractJsonEndpoint;
+use Bring\Api\Endpoint\RequiresClientUrl;
+use Bring\Api\Endpoint\SupportsTestMode;
 use Bring\Api\Http\HeaderNames;
 use Bring\Api\Http\HttpMethod;
 
 /**
- * POST https://api.bring.com/booking/api/booking
+ * POST https://api.bring.com/booking/api/create
+ *
+ * The only booking operation Bring documents (base URL
+ * https://api.bring.com/booking, path /api/create).
  *
  * @extends AbstractJsonEndpoint<BookingResponse>
  */
-final class BookEndpoint extends AbstractJsonEndpoint
+final class BookEndpoint extends AbstractJsonEndpoint implements SupportsTestMode, RequiresClientUrl
 {
     public function __construct(private readonly BookingRequest $request)
     {
@@ -28,7 +33,7 @@ final class BookEndpoint extends AbstractJsonEndpoint
     #[\Override]
     protected function baseUri(): string
     {
-        return 'https://api.bring.com/booking/api/booking';
+        return 'https://api.bring.com/booking/api/create';
     }
 
     /** @return array<mixed, mixed>|null */

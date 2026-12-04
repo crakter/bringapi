@@ -53,17 +53,27 @@ class StatusOfReport extends Base implements ClientsInterface
      */
     public function getStatus(): string
     {
-        return $this->toArray()['status'];
+        return (string) ($this->toArray()['status'] ?? '');
     }
 
     /**
      * Gets the report id from url (for the fluent interface to work correctly it is needed so you can do ->setReturnXml() and the url is set by client class)
      * @example db285042-6e8d-4563-94ca-eb1100706a73
+     *
      * @see Base::toArray()
+     *
+     * @throws BringClientException when the report is not DONE (NOT_DONE or FAILED)
      */
     public function getResultReportId(): string
     {
-        return explode('/', $this->getXmlUrl())[6];
+        if (!$this->checkStatus()) {
+            throw new BringClientException(sprintf('Report is not available, status is "%s".', $this->getStatus()));
+        }
+        $path = (string) parse_url($this->getXmlUrl(), PHP_URL_PATH);
+
+        // ".../reports/api/report/{reportId}.xml" -> "{reportId}" (without the extension, so
+        // it can be passed to GetReport::setReportId()).
+        return pathinfo($path, PATHINFO_FILENAME);
     }
 
     /**
@@ -85,7 +95,7 @@ class StatusOfReport extends Base implements ClientsInterface
 
     /**
      * Gets the available xls from response, revert to status if not available
-     * @example https://www.mybring.com/reports/api/report/db285042-6e8d-4563-94ca-eb1100706a73.xls
+     * @example https://www.mybring.com/reports/api/report/db285042-6e8d-4563-94ca-eb1100706a73.xlsx
      * @see Base::toArray()
      * @see StatusOfReport::checkStatus()
      * @see StatusOfReport::getStatus()
@@ -98,6 +108,32 @@ class StatusOfReport extends Base implements ClientsInterface
         }
         // Revert back to status if not done.
         return $this->getStatus();
+    }
+
+    /**
+     * Gets the available CSV (ZIP) url from response, revert to status if not available
+     * @example https://www.mybring.com/reports/api/report/db285042-6e8d-4563-94ca-eb1100706a73.csv
+     *
+     * @see Base::toArray()
+     * @see StatusOfReport::checkStatus()
+     * @see StatusOfReport::getStatus()
+     */
+    public function getCsvUrl(): string
+    {
+        if ($this->checkStatus()) {
+            return (string) ($this->toArray()['csvUrl'] ?? '');
+        }
+        // Revert back to status if not done.
+        return $this->getStatus();
+    }
+
+    /**
+     * Check if the report generation failed (status FAILED). A failed report
+     * never becomes DONE, so stop polling when this returns true.
+     */
+    public function isFailed(): bool
+    {
+        return $this->getStatus() === 'FAILED';
     }
 
     /**
