@@ -23,6 +23,11 @@ use ReflectionClass;
  *
  * Quick example: <code>AdditionalProducts::COD</code>
  *
+ * Note: these are the old string codes. Bring now identifies value-added
+ * services by numeric codes (e.g. 1000 Cash on delivery for Norwegian domestic services);
+ * see https://developer.bring.com/api/services/ for the current list and
+ * the services each one applies to. This class is not maintained further.
+ *
  * @author Martin Madsen <crakter@gmail.com>
  */
 abstract class AdditionalProducts

@@ -34,4 +34,15 @@ class ProductsTest extends TestCase
         $this->expectException(InputValueNotAllowedException::class);
         Products::get('BPAKKE_DORDOR');
     }
+
+    /**
+     * Services page: 5100 "Business groupage", 5300 "Business partload",
+     * 9100 "Return business groupage" (Norway domestic).
+     */
+    public function testCargoCodes(): void
+    {
+        $this->assertSame(5100, Products::BUSINESS_GROUPAGE);
+        $this->assertSame(5300, Products::BUSINESS_PARTLOAD);
+        $this->assertSame(9100, Products::RETUR_STYKKGODS_FRA_BEDRIFT);
+    }
 }
