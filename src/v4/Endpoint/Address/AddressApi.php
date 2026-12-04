@@ -8,11 +8,21 @@ use Bring\Api\Enum\Country;
 use Bring\Api\Http\Transport;
 
 /**
- * Address API — https://developer.bring.com/api/postal-code/.
+ * Bring's address service at https://api.bring.com/address, which hosts
+ * two documented APIs:
  *
- * Modern replacement for the legacy /shippingguide/api/postalCode endpoint.
- * Supports per-country postal-code lookups, suggestions, and mailbox-delivery
- * date queries (NO/SE/DK/FI/IS/NL/DE/BE/US/FO/GL/SJ — endpoint validates).
+ * - Postal Code API (https://developer.bring.com/api/postal-code/):
+ *   {@see postalCodes()}, {@see postalCode()}, {@see suggestions()} and
+ *   {@see mailboxDeliveryDates()}. Bring lists NO, DK, SE, FI, NL, DE, US,
+ *   BE, FO, GL, IS and SJ as supported; for other countries it returns no
+ *   data. Mailbox delivery dates are for Norway only. This replaces the
+ *   legacy postal code lookup in {@see \Bring\Api\Endpoint\PostalCode\PostalCodeApi}.
+ * - Address API (https://developer.bring.com/api/address/): address
+ *   search, suggestions, lookup and validation. Norwegian addresses only.
+ *
+ * Country support is not checked client-side; Bring answers unsupported
+ * countries with HTTP 400 (e.g. INVALID_COUNTRY), raised as a
+ * BringApiException.
  */
 final class AddressApi
 {
@@ -30,6 +40,11 @@ final class AddressApi
         return $this->transport->send(new PostalCodesEndpoint($country, $filter));
     }
 
+    /**
+     * Details for one postal code. A postal code may map to several cities:
+     * see {@see PostalCodeLookupResponse::$postalCodes}. Dutch postal codes
+     * match both the base code ("6101") and its variations ("6101AA").
+     */
     public function postalCode(Country $country, string $postalCode): PostalCodeLookupResponse
     {
         return $this->transport->send(new PostalCodeLookupEndpoint($country, $postalCode));
