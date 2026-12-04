@@ -61,4 +61,46 @@ final class ProductTest extends TestCase
         self::assertSame('0342', Product::PICKUP_PARCEL_BULK->codeFor(Country::SE, Country::NO));
         self::assertSame('3584', Product::MAILBOX_PARCEL->codeFor(Country::NO, Country::NO));
     }
+
+    /** @return list<Product> */
+    private static function currentProducts(): array
+    {
+        return array_values(array_filter(
+            Product::cases(),
+            static fn (Product $p): bool => !str_contains((string) (new \ReflectionEnumBackedCase(Product::class, $p->name))->getDocComment(), '@deprecated'),
+        ));
+    }
+
+    public function testEveryCurrentServiceHasADocumentedCode(): void
+    {
+        $codes = [];
+        foreach (self::currentProducts() as $product) {
+            $code = $product->codeFor(Country::NO, Country::NO);
+            self::assertMatchesRegularExpression('/^(\d{4}|OIL_EXPRESS|PROJECT_LOGISTICS)$/', $code, $product->name);
+            $codes[] = $code;
+        }
+
+        self::assertSame($codes, array_values(array_unique($codes)), 'two current cases name the same service');
+    }
+
+    public function testNewlyListedServices(): void
+    {
+        self::assertSame('5100', Product::BUSINESS_GROUPAGE->codeFor(Country::NO, Country::NO));
+        self::assertSame('5300', Product::BUSINESS_PARTLOAD->codeFor(Country::NO, Country::NO));
+        self::assertSame('4850', Product::BUSINESS_PARCEL_EXPRESS->codeFor(Country::NO, Country::NO));
+        self::assertSame('0344', Product::PARCEL_LOCKER->codeFor(Country::NO, Country::SE));
+        self::assertSame('2778', Product::HOME_DELIVERY_RETURN->codeFor(Country::SE, Country::SE));
+        self::assertSame('3620', Product::SAME_DAY_DISTRIBUTION_PARCEL->codeFor(Country::NO, Country::NO));
+        self::assertSame('OIL_EXPRESS', Product::SUPPLY_BASE_LOGISTICS->codeFor(Country::NO, Country::NO));
+    }
+
+    public function testRetiredServicesKeepWhatTheyWereSentAs(): void
+    {
+        self::assertSame('4850', Product::EXPRESS_NORDIC_0900->codeFor(Country::NO, Country::NO));
+        self::assertSame('EXPRESS_INTERNATIONAL', Product::EXPRESS_INTERNATIONAL->codeFor(Country::NO, Country::SE));
+        self::assertSame('9100', Product::RETURN_BUSINESS_PALLET->bookingProductId());
+        self::assertSame('HOME_DELIVERY_PARCEL', Product::HOME_DELIVERY_PARCEL->bookingProductId());
+        self::assertSame('BUSINESS_PALLET', Product::BUSINESS_PALLET->bookingProductId());
+        self::assertSame('5100', Product::BUSINESS_GROUPAGE->bookingProductId());
+    }
 }
