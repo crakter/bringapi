@@ -82,4 +82,10 @@ final class ModifyDeliveryApi
     {
         return $this->transport->send(new UpdateContactEndpoint($request));
     }
+
+    /** Changes the cash-on-delivery amount (POST /modify-delivery/modifications/cod; Norway only). */
+    public function changeCashOnDelivery(ChangeCodRequest $request): ModifyDeliveryResponse
+    {
+        return $this->transport->send(new ChangeCodEndpoint($request));
+    }
 }

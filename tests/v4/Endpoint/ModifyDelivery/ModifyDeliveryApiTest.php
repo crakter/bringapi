@@ -9,6 +9,8 @@ use Bring\Api\Auth\Credentials;
 use Bring\Api\Dto\Contact;
 use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressEndpoint;
 use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressRequest;
+use Bring\Api\Endpoint\ModifyDelivery\ChangeCodEndpoint;
+use Bring\Api\Endpoint\ModifyDelivery\ChangeCodRequest;
 use Bring\Api\Endpoint\ModifyDelivery\ModifyDeliveryApi;
 use Bring\Api\Endpoint\ModifyDelivery\ModifyDeliveryResponse;
 use Bring\Api\Endpoint\ModifyDelivery\NewRecipientAddress;
@@ -36,6 +38,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(NewRecipientAddress::class)]
 #[CoversClass(RecipientAddress::class)]
 #[CoversClass(UpdateContactRequest::class)]
+#[CoversClass(ChangeCodEndpoint::class)]
+#[CoversClass(ChangeCodRequest::class)]
 final class ModifyDeliveryApiTest extends TestCase
 {
     private const CREATED = '{"code":"201","message":"Successfully submitted stop delivery order","title":"CREATED"}';
@@ -236,6 +240,27 @@ final class ModifyDeliveryApiTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         new UpdateContactRequest('CONSIGNMENTNUMBER', phoneNumber: '98765432');
+    }
+
+    public function testChangeCashOnDeliveryPostsDocumentedBody(): void
+    {
+        $this->api->changeCashOnDelivery(new ChangeCodRequest('SHIPMENT_NUMBER', '123.45', 0, 'NOK'));
+
+        $request = $this->client->lastRequest();
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame('https://www.mybring.com/modify-delivery/modifications/cod', (string) $request->getUri());
+        self::assertFalse($request->hasHeader(HeaderNames::TEST_MODE));
+        self::assertSame(
+            ['changeCodFee' => 0, 'currencyCode' => 'NOK', 'newCodAmount' => 123.45, 'shipmentNumber' => 'SHIPMENT_NUMBER'],
+            json_decode((string) $request->getBody(), true),
+        );
+    }
+
+    public function testChangeCashOnDeliveryRejectsNonNumericAmount(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('newCodAmount must be numeric');
+        new ChangeCodRequest('SHIPMENT_NUMBER', 'lots', 0, 'NOK');
     }
 
     public function testParsesDocumentedCreatedAcknowledgement(): void
