@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Bring\Api\Endpoint\EventCast;
 
+use Bring\Api\Exception\BringApiException;
 use Bring\Api\Http\Transport;
 
 /**
  * Event Cast API — https://developer.bring.com/api/event-cast/.
  *
  * Registers webhooks so Bring pushes tracking events to your URL instead
- * of you polling the Tracking API. Webhooks on a shipment or package
- * number live for up to 30 days, or until it is delivered. Webhooks cannot
- * be edited after they have been created.
+ * of you polling the Tracking API, either on a shipment or package number
+ * (up to 30 days, or until delivered) or on a customer number (one year,
+ * renewable). Webhooks cannot be edited after they have been created.
  */
 final class EventCastApi
 {
@@ -53,5 +54,66 @@ final class EventCastApi
     public function deleteTrackingWebhook(string $webhookSubscriptionId, bool $includeWebhook = false): void
     {
         $this->transport->send(new DeleteTrackingWebhookEndpoint($webhookSubscriptionId, $includeWebhook));
+    }
+
+    /**
+     * Registers a webhook on every shipment sent on a customer number; it
+     * lasts one year unless renewed or deleted.
+     */
+    public function registerCustomerWebhook(CustomerWebhookRequest $request): CustomerWebhook
+    {
+        return $this->transport->send(new RegisterCustomerWebhookEndpoint($request));
+    }
+
+    /**
+     * The customer-number webhooks this user registered; empty when there
+     * are none (Bring answers 404).
+     *
+     * @return list<CustomerWebhook>
+     */
+    public function customerWebhooks(): array
+    {
+        return $this->listCustomerWebhooks(new ListCustomerWebhooksEndpoint());
+    }
+
+    /**
+     * Every webhook on the customer numbers this user has access to: all of
+     * them for a customer admin, else the user's own. Each carries
+     * {@see CustomerWebhook::$createdBy}. Empty when there are none.
+     *
+     * @return list<CustomerWebhook>
+     */
+    public function accessibleCustomerWebhooks(): array
+    {
+        return $this->listCustomerWebhooks(new ListCustomerWebhooksEndpoint(all: true));
+    }
+
+    public function customerWebhook(string $webhookSubscriptionId): CustomerWebhook
+    {
+        return $this->transport->send(new GetCustomerWebhookEndpoint($webhookSubscriptionId));
+    }
+
+    public function deleteCustomerWebhook(string $webhookSubscriptionId): void
+    {
+        $this->transport->send(new DeleteCustomerWebhookEndpoint($webhookSubscriptionId));
+    }
+
+    /** Extends a customer-number webhook's lifetime and returns it with the new expiry. */
+    public function renewCustomerWebhook(string $webhookSubscriptionId): CustomerWebhook
+    {
+        return $this->transport->send(new RenewCustomerWebhookEndpoint($webhookSubscriptionId));
+    }
+
+    /** @return list<CustomerWebhook> */
+    private function listCustomerWebhooks(ListCustomerWebhooksEndpoint $endpoint): array
+    {
+        try {
+            return $this->transport->send($endpoint);
+        } catch (BringApiException $e) {
+            if ($e->getStatusCode() === 404) {
+                return [];
+            }
+            throw $e;
+        }
     }
 }

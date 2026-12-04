@@ -1,0 +1,22 @@
+{
+  "customerNumber": "123456789",
+  "eventSet": [
+    "DELIVERED",
+    "DELIVERY_CHANGED",
+    "PRE_NOTIFIED"
+  ],
+  "webhookConfiguration": {
+    "webhookUrl": "https://example.com",
+    "contentType": "application/json",
+    "headers": [
+      {
+        "key": "x-protection-header",
+        "value": "12345-67890"
+      },
+      {
+        "key": "x-required-company-header",
+        "value": "company@identification"
+      }
+    ]
+  }
+}

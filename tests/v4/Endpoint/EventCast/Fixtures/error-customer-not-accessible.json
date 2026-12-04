@@ -1,0 +1,4 @@
+{
+  "reason": "User does not have access rights on customer number",
+  "status": 401
+}
