@@ -101,6 +101,15 @@ class BookShipmentTest extends TestCase
         $this->assertSame('true', $request->getHeaderLine('X-Bring-Test-Indicator'));
     }
 
+    public function testSendPostsToDocumentedCreateEndpoint(): void
+    {
+        $history = [];
+        $request = $this->sendWith(new BookShipmentsEntity(), $history);
+
+        $this->assertSame('POST', $request->getMethod());
+        $this->assertSame('https://api.bring.com/booking/api/create', (string) $request->getUri());
+    }
+
     public function testSendWithoutTestIndicatorOmitsHeader(): void
     {
         $history = [];

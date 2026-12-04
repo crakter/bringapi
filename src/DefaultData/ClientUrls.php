@@ -65,6 +65,8 @@ abstract class ClientUrls
      * Links for Booking API
      */
     public const BOOKING_LIST_CUSTOMER_NUMBERS = 'https://api.bring.com/booking/api/customers.%s';
-    public const BOOKING_BOOK_SHIPMENTS = 'https://api.bring.com/booking/api/booking';
+    // Documented "Make a booking" endpoint (POST /booking/api/create). The
+    // undocumented /booking/api/booking alias was used before 4.x.
+    public const BOOKING_BOOK_SHIPMENTS = 'https://api.bring.com/booking/api/create';
     public const BOOKING_ORDER_PICKUPS = 'https://api.bring.com/booking/api/pickupOrder';
 }
