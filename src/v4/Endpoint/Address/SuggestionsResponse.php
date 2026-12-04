@@ -14,12 +14,13 @@ final class SuggestionsResponse
     public function __construct(
         public readonly array $matches,
         public readonly array $raw,
+        public readonly ?Navigation $navigation = null,
     ) {
     }
 
     /** @param array<mixed, mixed> $decoded */
     public static function fromArray(array $decoded): self
     {
-        return new self(PostalCodeDetails::listFrom($decoded), $decoded);
+        return new self(PostalCodeDetails::listFrom($decoded), $decoded, Navigation::from($decoded));
     }
 }

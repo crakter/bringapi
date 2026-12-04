@@ -25,9 +25,15 @@ final class AddressApi
         return $this->transport->send(new PostalCodeLookupEndpoint($country, $postalCode));
     }
 
-    public function suggestions(Country $country, string $prefix): SuggestionsResponse
+    /**
+     * Postal codes matching a postal code or city name prefix.
+     *
+     * @param string   $query postal code or city name (`q`)
+     * @param int|null $limit results per page; Bring's default is 5, max 10
+     */
+    public function suggestions(Country $country, string $query, ?int $page = null, ?int $limit = null): SuggestionsResponse
     {
-        return $this->transport->send(new SuggestionsEndpoint($country, $prefix));
+        return $this->transport->send(new SuggestionsEndpoint($country, $query, $page, $limit));
     }
 
     public function mailboxDeliveryDates(Country $country, string $postalCode): MailboxDeliveryDatesResponse

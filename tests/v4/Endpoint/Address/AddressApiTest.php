@@ -41,6 +41,14 @@ final class AddressApiTest extends TestCase
         "postal_code_variations":["6101AA","6101AB","6101AC","6101AD","6101AE","6101AG","6101AH","6101AJ"],"postal_code_type":"UNKNOWN"}]}
         JSON;
 
+    // Example "Postal codes matching query" of GET /api/{country-code}/postal-codes/suggestions.
+    private const SUGGESTIONS = <<<'JSON'
+        {"navigation":{"total_hits":2,"self":"https://api.bring.com/address/api/no/postal-codes/suggestions?q=son&page=1"},
+        "postal_codes":[
+        {"postal_code":"1555","city":"Son","municipalityId":"3019","municipality":"Vestby","county":"Viken","po_box":false,"latitude":"59.5237","longitude":"10.6862","postal_code_type":"STREET_ADDRESSES"},
+        {"postal_code":"1556","city":"Son","municipalityId":"3019","municipality":"Vestby","county":"Viken","po_box":true,"latitude":"59.5237","longitude":"10.6862","postal_code_type":"STREET_ADDRESSES"}]}
+        JSON;
+
     private static function api(RecordingClient $client): ApiClient
     {
         return ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
@@ -114,16 +122,31 @@ final class AddressApiTest extends TestCase
         self::assertSame([], $resp->cities());
     }
 
-    public function testSuggestionsUsesQueryParam(): void
+    public function testSuggestionsSendsQParameter(): void
     {
-        $client = new RecordingClient([new Response(200, [], '{"postal_codes":[{"postal_code":"0150","city":"OSLO"}]}')]);
+        $client = new RecordingClient([self::json(self::SUGGESTIONS)]);
 
-        $resp = self::api($client)->address()->suggestions(Country::NO, '015');
+        $resp = self::api($client)->address()->suggestions(Country::NO, 'son');
 
-        $uri = (string) $client->lastRequest()->getUri();
-        self::assertStringStartsWith('https://api.bring.com/address/api/no/postal-codes/suggestions', $uri);
-        self::assertStringContainsString('postal_code=015', $uri);
-        self::assertCount(1, $resp->matches);
-        self::assertSame('OSLO', $resp->matches[0]->city);
+        self::assertSame(
+            'https://api.bring.com/address/api/no/postal-codes/suggestions?q=son',
+            (string) $client->lastRequest()->getUri(),
+        );
+        self::assertCount(2, $resp->matches);
+        self::assertSame('1555', $resp->matches[0]->postalCode);
+        self::assertTrue($resp->matches[1]->poBox);
+        self::assertNotNull($resp->navigation);
+        self::assertSame(2, $resp->navigation->totalHits);
+        self::assertSame('https://api.bring.com/address/api/no/postal-codes/suggestions?q=son&page=1', $resp->navigation->self);
+        self::assertFalse($resp->navigation->hasNext());
+    }
+
+    public function testSuggestionsSendsPageAndLimit(): void
+    {
+        $client = new RecordingClient([self::json(self::SUGGESTIONS)]);
+
+        self::api($client)->address()->suggestions(Country::NO, 'son', page: 2, limit: 10);
+
+        self::assertSame('q=son&page=2&limit=10', $client->lastRequest()->getUri()->getQuery());
     }
 }
