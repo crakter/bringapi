@@ -7,6 +7,7 @@ namespace Bring\Api\Tests\Endpoint\Tracking;
 use Bring\Api\ApiClient;
 use Bring\Api\Auth\Credentials;
 use Bring\Api\Endpoint\Tracking\SignatureEndpoint;
+use Bring\Api\Endpoint\Tracking\TrackedEvent;
 use Bring\Api\Endpoint\Tracking\TrackingApi;
 use Bring\Api\Exception\InvalidArgumentException;
 use Bring\Api\Tests\Support\RecordingClient;
@@ -16,42 +17,52 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(TrackingApi::class)]
 #[CoversClass(SignatureEndpoint::class)]
+#[CoversClass(TrackedEvent::class)]
 final class TrackingApiTest extends TestCase
 {
-    public function testTrackParsesNestedEventsIncludingSignatureLink(): void
+    public function testTrackParsesTheDocumentedDeliveredExample(): void
     {
-        $payload = json_encode([
-            'consignmentSet' => [[
-                'consignmentId' => 'TESTPACKAGE',
-                'packageSet' => [[
-                    'packageNumber' => 'TESTPACKAGE-1',
-                    'statusDescription' => 'Delivered',
-                    'eventSet' => [[
-                        'dateIso' => '2026-05-27T10:15:00+02:00',
-                        'description' => 'Levert',
-                        'status' => 'DELIVERED',
-                        'city' => 'Oslo',
-                        'countryCode' => 'NO',
-                        'signatureLink' => 'api/signatur.png?kollinummer=370123456789&dateTimeIso=2026-05-27T10:15:00%2B02:00',
-                    ]],
-                ]],
-            ]],
-        ]);
-
-        self::assertNotFalse($payload);
-        $client = new RecordingClient([new Response(200, ['Content-Type' => 'application/json'], $payload)]);
+        $client = new RecordingClient([self::fixtureResponse('delivered.json')]);
         $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
 
-        $resp = $api->tracking()->track('TESTPACKAGE');
+        $resp = $api->tracking()->track('TESTPACKAGEDELIVERED');
+
+        self::assertCount(1, $resp->consignments);
+        self::assertSame('SHIPMENTNUMBER', $resp->consignments[0]->consignmentId);
+        $package = $resp->consignments[0]->packages[0];
+        self::assertSame('TESTPACKAGEDELIVERED', $package->packageNumber);
+        self::assertCount(3, $package->events);
 
         $latest = $resp->latestEvent();
         self::assertNotNull($latest);
-        self::assertSame('Levert', $latest->description);
-        self::assertSame('DELIVERED', $latest->status);
+        self::assertSame('OSLO', $package->events[1]->city);
+        self::assertSame('NO', $package->events[1]->countryCode);
+    }
+
+    public function testEventReadsSignatureFromRecipientSignature(): void
+    {
+        $client = new RecordingClient([self::fixtureResponse('delivered.json')]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        $events = $api->tracking()->track('TESTPACKAGEDELIVERED')->consignments[0]->packages[0]->events;
+
         self::assertSame(
-            'api/signatur.png?kollinummer=370123456789&dateTimeIso=2026-05-27T10:15:00%2B02:00',
-            $latest->signatureLink,
+            'api/parcel-hub/signature?consignmentItemNumber=TESTPACKAGEDELIVERED&imageName=imageName',
+            $events[0]->signatureLink,
         );
+        self::assertSame('HOME OWNER', $events[0]->recipientSignatureName);
+
+        // Events without a signature carry {"name": ""} and no linkToImage.
+        self::assertNull($events[1]->signatureLink);
+        self::assertNull($events[1]->recipientSignatureName);
+    }
+
+    public function testEmptyLinkToImageMeansNoSignature(): void
+    {
+        $event = TrackedEvent::fromArray(['recipientSignature' => ['name' => '', 'linkToImage' => '']]);
+
+        self::assertNull($event->signatureLink);
+        self::assertNull($event->recipientSignatureName);
     }
 
     public function testSignatureFetchesPngBytesFromSignatureLinkPath(): void
@@ -106,5 +117,13 @@ final class TrackingApiTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         new SignatureEndpoint('');
+    }
+
+    private static function fixtureResponse(string $name, int $status = 200): Response
+    {
+        $body = file_get_contents(__DIR__ . '/Fixtures/' . $name);
+        self::assertIsString($body);
+
+        return new Response($status, ['Content-Type' => 'application/json'], $body);
     }
 }

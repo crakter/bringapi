@@ -1,0 +1,92 @@
+{
+ "apiVersion": "2",
+ "consignmentSet": [
+  {
+   "consignmentId": "SHIPMENTNUMBER",
+   "previousConsignmentId": "",
+   "packageSet": [
+    {
+     "statusDescription": "",
+     "descriptions": [],
+     "packageNumber": "TESTPACKAGEDELIVERED",
+     "previousPackageNumber": "",
+     "productName": "HOME DELIVERY",
+     "productCode": "1736",
+     "productLink": "http://www.bring.no/english/shortcuts/1736",
+     "brand": "POSTEN",
+     "lengthInCm": 41,
+     "widthInCm": 38,
+     "heightInCm": 29,
+     "volumeInDm3": 45.2,
+     "weightInKgs": 16.5,
+     "eventSet": [
+      {
+       "recipientSignature": {
+        "name": "HOME OWNER",
+        "linkToImage": "api/parcel-hub/signature?consignmentItemNumber=TESTPACKAGEDELIVERED&imageName=imageName"
+       },
+       "unitId": "971190",
+       "unitType": "BRING",
+       "postalCode": "",
+       "city": "",
+       "countryCode": "",
+       "country": "",
+       "displayTime": "",
+       "consignmentEvent": false,
+       "insignificant": false
+      },
+      {
+       "recipientSignature": {
+        "name": ""
+       },
+       "unitId": "971190",
+       "unitType": "BRING",
+       "postalCode": "0001",
+       "city": "OSLO",
+       "countryCode": "NO",
+       "country": "Norway",
+       "displayTime": "",
+       "consignmentEvent": false,
+       "insignificant": false
+      },
+      {
+       "recipientSignature": {
+        "name": ""
+       },
+       "unitId": "032850",
+       "unitType": "BRING",
+       "postalCode": "0024",
+       "city": "OSLO",
+       "countryCode": "NO",
+       "country": "Norway",
+       "displayTime": "",
+       "consignmentEvent": false,
+       "insignificant": false
+      }
+     ],
+     "additionalServiceSet": [
+      {
+       "id": "1091",
+       "description": "eAdvising",
+       "amount": "",
+       "currencyCode": "",
+       "longDescription": "Delivery advising will be sent via sms +4700000000 and/or e-mail"
+      }
+     ],
+     "isLoggedInSenderOrReceiver": false
+    }
+   ],
+   "senderReference": "",
+   "senderCustomerNumber": "",
+   "senderCustomerMasterNumber": "",
+   "senderCustomerType": "",
+   "recipientCustomerNumber": "",
+   "recipientCustomerMasterNumber": "",
+   "recipientCustomerType": "",
+   "isLoggedInSenderOrReceiver": false,
+   "totalWeightInKgs": 16.5,
+   "totalVolumeInDm3": 45.2,
+   "isPickupNoticeAvailable": false
+  }
+ ]
+}
