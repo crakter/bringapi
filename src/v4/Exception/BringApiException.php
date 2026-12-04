@@ -60,10 +60,11 @@ final class BringApiException extends \RuntimeException implements BringExceptio
      *   {"parameterErrors":[{"parameter","error"}]}                                     Pickup Point
      *   {"validationErrors":[{"code","message","field"}]}                               Pickup options
      *   {"consignmentSet":[{"error":{"code","message","system"}}]}                      Tracking
-     *   {"responsePropertiesType":{"errorType":{"errorCodeType","description"}}}        Order Management
+     *   {"responsePropertiesType"|"ResponsePropertiescgaran":{"errorType":{…}}}           Order Management
      *   {"status","error":{"message"}}                                                  Pickup modify/cancel
      *   {"reason","status"}                                                             Event Cast
      *   {"code","message"|"description","title"}                                        Modify Delivery, Address
+ *   {"body":{"code","message","title"},"status"}                                    Modify Delivery city lookup
      *   [{"code","description"}] or ["CODE", …]                                         Address, Postal Code
      *   XML : <error><code>X</code><description>Y</description></error>
      * Falls back to a single synthetic error when parsing fails.
@@ -162,7 +163,12 @@ final class BringApiException extends \RuntimeException implements BringExceptio
             return $errors;
         }
 
-        $omError = $decoded['responsePropertiesType']['errorType'] ?? null;
+        // Get Order spells the wrapper "ResponsePropertiescgaran" (sic, in
+        // Bring's schema and examples); the packaging list uses
+        // responsePropertiesType.
+        $omError = $decoded['responsePropertiesType']['errorType']
+            ?? $decoded['ResponsePropertiescgaran']['errorType']
+            ?? null;
         if (is_array($omError)) {
             return [new BringApiError(
                 self::str($omError['errorCodeType'] ?? ''),
@@ -175,6 +181,11 @@ final class BringApiException extends \RuntimeException implements BringExceptio
                 self::str($decoded['error']['message'] ?? ''),
                 isset($decoded['status']) ? self::str($decoded['status']) : null,
             )];
+        }
+        // Some Modify Delivery lookups wrap the error in a serialised
+        // response entity: {"body":{…},"headers":{},"status":"BAD_REQUEST"}.
+        if (isset($decoded['body']) && is_array($decoded['body'])) {
+            return self::parseJsonErrors($decoded['body']);
         }
         if (isset($decoded['reason'])) {
             return [new BringApiError(self::str($decoded['status'] ?? ''), self::str($decoded['reason']))];

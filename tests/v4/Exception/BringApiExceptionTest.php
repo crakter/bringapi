@@ -71,6 +71,19 @@ final class BringApiExceptionTest extends TestCase
             'OM_INPUT_001',
             'Order not found',
         ];
+        yield 'order management: get order (sic key)' => [
+            400,
+            '{"ResponsePropertiescgaran":{"DateAndTimes":{"subClass":"RESPONSE_DATE","value":"2026-12-01T15:10:32.19+01:00"},'
+            . '"errorType":{"description":"Access is denied to read this order","errorCodeType":"OM_STATE_004"},"locale":"en","schemaVersion":1}}',
+            'OM_STATE_004',
+            'Access is denied to read this order',
+        ];
+        yield 'modify delivery: wrapped in body' => [
+            400,
+            '{"body":{"code":"400","message":"There is problem accessing address book","title":"BAD_REQUEST"},"headers":{},"status":"BAD_REQUEST"}',
+            '400',
+            'There is problem accessing address book',
+        ];
         yield 'modify delivery' => [
             412,
             '{"code":"412","message":"Shipment is no longer eligible for modification.","title":"PRECONDITION_FAILED"}',
