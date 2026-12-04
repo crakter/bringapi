@@ -11,6 +11,7 @@ use Bring\Api\Auth\NullAuthorization;
 use Bring\Api\Endpoint\Address\AddressApi;
 use Bring\Api\Endpoint\Booking\BookingApi;
 use Bring\Api\Endpoint\Documents\DocumentsApi;
+use Bring\Api\Endpoint\EventCast\EventCastApi;
 use Bring\Api\Endpoint\Invoice\InvoiceApi;
 use Bring\Api\Endpoint\ModifyDelivery\ModifyDeliveryApi;
 use Bring\Api\Endpoint\OrderManagement\OrderManagementApi;
@@ -208,5 +209,10 @@ final class ApiClient
     public function orderManagement(): OrderManagementApi
     {
         return new OrderManagementApi($this->transport);
+    }
+
+    public function eventCast(): EventCastApi
+    {
+        return new EventCastApi($this->transport);
     }
 }

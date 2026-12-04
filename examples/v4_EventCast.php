@@ -6,7 +6,6 @@ require_once dirname(__DIR__) . '/vendor/autoload.php';
 
 use Bring\Api\ApiClient;
 use Bring\Api\Auth\Credentials;
-use Bring\Api\Endpoint\EventCast\EventCastApi;
 use Bring\Api\Endpoint\EventCast\TrackingWebhookRequest;
 use Bring\Api\Endpoint\EventCast\WebhookConfiguration;
 use Bring\Api\Endpoint\EventCast\WebhookHeader;
@@ -33,7 +32,7 @@ $bring = ApiClient::withCredentials(new Credentials(
     apiKey: getenv('BRING_API_KEY') ?: 'demo-key',
     clientUrl: 'https://example.com',
 ));
-$eventCast = new EventCastApi($bring->transport());
+$eventCast = $bring->eventCast();
 
 try {
     $webhook = $eventCast->registerTrackingWebhook(new TrackingWebhookRequest(
