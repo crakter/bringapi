@@ -107,7 +107,7 @@ final class PriceRequest
         ];
         if ($this->additional !== []) {
             $consignment['additionalServices'] = array_map(
-                static fn (AdditionalService $a): array => ['id' => $a->value],
+                static fn (AdditionalService $a): array => ['id' => $a->shippingGuideCode()],
                 $this->additional,
             );
         }
@@ -183,7 +183,7 @@ final class PriceRequest
             );
         }
         if ($this->additional !== []) {
-            $q['additional'] = array_map(static fn (AdditionalService $a): string => $a->value, $this->additional);
+            $q['additional'] = array_map(static fn (AdditionalService $a): string => $a->shippingGuideCode(), $this->additional);
         }
         if ($this->language !== null) {
             $q['language'] = $this->language->value;

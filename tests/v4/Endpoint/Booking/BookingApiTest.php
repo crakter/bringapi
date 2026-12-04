@@ -70,7 +70,7 @@ final class BookingApiTest extends TestCase
         // Booking API expects the numeric service code, not the string enum
         // value (which the Shipping Guide uses). BUSINESS_PARCEL → "5000".
         self::assertSame('5000', $body['consignments'][0]['product']['id']);
-        self::assertSame('EVARSLING', $body['consignments'][0]['product']['additionalServices'][0]['id']);
+        self::assertSame('2084', $body['consignments'][0]['product']['additionalServices'][0]['id']);
         self::assertSame('Sender Co', $body['consignments'][0]['parties']['sender']['name']);
         self::assertSame('NO', $body['consignments'][0]['parties']['recipient']['countryCode']);
 

@@ -98,7 +98,7 @@ final class PriceRequestTest extends TestCase
             toPostalCode: '65631',
             packages: [['weightInGrams' => 1000]],
             products: [Product::BUSINESS_PARCEL],
-            additional: [AdditionalService::cases()[0]],
+            additional: [AdditionalService::EVARSLING, AdditionalService::SWAP],
             language: Language::NORWEGIAN_BOKMAL,
             shippingDate: new \DateTimeImmutable('2026-11-09 07:05'),
             edi: true,
@@ -109,7 +109,8 @@ final class PriceRequestTest extends TestCase
         self::assertSame('1640', $c['fromPostalCode']);
         self::assertSame('SE', $c['toCountryCode']);
         self::assertSame('65631', $c['toPostalCode']);
-        self::assertSame([['id' => AdditionalService::cases()[0]->value]], $c['additionalServices']);
+        // eVarsling is 2084 for both APIs; Swap is 1122 in Booking but SWAP here.
+        self::assertSame([['id' => '2084'], ['id' => 'SWAP']], $c['additionalServices']);
         self::assertSame(['year' => '2026', 'month' => '11', 'day' => '9', 'hour' => '7', 'minute' => '05'], $c['shippingDate']);
         self::assertSame('NO', $body['language']);
         self::assertTrue($body['withPrice']);
