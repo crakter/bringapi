@@ -8,10 +8,14 @@ use Bring\Api\Enum\Country;
 use Bring\Api\Http\Transport;
 
 /**
- * Legacy Bring postal-code lookup. Kept for compatibility — for new code,
- * use {@see \Bring\Api\Endpoint\Address\AddressApi}.
+ * Legacy Bring postal-code lookup (/shippingguide/api/postalCode.json),
+ * kept for compatibility. It is not delegated to the Postal Code API:
+ * that API needs authentication, may return several cities per postal
+ * code and rejects malformed codes with HTTP 400 instead of valid=false,
+ * so {@see PostalCodeResponse} could not keep its meaning.
  *
- * @deprecated Bring's preferred replacement is the Address API.
+ * @deprecated Use {@see \Bring\Api\Endpoint\Address\AddressApi::postalCode()}
+ *             (https://developer.bring.com/api/postal-code/).
  */
 final class PostalCodeApi
 {
