@@ -31,7 +31,7 @@ final class GenerateReportEndpointTest extends TestCase
         $client = $this->client();
         $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
 
-        $response = $api->reports()->generate('PARCELS_NORWAY-00012341234', 'PARCELS-DELIVERED');
+        $response = $api->reports()->generate('PARCELS_NORWAY-00012341234', 'PARCELS_COMPLETE_STATUS');
 
         self::assertSame('db285042-6e8d-4563-94ca-eb1100706a73', $response->reportId);
         self::assertSame(
@@ -111,7 +111,7 @@ final class GenerateReportEndpointTest extends TestCase
 
         $api->reports()->generate(
             'PARCELS_NORWAY-00012341234',
-            'PARCELS-PRE_NOTIFICATION_RECEIVED',
+            'PARCELS_COMPLETE_STATUS',
             [
                 'fromDate' => new \DateTimeImmutable('2026-01-15'),
                 'toDate' => new \DateTime('2026-02-03'),

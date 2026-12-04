@@ -43,7 +43,7 @@ final class AcceptLanguageTest extends TestCase
 
     public function testLanguageIsSentWhenGiven(): void
     {
-        $this->reports->generate('PARCELS_NORWAY-00012341234', 'PARCELS-DELIVERED', [], Language::ENGLISH);
+        $this->reports->generate('PARCELS_NORWAY-00012341234', 'PARCELS_COMPLETE_STATUS', [], Language::ENGLISH);
         $this->reports->status('abc', Language::NORWEGIAN_BOKMAL);
         $this->reports->download('abc', ReportFormat::XML, language: Language::ENGLISH);
 
@@ -54,7 +54,7 @@ final class AcceptLanguageTest extends TestCase
 
     public function testNoLanguageHeaderByDefault(): void
     {
-        $this->reports->generate('PARCELS_NORWAY-00012341234', 'PARCELS-DELIVERED');
+        $this->reports->generate('PARCELS_NORWAY-00012341234', 'PARCELS_COMPLETE_STATUS');
         $this->reports->status('abc');
         $this->reports->download('abc');
 

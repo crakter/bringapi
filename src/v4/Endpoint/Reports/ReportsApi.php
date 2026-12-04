@@ -37,6 +37,10 @@ final class ReportsApi
     }
 
     /**
+     * Bring is retiring several report type IDs (parcel status reports in
+     * January 2027, two cargo economy reports in May 2027, the old emission
+     * reports); {@see ReportType::replacementsFor()} names their successors.
+     *
      * @param array<string, mixed> $parameters report-type-specific filter parameters, as listed by
      *                                         {@see listAvailableReportsForCustomer()} (e.g. fromDate/toDate).
      *                                         \DateTimeInterface values are sent as DD.MM.YYYY, booleans as true/false.
