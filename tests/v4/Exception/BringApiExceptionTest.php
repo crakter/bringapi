@@ -108,6 +108,12 @@ final class BringApiExceptionTest extends TestCase
             '409',
             'Webhook already exists',
         ];
+        yield 'event cast: uuid and status only' => [
+            400,
+            '{"uuid":"9ad182","status":"400"}',
+            '400',
+            '',
+        ];
         yield 'generic errors with description' => [
             401,
             '{"errors":[{"code":"UNAUTHORIZED","description":"Invalid API key"}]}',
@@ -139,5 +145,8 @@ final class BringApiExceptionTest extends TestCase
 
         $sg = BringApiException::fromResponse(new Response(400, [], '{"fieldErrors":[{"code":"X","message":"m","field":"consignments[0].packages"}]}'));
         self::assertSame('consignments[0].packages', $sg->getErrors()[0]->field);
+
+        $ec = BringApiException::fromResponse(new Response(409, [], '{"uuid":"023036","status":"409","reason":"Webhook Subscription already exists."}'));
+        self::assertSame('023036', $ec->getErrors()[0]->uniqueId);
     }
 }

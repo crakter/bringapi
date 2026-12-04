@@ -62,7 +62,7 @@ final class BringApiException extends \RuntimeException implements BringExceptio
      *   {"consignmentSet":[{"error":{"code","message","system"}}]}                      Tracking
      *   {"responsePropertiesType"|"ResponsePropertiescgaran":{"errorType":{…}}}           Order Management
      *   {"status","error":{"message"}}                                                  Pickup modify/cancel
-     *   {"reason","status"}                                                             Event Cast
+     *   {"reason"?,"status","uuid"?}                                                    Event Cast
      *   {"code","message"|"description","title"}                                        Modify Delivery, Address
  *   {"body":{"code","message","title"},"status"}                                    Modify Delivery city lookup
      *   [{"code","description"}] or ["CODE", …]                                         Address, Postal Code
@@ -187,8 +187,15 @@ final class BringApiException extends \RuntimeException implements BringExceptio
         if (isset($decoded['body']) && is_array($decoded['body'])) {
             return self::parseJsonErrors($decoded['body']);
         }
-        if (isset($decoded['reason'])) {
-            return [new BringApiError(self::str($decoded['status'] ?? ''), self::str($decoded['reason']))];
+        if (isset($decoded['reason']) || isset($decoded['uuid'])) {
+            // Event Cast: {"reason","status","uuid"}; some 400s carry only uuid and status.
+            return [new BringApiError(
+                self::str($decoded['status'] ?? ''),
+                self::str($decoded['reason'] ?? ''),
+                null,
+                null,
+                isset($decoded['uuid']) ? self::str($decoded['uuid']) : null,
+            )];
         }
         if (isset($decoded['code']) && (isset($decoded['message']) || isset($decoded['description']))) {
             return [self::parseErrorItem($decoded)];
