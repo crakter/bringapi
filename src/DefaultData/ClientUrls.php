@@ -54,7 +54,12 @@ abstract class ClientUrls
     public const TRACKING_NOT_LOGGED_IN = 'https://tracking.bring.com/tracking.%s';
     // Documented Tracking API endpoint: GET /tracking/api/{version}/tracking.{extension}.
     public const TRACKING_LOGGED_IN = 'https://api.bring.com/tracking/api/v2/tracking.%s';
-    public const TRACKING_SIGNATURE = 'https://www.mybring.com/tracking/%s';
+    // %s is eventSet[].recipientSignature.linkToImage from a tracking
+    // response, e.g. "api/parcel-hub/signature?consignmentItemNumber=...&imageName=...".
+    // Bring documents only that relative link; it is resolved against the
+    // Tracking API base URL (https://api.bring.com/tracking/). The previous
+    // www.mybring.com/tracking/ base is not documented.
+    public const TRACKING_SIGNATURE = 'https://api.bring.com/tracking/%s';
 
     /**
      * Link for Postal Code
