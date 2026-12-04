@@ -6,7 +6,10 @@ namespace Bring\Api\Tests\Endpoint\PickupPoint;
 
 use Bring\Api\ApiClient;
 use Bring\Api\Auth\Credentials;
+use Bring\Api\Endpoint\PickupPoint\Capability;
+use Bring\Api\Endpoint\PickupPoint\PickupPoint;
 use Bring\Api\Endpoint\PickupPoint\PickupPointApi;
+use Bring\Api\Endpoint\PickupPoint\PickupPointType;
 use Bring\Api\Enum\Country;
 use Bring\Api\Exception\InvalidArgumentException;
 use Bring\Api\Tests\Support\RecordingClient;
@@ -15,11 +18,13 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(PickupPointApi::class)]
+#[CoversClass(PickupPoint::class)]
 final class PickupPointApiTest extends TestCase
 {
     public function testAllByCountryHitsCorrectUrl(): void
     {
-        $client = new RecordingClient([new Response(200, [], '{"pickupPoint":[{"id":"1","name":"Posten Majorstuen","visitingAddress":"Foo 1","visitingPostalCode":"0367","visitingCity":"Oslo","countryCode":"NO","location":{"latitude":59.93,"longitude":10.71}}]}')]);
+        // The spec's "All Pickuppoint" example is the same single locker as by-id.json.
+        $client = new RecordingClient([new Response(200, [], self::fixture('by-id.json'))]);
         $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
 
         $resp = $api->pickupPoint()->all(Country::NO);
@@ -30,10 +35,83 @@ final class PickupPointApiTest extends TestCase
         );
         self::assertCount(1, $resp->pickupPoints);
         $pp = $resp->pickupPoints[0];
-        self::assertSame('1', $pp->id);
-        self::assertSame('Posten Majorstuen', $pp->name);
-        self::assertSame('Oslo', $pp->city);
-        self::assertSame(59.93, $pp->latitude);
+        self::assertSame('111755', $pp->id);
+        self::assertSame('Pakkeboks KIWI Lervig Brygge', $pp->name);
+        self::assertSame('STAVANGER', $pp->city);
+        self::assertSame(58.965419182506565, $pp->latitude);
+        self::assertSame(5.761571676696005, $pp->longitude);
+    }
+
+    public function testPickupPointExposesDocumentedFields(): void
+    {
+        $client = new RecordingClient([new Response(200, [], self::fixture('by-id.json'))]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        $pp = $api->pickupPoint()->byId(Country::NO, '111755')->pickupPoint;
+
+        self::assertNotNull($pp);
+        self::assertSame('111755', $pp->unitId);
+        self::assertSame('VARGVEIEN 16 A', $pp->address);
+        self::assertSame('VARGVEIEN 16 A', $pp->visitingAddress);
+        self::assertSame('4014', $pp->visitingPostalCode);
+        self::assertSame('STAVANGER', $pp->visitingCity);
+        self::assertSame('BREIVIKVEIEN 29 D', $pp->raw['address']);
+        self::assertSame('ROGALAND', $pp->county);
+        self::assertSame('STAVANGER', $pp->municipality);
+        self::assertSame('37', $pp->type);
+        self::assertSame('LOCKER', $pp->pickupPointType);
+        self::assertSame(PickupPointType::LOCKER, $pp->pickupPointType());
+        self::assertTrue($pp->isLocker());
+        self::assertSame('Mon - Sun: 0000-2359', $pp->openingHoursEnglish);
+        self::assertSame('1036', $pp->additionalServiceCode);
+        self::assertNull($pp->distanceInKm, 'Bring sends "" for id lookups');
+        self::assertNull($pp->status);
+        self::assertSame([], $pp->capabilities);
+        self::assertFalse($pp->hasCapability(Capability::PARCEL_LOCKER));
+
+        self::assertNotNull($pp->maxParcelDimensions);
+        self::assertSame(60.0, $pp->maxParcelDimensions->length);
+        self::assertSame(20.0, $pp->maxParcelDimensions->width);
+        self::assertSame(40.0, $pp->maxParcelDimensions->height);
+
+        self::assertCount(7, $pp->openingHours);
+        self::assertSame('MONDAY', $pp->openingHours[0]->day);
+        self::assertSame('0000', $pp->openingHours[0]->opening);
+        self::assertSame('2359', $pp->openingHours[0]->closing);
+        $sunday = $pp->openingHoursOn(new \DateTimeImmutable('2024-12-01'));
+        self::assertNotNull($sunday);
+        self::assertSame('SUNDAY', $sunday->day);
+        self::assertNull($pp->openingHoursToday);
+    }
+
+    public function testCapabilitiesAcceptListOrString(): void
+    {
+        // The examples send a (empty) list; the schema types the field as a string.
+        $list = PickupPoint::fromArray(['id' => '1', 'capabilities' => ['PARCEL_LOCKER', 'PIN_PAD']]);
+        $string = PickupPoint::fromArray(['id' => '1', 'capabilities' => 'LOCATED_INDOORS']);
+
+        self::assertTrue($list->hasCapability(Capability::PIN_PAD));
+        self::assertFalse($list->hasCapability(Capability::LQ));
+        self::assertSame(['LOCATED_INDOORS'], $string->capabilities);
+    }
+
+    public function testPickupPointReadsDrivingDistance(): void
+    {
+        $client = new RecordingClient([new Response(200, [], self::fixture('by-postal-code-and-street.json'))]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        $resp = $api->pickupPoint()->byPostalCode(Country::DK, '1950');
+
+        self::assertCount(10, $resp->pickupPoints);
+        $second = $resp->pickupPoints[1];
+        self::assertSame('Spilhuset', $second->name);
+        self::assertSame(0.5, $second->distanceInKm);
+        self::assertSame('DRIVING_DISTANCE', $second->distanceType);
+        self::assertSame(2, $second->durationInMinutes);
+        self::assertNotNull($second->routeMapsLink);
+        self::assertNull($second->maxParcelDimensions);
+        self::assertSame('0900', $second->openingHoursOn('sunday')?->opening);
+        self::assertNull($resp->pickupPoints[0]->openingHoursOn('SUNDAY'), 'Cykelbutikken has no Sunday entry');
     }
 
     public function testByLocationFormatsCoordinates(): void
