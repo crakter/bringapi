@@ -26,6 +26,7 @@ final class BookingRequest
      * @param string                  $customerNumber Mybring customer number, e.g. "PARCELS_NORWAY-10001123123"
      * @param list<Consignment>       $consignments   exactly one (Bring rejects more)
      * @param bool                    $testIndicator  sends the X-Bring-Test-Indicator header (never the deprecated body field)
+     * @param LabelGeneration|null    $labelGeneration options.label.generation; null leaves Bring's default (DEFAULT)
      */
     public function __construct(
         /** @deprecated not part of Bring's Booking API; never sent */
@@ -33,6 +34,7 @@ final class BookingRequest
         public readonly string $customerNumber,
         public readonly array $consignments,
         public readonly bool $testIndicator = false,
+        public readonly ?LabelGeneration $labelGeneration = null,
     ) {
         if ($consignments === []) {
             throw new InvalidArgumentException('BookingRequest: at least one consignment is required.');
@@ -52,14 +54,18 @@ final class BookingRequest
      *
      * @param string $customerNumber Mybring customer number, sent as consignments[].product.customerNumber
      */
-    public static function create(string $customerNumber, Consignment $consignment, bool $testIndicator = false): self
-    {
-        return new self('', $customerNumber, [$consignment], $testIndicator);
+    public static function create(
+        string $customerNumber,
+        Consignment $consignment,
+        bool $testIndicator = false,
+        ?LabelGeneration $labelGeneration = null,
+    ): self {
+        return new self('', $customerNumber, [$consignment], $testIndicator, $labelGeneration);
     }
 
     public function asTest(): self
     {
-        return new self($this->schemaVersion, $this->customerNumber, $this->consignments, true);
+        return new self($this->schemaVersion, $this->customerNumber, $this->consignments, true, $this->labelGeneration);
     }
 
     /**
@@ -119,6 +125,11 @@ final class BookingRequest
         // testIndicator is deliberately not serialised: Bring stopped
         // honouring it in the payload (API update 12 Oct 2026, error
         // BOOK-INPUT-030) — BookEndpoint sends X-Bring-Test-Indicator instead.
-        return ['consignments' => $consignments];
+        $body = ['consignments' => $consignments];
+        if ($this->labelGeneration !== null) {
+            $body['options'] = ['label' => ['generation' => $this->labelGeneration->value]];
+        }
+
+        return $body;
     }
 }

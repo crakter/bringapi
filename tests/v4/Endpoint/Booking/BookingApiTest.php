@@ -12,6 +12,7 @@ use Bring\Api\Dto\Package;
 use Bring\Api\Endpoint\Booking\BookingProduct;
 use Bring\Api\Endpoint\Booking\BookingRequest;
 use Bring\Api\Endpoint\Booking\Consignment;
+use Bring\Api\Endpoint\Booking\LabelGeneration;
 use Bring\Api\Endpoint\Booking\PickupRequest;
 use Bring\Api\Enum\AdditionalService;
 use Bring\Api\Enum\Country;
@@ -185,5 +186,17 @@ final class BookingApiTest extends TestCase
         self::assertTrue($request->testIndicator);
         self::assertSame(['consignments'], array_keys($request->toArray()));
         self::assertSame('5', $request->toArray()['consignments'][0]['product']['customerNumber']);
+    }
+
+    public function testLabelGenerationOptionAndAsTestKeepIt(): void
+    {
+        $address = new Address('A', 'Street 1', null, '0150', 'Oslo', Country::NO);
+        $consignment = new Consignment(new BookingProduct(Product::BUSINESS_PARCEL), $address, $address, [new Package(weightInKg: 1)]);
+
+        $request = BookingRequest::create('5', $consignment, labelGeneration: LabelGeneration::NONE)->asTest();
+
+        self::assertTrue($request->testIndicator);
+        self::assertSame(['label' => ['generation' => 'NONE']], $request->toArray()['options']);
+        self::assertArrayNotHasKey('options', BookingRequest::create('5', $consignment)->toArray());
     }
 }
