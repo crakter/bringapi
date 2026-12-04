@@ -13,6 +13,7 @@ use Bring\Api\Exception\InvalidArgumentException;
 use Bring\Api\Tests\Support\RecordingClient;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(TrackingApi::class)]
@@ -20,6 +21,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(TrackedEvent::class)]
 final class TrackingApiTest extends TestCase
 {
+    private const LINK = 'api/parcel-hub/signature?consignmentItemNumber=TESTPACKAGEDELIVERED&imageName=imageName';
+
     public function testTrackParsesTheDocumentedDeliveredExample(): void
     {
         $client = new RecordingClient([self::fixtureResponse('delivered.json')]);
@@ -65,24 +68,24 @@ final class TrackingApiTest extends TestCase
         self::assertNull($event->recipientSignatureName);
     }
 
-    public function testSignatureFetchesPngBytesFromSignatureLinkPath(): void
+    public function testSignatureFetchesImageBytesFromRelativeLink(): void
     {
         $png = "\x89PNG\r\n\x1a\nFAKEBYTES";
         $client = new RecordingClient([new Response(200, ['Content-Type' => 'image/png'], $png)]);
         $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
 
-        $bytes = $api->tracking()->signature(
-            'api/signatur.png?kollinummer=370123456789&dateTimeIso=2026-05-27T10:15:00%2B02:00',
-        );
+        $bytes = $api->tracking()->signature(self::LINK);
 
         self::assertSame($png, $bytes);
-        $uri = (string) $client->lastRequest()->getUri();
+        $request = $client->lastRequest();
         self::assertSame(
-            'https://www.mybring.com/tracking/api/signatur.png?kollinummer=370123456789&dateTimeIso=2026-05-27T10:15:00%2B02:00',
-            $uri,
-            'the signatureLink path must be appended verbatim — its query string is part of the contract',
+            'https://api.bring.com/tracking/' . self::LINK,
+            (string) $request->getUri(),
+            'the link must be appended verbatim — its query string is part of the contract',
         );
-        self::assertSame('image/png', $client->lastRequest()->getHeaderLine('Accept'));
+        self::assertSame('GET', $request->getMethod());
+        self::assertSame('image/*', $request->getHeaderLine('Accept'));
+        self::assertSame('me@example.com', $request->getHeaderLine('X-Mybring-API-Uid'));
     }
 
     public function testSignatureUrlReturnsFullUrlWithoutFetching(): void
@@ -90,15 +93,23 @@ final class TrackingApiTest extends TestCase
         $client = new RecordingClient([]);
         $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
 
-        $url = $api->tracking()->signatureUrl(
-            'api/signatur.png?kollinummer=370123456789&dateTimeIso=2026-05-27T10:15:00%2B02:00',
-        );
+        $url = $api->tracking()->signatureUrl(self::LINK);
+
+        self::assertSame('https://api.bring.com/tracking/' . self::LINK, $url);
+        self::assertCount(0, $client->requests, 'signatureUrl() must not perform an HTTP request');
+    }
+
+    public function testSignatureBaseUrlCanBeOverridden(): void
+    {
+        $client = new RecordingClient([new Response(200, [], 'img')]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
 
         self::assertSame(
-            'https://www.mybring.com/tracking/api/signatur.png?kollinummer=370123456789&dateTimeIso=2026-05-27T10:15:00%2B02:00',
-            $url,
+            'https://www.mybring.com/tracking/' . self::LINK,
+            $api->tracking()->signatureUrl(self::LINK, 'https://www.mybring.com/tracking'),
         );
-        self::assertCount(0, $client->requests, 'signatureUrl() must not perform an HTTP request');
+        $api->tracking()->signature(self::LINK, 'https://www.mybring.com/tracking/');
+        self::assertSame('https://www.mybring.com/tracking/' . self::LINK, (string) $client->lastRequest()->getUri());
     }
 
     public function testSignatureUrlNormalisesLeadingSlash(): void
@@ -106,11 +117,33 @@ final class TrackingApiTest extends TestCase
         $client = new RecordingClient([]);
         $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
 
-        // Bring sometimes returns the path with a leading slash, sometimes without.
-        $with = $api->tracking()->signatureUrl('/api/signatur.png?kollinummer=1');
-        $without = $api->tracking()->signatureUrl('api/signatur.png?kollinummer=1');
+        $with = $api->tracking()->signatureUrl('/' . self::LINK);
+        $without = $api->tracking()->signatureUrl(self::LINK);
 
         self::assertSame($with, $without);
+    }
+
+    public function testAbsoluteBringLinkIsUsedAsIs(): void
+    {
+        $absolute = 'https://www.mybring.com/tracking/' . self::LINK;
+
+        self::assertSame($absolute, (new SignatureEndpoint($absolute))->url());
+    }
+
+    #[DataProvider('foreignLinks')]
+    public function testAbsoluteLinkOutsideBringIsRejected(string $link): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new SignatureEndpoint($link);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function foreignLinks(): iterable
+    {
+        yield 'other host' => ['https://example.com/api/parcel-hub/signature?x=1'];
+        yield 'look-alike host' => ['https://evilbring.com/signature'];
+        yield 'plain http' => ['http://api.bring.com/tracking/api/parcel-hub/signature'];
+        yield 'userinfo' => ['https://user@api.bring.com/tracking/x'];
     }
 
     public function testSignatureRejectsEmptyPath(): void

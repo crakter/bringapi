@@ -24,16 +24,18 @@ final class TrackingApi
     }
 
     /**
-     * Returns the raw signature image bytes (PNG).
+     * Returns the raw signature image bytes.
      *
-     * Pass the path Bring returns on a {@see TrackedEvent::$signatureLink},
-     * not a tracking id — Bring serves signatures from a separate route
-     * that already encodes the package id and capture timestamp in its
-     * query string.
+     * Pass the link Bring returns on a delivery event
+     * ({@see TrackedEvent::$signatureLink}, from
+     * `recipientSignature.linkToImage`), not a tracking id. Relative links
+     * are resolved against $baseUrl, by default
+     * {@see SignatureEndpoint::DEFAULT_BASE_URL}; Bring does not document
+     * the host, so override it if Bring serves the image elsewhere.
      */
-    public function signature(string $signatureLinkPath): string
+    public function signature(string $signatureLinkPath, string $baseUrl = SignatureEndpoint::DEFAULT_BASE_URL): string
     {
-        return $this->transport->send(new SignatureEndpoint($signatureLinkPath));
+        return $this->transport->send(new SignatureEndpoint($signatureLinkPath, $baseUrl));
     }
 
     /**
@@ -41,11 +43,10 @@ final class TrackingApi
      * when you want to embed the signature into an already-authenticated
      * UI via `<img src="…">` and let the browser do the GET.
      *
-     * Pass the same {@see TrackedEvent::$signatureLink} value you would
-     * give to {@see signature()}.
+     * Takes the same arguments as {@see signature()}.
      */
-    public function signatureUrl(string $signatureLinkPath): string
+    public function signatureUrl(string $signatureLinkPath, string $baseUrl = SignatureEndpoint::DEFAULT_BASE_URL): string
     {
-        return (new SignatureEndpoint($signatureLinkPath))->url();
+        return (new SignatureEndpoint($signatureLinkPath, $baseUrl))->url();
     }
 }
