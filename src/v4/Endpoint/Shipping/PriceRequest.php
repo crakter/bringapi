@@ -24,6 +24,10 @@ final class PriceRequest
      * @param list<Product>           $products             at least one: Bring prices only the services asked for
      * @param list<AdditionalService> $additional
      * @param array<int, array{weightInGrams:int, length?:int, width?:int, height?:int}> $packages at least one
+     * @param int|null                $numberOfAlternativeDeliveryDates alternative delivery dates to suggest, 0-9 (needs withExpectedDelivery)
+     * @param bool                    $withEstimatedDeliveryTime        arrival time window at the pickup point, for the services that have one
+     * @param bool                    $withEnvironmentalData            fossil-free/electric share per transport leg
+     * @param bool                    $withRewards                      Posten Fordeler points, for some services delivered in Norway
      */
     public function __construct(
         public readonly Country $fromCountry,
@@ -42,6 +46,10 @@ final class PriceRequest
         public readonly bool $edi = false,
         public readonly bool $postingAtPostOffice = false,
         public readonly ?string $pid = null,
+        public readonly ?int $numberOfAlternativeDeliveryDates = null,
+        public readonly bool $withEstimatedDeliveryTime = false,
+        public readonly bool $withEnvironmentalData = false,
+        public readonly bool $withRewards = false,
     ) {
         if ($products === []) {
             // Bring answers 400 "Product id is mandatory on each consignment."
@@ -54,6 +62,10 @@ final class PriceRequest
             if ($pkg['weightInGrams'] < 1) {
                 throw new InvalidArgumentException(sprintf('PriceRequest: packages[%d].weightInGrams must be a positive integer.', $i));
             }
+        }
+        if ($numberOfAlternativeDeliveryDates !== null && ($numberOfAlternativeDeliveryDates < 0 || $numberOfAlternativeDeliveryDates > 9)) {
+            // Bring answers 400 "Number of alternative delivery dates must be less than 10".
+            throw new InvalidArgumentException('PriceRequest: numberOfAlternativeDeliveryDates must be between 0 and 9.');
         }
         if ($fromPostalCode === '' || $toPostalCode === '') {
             throw new InvalidArgumentException('PriceRequest: postal codes must not be empty.');
@@ -133,6 +145,12 @@ final class PriceRequest
         $body['withGuiInformation'] = $this->withGuiInformation;
         $body['edi'] = $this->edi;
         $body['postingAtPostoffice'] = $this->postingAtPostOffice;
+        if ($this->numberOfAlternativeDeliveryDates !== null) {
+            $body['numberOfAlternativeDeliveryDates'] = $this->numberOfAlternativeDeliveryDates;
+        }
+        $body['withEstimatedDeliveryTime'] = $this->withEstimatedDeliveryTime;
+        $body['withEnvironmentalData'] = $this->withEnvironmentalData;
+        $body['withRewards'] = $this->withRewards;
 
         return $body;
     }

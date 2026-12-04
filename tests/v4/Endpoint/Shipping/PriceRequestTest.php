@@ -162,4 +162,52 @@ final class PriceRequestTest extends TestCase
         self::assertTrue($request->toJsonBody(withPrice: true)['withPrice']);
         self::assertTrue($request->toJsonBody(withExpectedDelivery: true)['withExpectedDelivery']);
     }
+
+    public function testOptionalOutputFlagsAreSentAsTheSchemaNamesThem(): void
+    {
+        // As in the "Alternative home delivery dates" request example.
+        $body = (new PriceRequest(
+            fromCountry: Country::NO,
+            fromPostalCode: '1555',
+            toCountry: Country::NO,
+            toPostalCode: '0173',
+            packages: [['weightInGrams' => 250]],
+            products: [Product::HOME_DELIVERY_PARCEL],
+            withExpectedDelivery: true,
+            numberOfAlternativeDeliveryDates: 3,
+            withEstimatedDeliveryTime: true,
+            withEnvironmentalData: true,
+            withRewards: true,
+        ))->toJsonBody();
+
+        self::assertSame(3, $body['numberOfAlternativeDeliveryDates']);
+        self::assertTrue($body['withEstimatedDeliveryTime']);
+        self::assertTrue($body['withEnvironmentalData']);
+        self::assertTrue($body['withRewards']);
+    }
+
+    public function testOptionalOutputFlagsDefaultToOff(): void
+    {
+        $body = $this->request(Product::PICKUP_PARCEL)->toJsonBody();
+
+        self::assertArrayNotHasKey('numberOfAlternativeDeliveryDates', $body);
+        self::assertFalse($body['withEstimatedDeliveryTime']);
+        self::assertFalse($body['withEnvironmentalData']);
+        self::assertFalse($body['withRewards']);
+    }
+
+    public function testBringAcceptsAtMostNineAlternativeDeliveryDates(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new PriceRequest(
+            fromCountry: Country::NO,
+            fromPostalCode: '1555',
+            toCountry: Country::NO,
+            toPostalCode: '0173',
+            packages: [['weightInGrams' => 250]],
+            products: [Product::HOME_DELIVERY_PARCEL],
+            numberOfAlternativeDeliveryDates: 10,
+        );
+    }
 }
