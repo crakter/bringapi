@@ -18,6 +18,7 @@ use Bring\Api\Endpoint\ModifyDelivery\UpdateContactEndpoint;
 use Bring\Api\Endpoint\ModifyDelivery\UpdateContactRequest;
 use Bring\Api\Enum\Country;
 use Bring\Api\Exception\BringApiException;
+use Bring\Api\Exception\InvalidArgumentException;
 use Bring\Api\Http\HeaderNames;
 use Bring\Api\Tests\Support\RecordingClient;
 use GuzzleHttp\Psr7\Response;
@@ -29,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ChangeAddressEndpoint::class)]
 #[CoversClass(UpdateContactEndpoint::class)]
 #[CoversClass(ModifyDeliveryResponse::class)]
+#[CoversClass(StopShipmentRequest::class)]
 final class ModifyDeliveryApiTest extends TestCase
 {
     private const CREATED = '{"code":"201","message":"Successfully submitted stop delivery order","title":"CREATED"}';
@@ -54,6 +56,21 @@ final class ModifyDeliveryApiTest extends TestCase
         self::assertSame('https://www.mybring.com/modify-delivery/modifications/stop', (string) $request->getUri());
         // Modify Delivery has no test mode: the indicator must never be sent.
         self::assertFalse($request->hasHeader(HeaderNames::TEST_MODE));
+    }
+
+    public function testStopShipmentSendsDocumentedBody(): void
+    {
+        $this->api->stopShipment(new StopShipmentRequest('SHIPMENT_NUMBER'));
+
+        $request = $this->client->lastRequest();
+        self::assertSame('application/json', $request->getHeaderLine('Content-Type'));
+        self::assertJsonStringEqualsJsonString('{"shipmentNumber":"SHIPMENT_NUMBER"}', (string) $request->getBody());
+    }
+
+    public function testStopShipmentRejectsEmptyShipmentNumber(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new StopShipmentRequest('');
     }
 
     public function testChangeAddressPostsToDocumentedPath(): void

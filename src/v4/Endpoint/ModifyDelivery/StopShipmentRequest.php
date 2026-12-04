@@ -6,25 +6,25 @@ namespace Bring\Api\Endpoint\ModifyDelivery;
 
 use Bring\Api\Exception\InvalidArgumentException;
 
+/**
+ * Body of POST /modify-delivery/modifications/stop: {"shipmentNumber": "..."}.
+ *
+ * Stops the shipment and sends it back to the sender. Bring documents no
+ * other field.
+ */
 final class StopShipmentRequest
 {
     public function __construct(
-        public readonly string $consignmentNumber,
-        public readonly string $reason = '',
+        public readonly string $shipmentNumber,
     ) {
-        if ($consignmentNumber === '') {
-            throw new InvalidArgumentException('StopShipmentRequest: consignmentNumber must not be empty.');
+        if ($shipmentNumber === '') {
+            throw new InvalidArgumentException('StopShipmentRequest: shipmentNumber must not be empty.');
         }
     }
 
-    /** @return array<string, mixed> */
+    /** @return array{shipmentNumber: string} */
     public function toArray(): array
     {
-        $a = ['consignmentNumber' => $this->consignmentNumber];
-        if ($this->reason !== '') {
-            $a['reason'] = $this->reason;
-        }
-
-        return $a;
+        return ['shipmentNumber' => $this->shipmentNumber];
     }
 }
