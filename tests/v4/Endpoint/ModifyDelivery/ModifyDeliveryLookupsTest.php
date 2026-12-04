@@ -11,11 +11,13 @@ use Bring\Api\Endpoint\ModifyDelivery\AllowedModificationsResponse;
 use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressPriceEndpoint;
 use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressPriceResponse;
 use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressRequest;
+use Bring\Api\Endpoint\ModifyDelivery\CityEndpoint;
 use Bring\Api\Endpoint\ModifyDelivery\CurrentRecipientAddress;
 use Bring\Api\Endpoint\ModifyDelivery\CurrentRecipientAddressEndpoint;
 use Bring\Api\Endpoint\ModifyDelivery\ModifyDeliveryApi;
 use Bring\Api\Endpoint\ModifyDelivery\NewRecipientAddress;
 use Bring\Api\Endpoint\ModifyDelivery\RecipientAddress;
+use Bring\Api\Enum\Country;
 use Bring\Api\Exception\BringApiException;
 use Bring\Api\Exception\InvalidArgumentException;
 use Bring\Api\Tests\Support\RecordingClient;
@@ -32,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ChangeAddressRequest::class)]
 #[CoversClass(CurrentRecipientAddressEndpoint::class)]
 #[CoversClass(CurrentRecipientAddress::class)]
+#[CoversClass(CityEndpoint::class)]
 final class ModifyDeliveryLookupsTest extends TestCase
 {
     private RecordingClient $client;
@@ -151,6 +154,27 @@ final class ModifyDeliveryLookupsTest extends TestCase
             ['addressLine1' => 'Gamleveien 2', 'city' => 'KONGSVINGER', 'countryCode' => 'NO', 'postalCode' => '2212'],
             $current->toRecipientAddress()->toArray(),
         );
+    }
+
+    public function testCityQueriesPostalCodeAndReadsBareStringExample(): void
+    {
+        $api = $this->api(200, '"OSLO"');
+
+        self::assertSame('OSLO', $api->city('0121', Country::NO));
+
+        $request = $this->client->lastRequest();
+        self::assertSame('GET', $request->getMethod());
+        self::assertSame('https://www.mybring.com/modify-delivery/modifications/city?pnr=0121&country=NO', (string) $request->getUri());
+    }
+
+    public function testCityReadsSchemaObject(): void
+    {
+        self::assertSame('BERGEN', $this->api(200, '{"city":"BERGEN"}')->city('5003', 'NO'));
+    }
+
+    public function testCityIsNullWhenBringSendsNone(): void
+    {
+        self::assertNull($this->api(200, '')->city('9999', 'NO'));
     }
 
     public function testShipmentNotFoundIsThrown(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bring\Api\Endpoint\ModifyDelivery;
 
+use Bring\Api\Enum\Country;
 use Bring\Api\Http\Transport;
 
 /**
@@ -56,6 +57,15 @@ final class ModifyDeliveryApi
     public function currentRecipientAddress(string $shipmentNumber): CurrentRecipientAddress
     {
         return $this->transport->send(new CurrentRecipientAddressEndpoint($shipmentNumber));
+    }
+
+    /**
+     * City of a postal code, or null when Bring returns none
+     * (GET /modify-delivery/modifications/city?pnr=&country=).
+     */
+    public function city(string $postalCode, Country|string $country): ?string
+    {
+        return $this->transport->send(new CityEndpoint($postalCode, $country));
     }
 
     public function stopShipment(StopShipmentRequest $request): ModifyDeliveryResponse
