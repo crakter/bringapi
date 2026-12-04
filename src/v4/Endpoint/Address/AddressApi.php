@@ -75,6 +75,34 @@ final class AddressApi
     }
 
     /**
+     * Streets and places matching a name, for a street/place input with a
+     * separate house number input (see {@see streetNumbers()}). Narrow a
+     * complete name with ", city" or ", postal code", e.g. "storgata, son".
+     *
+     * @param int|null $limit results per page; Bring's default and max: 10
+     */
+    public function streetOrPlaceSuggestions(Country $country, string $query, ?int $page = null, ?int $limit = null): StreetsAndPlacesResponse
+    {
+        return $this->transport->send(new StreetOrPlaceSuggestionsEndpoint($country, $query, $page, $limit));
+    }
+
+    /** One street by its street id, e.g. "NO-0301-11704" (HTTP 404 when unknown). */
+    public function street(Country $country, string $streetId): StreetOrPlace
+    {
+        return $this->transport->send(new StreetByIdEndpoint($country, $streetId));
+    }
+
+    /**
+     * Available house numbers (with letters and address ids) of a street.
+     *
+     * @param int|null $limit results per page; Bring's default is 20, max 100
+     */
+    public function streetNumbers(Country $country, string $streetId, ?int $page = null, ?int $limit = null): StreetNumbersResponse
+    {
+        return $this->transport->send(new StreetNumbersEndpoint($country, $streetId, $page, $limit));
+    }
+
+    /**
      * Coming dates when the mail carrier visits the postal code.
      * Norwegian postal codes only.
      *
