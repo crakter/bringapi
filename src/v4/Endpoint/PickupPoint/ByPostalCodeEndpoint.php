@@ -9,7 +9,7 @@ use Bring\Api\Enum\Country;
 use Bring\Api\Http\HttpMethod;
 
 /**
- * GET https://api.bring.com/pickuppoint/api/pickuppoint/{country}/postalCode/{postalCode}.json
+ * GET https://api.bring.com/pickuppoint/api/pickuppoint/{country}/postalCode/{postalCode}
  *
  * @extends AbstractJsonEndpoint<PickupPointListResponse>
  */
@@ -31,7 +31,7 @@ final class ByPostalCodeEndpoint extends AbstractJsonEndpoint
     protected function baseUri(): string
     {
         return sprintf(
-            'https://api.bring.com/pickuppoint/api/pickuppoint/%s/postalCode/%s.json',
+            'https://api.bring.com/pickuppoint/api/pickuppoint/%s/postalCode/%s',
             $this->country->value,
             rawurlencode($this->postalCode),
         );

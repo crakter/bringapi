@@ -9,7 +9,7 @@ use Bring\Api\Enum\Country;
 use Bring\Api\Http\HttpMethod;
 
 /**
- * GET https://api.bring.com/pickuppoint/api/pickuppoint/{country}/location/{lat},{lng}.json
+ * GET https://api.bring.com/pickuppoint/api/pickuppoint/{country}/location/{lat},{lng}
  *
  * @extends AbstractJsonEndpoint<PickupPointListResponse>
  */
@@ -32,7 +32,7 @@ final class ByLocationEndpoint extends AbstractJsonEndpoint
     protected function baseUri(): string
     {
         return sprintf(
-            'https://api.bring.com/pickuppoint/api/pickuppoint/%s/location/%s,%s.json',
+            'https://api.bring.com/pickuppoint/api/pickuppoint/%s/location/%s,%s',
             $this->country->value,
             rtrim(rtrim(sprintf('%.6F', $this->latitude), '0'), '.'),
             rtrim(rtrim(sprintf('%.6F', $this->longitude), '0'), '.'),

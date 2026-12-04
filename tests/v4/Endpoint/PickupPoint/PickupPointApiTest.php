@@ -30,7 +30,7 @@ final class PickupPointApiTest extends TestCase
         $resp = $api->pickupPoint()->all(Country::NO);
 
         self::assertSame(
-            'https://api.bring.com/pickuppoint/api/pickuppoint/NO/all.json',
+            'https://api.bring.com/pickuppoint/api/pickuppoint/NO/all',
             (string) $client->lastRequest()->getUri(),
         );
         self::assertCount(1, $resp->pickupPoints);
@@ -122,7 +122,33 @@ final class PickupPointApiTest extends TestCase
         $api->pickupPoint()->byLocation(Country::SE, 59.331, 18.064);
 
         $uri = (string) $client->lastRequest()->getUri();
-        self::assertStringEndsWith('/SE/location/59.331,18.064.json', $uri);
+        self::assertSame('https://api.bring.com/pickuppoint/api/pickuppoint/SE/location/59.331,18.064', $uri);
+    }
+
+    public function testUrlsHaveNoDeprecatedJsonSuffix(): void
+    {
+        // Path suffix content negotiation (.json/.xml) is deprecated since
+        // 19 June 2026; the format is chosen by the Accept header instead.
+        $client = new RecordingClient([
+            new Response(200, [], '{"pickupPoint":[]}'),
+            new Response(200, [], '{"pickupPoint":[]}'),
+        ]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        $api->pickupPoint()->byPostalCode(Country::NO, '0174');
+        $api->pickupPoint()->byId(Country::NO, '111755');
+
+        self::assertSame(
+            'https://api.bring.com/pickuppoint/api/pickuppoint/NO/postalCode/0174',
+            (string) $client->requests[0]->getUri(),
+        );
+        self::assertSame(
+            'https://api.bring.com/pickuppoint/api/pickuppoint/NO/id/111755',
+            (string) $client->requests[1]->getUri(),
+        );
+        foreach ($client->requests as $request) {
+            self::assertSame('application/json', $request->getHeaderLine('Accept'));
+        }
     }
 
     public function testByIdReadsFirstEntryOfPickupPointList(): void
