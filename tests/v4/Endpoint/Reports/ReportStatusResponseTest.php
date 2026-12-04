@@ -62,14 +62,52 @@ final class ReportStatusResponseTest extends TestCase
         self::assertFalse($response->isReady());
     }
 
-    public function testDownloadUrlFallsBackToXmlUrl(): void
+    public function testDocumentedDoneResponseExposesAllThreeUrls(): void
     {
-        // The real status.json exposes the finished report as xmlUrl / xlsUrl,
-        // not downloadUrl, so the parsed URL must fall back through them.
+        // "Report status done" example from Bring's Reports API docs.
+        $response = ReportStatusResponse::fromArray([
+            'csvUrl' => 'https://www.mybring.com/reports/api/report/4cb1f149-19b9-4403-a871-17e1d142214f.csv',
+            'status' => 'DONE',
+            'xlsUrl' => 'https://www.mybring.com/reports/api/report/4cb1f149-19b9-4403-a871-17e1d142214f.xlsx',
+            'xmlUrl' => 'https://www.mybring.com/reports/api/report/4cb1f149-19b9-4403-a871-17e1d142214f.xml',
+        ]);
+
+        self::assertTrue($response->isReady());
+        self::assertFalse($response->isFailed());
+        self::assertFalse($response->isPending());
+        self::assertSame('https://www.mybring.com/reports/api/report/4cb1f149-19b9-4403-a871-17e1d142214f.csv', $response->csvUrl);
+        self::assertSame('https://www.mybring.com/reports/api/report/4cb1f149-19b9-4403-a871-17e1d142214f.xlsx', $response->xlsUrl);
+        self::assertSame('https://www.mybring.com/reports/api/report/4cb1f149-19b9-4403-a871-17e1d142214f.xml', $response->xmlUrl);
+    }
+
+    public function testDocumentedFailedResponse(): void
+    {
+        $response = ReportStatusResponse::fromArray(['status' => 'FAILED']);
+
+        self::assertTrue($response->isFailed());
+        self::assertFalse($response->isReady());
+        self::assertFalse($response->isPending());
+        self::assertNull($response->xmlUrl);
+        self::assertNull($response->xlsUrl);
+        self::assertNull($response->csvUrl);
+    }
+
+    public function testDocumentedNotDoneResponseIsPending(): void
+    {
+        $response = ReportStatusResponse::fromArray(['status' => 'NOT_DONE']);
+
+        self::assertTrue($response->isPending());
+        self::assertFalse($response->isFailed());
+    }
+
+    public function testDeprecatedDownloadUrlFallsBackToXmlUrl(): void
+    {
+        // Bring has no downloadUrl field; the deprecated property keeps
+        // pointing at the XML report for backward compatibility.
         $response = ReportStatusResponse::fromArray([
             'status' => 'DONE',
             'xmlUrl' => 'https://www.mybring.com/reports/api/report/abc.xml',
-            'xlsUrl' => 'https://www.mybring.com/reports/api/report/abc.xls',
+            'xlsUrl' => 'https://www.mybring.com/reports/api/report/abc.xlsx',
         ]);
 
         self::assertSame('https://www.mybring.com/reports/api/report/abc.xml', $response->downloadUrl);
