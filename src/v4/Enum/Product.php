@@ -120,24 +120,27 @@ enum Product: string
      * Mybring (Customer numbers → service product line) and add it
      * here. Do not guess: a wrong numeric code silently books the wrong
      * product, while the string fallback at worst surfaces a 4xx.
+     *
+     * Codes are the "API Request" column of Bring's service portfolio,
+     * https://developer.bring.com/api/services/: 0332 Business Parcel Bulk,
+     * 0342 PickUp Parcel Bulk, 5100 Business groupage, 9100 Return business
+     * groupage (Bring has no pallet return; this is the cargo return).
      */
     public function bookingProductId(): string
     {
-        $numeric = match ($this) {
-            self::PICKUP_PARCEL => 5800,
-            self::PICKUP_PARCEL_BULK => 5802,
-            self::BUSINESS_PARCEL => 5000,
-            self::BUSINESS_PARCEL_BULK => 5100,
-            self::EXPRESS_NORDIC_0900 => 4850,
-            self::MAILBOX_PARCEL => 3584,
-            self::MAILBOX_PARCEL_TRACKED => 3570,
-            self::CARGO_GROUPAGE => 5300,
-            self::RETURN_PICKUP_PARCEL => 9300,
-            self::RETURN_BUSINESS_PARCEL => 9000,
-            self::RETURN_BUSINESS_PALLET => 9100,
-            default => null,
+        return match ($this) {
+            self::PICKUP_PARCEL => '5800',
+            self::PICKUP_PARCEL_BULK => '0342',
+            self::BUSINESS_PARCEL => '5000',
+            self::BUSINESS_PARCEL_BULK => '0332',
+            self::EXPRESS_NORDIC_0900 => '4850',
+            self::MAILBOX_PARCEL => '3584',
+            self::MAILBOX_PARCEL_TRACKED => '3570',
+            self::CARGO_GROUPAGE => '5100',
+            self::RETURN_PICKUP_PARCEL => '9300',
+            self::RETURN_BUSINESS_PARCEL => '9000',
+            self::RETURN_BUSINESS_PALLET => '9100',
+            default => $this->value,
         };
-
-        return $numeric === null ? $this->value : (string) $numeric;
     }
 }
