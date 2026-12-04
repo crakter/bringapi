@@ -50,12 +50,31 @@ class TrackingEndpoint extends Base implements ClientsInterface
 
     /**
      * Gets the last position of the goods, only for tracking number - not for reference as it can have multiple outputs.
+     * Returns an empty array when the package has no events yet.
+     *
+     * @throws BringClientException when Bring answered with an error entry (e.g. 404 "No shipments found")
      * @example
      * @see Base::toArray()
      */
     public function getLastPosition(): array
     {
-        return $this->toArray()['consignmentSet'][0]['packageSet'][0]['eventSet'][0];
+        $consignment = $this->toArray()['consignmentSet'][0] ?? null;
+        if (!is_array($consignment)) {
+            throw new BringClientException('Tracking response contains no consignment.');
+        }
+        // Bring reports lookup failures in-band, with HTTP 200:
+        // {"consignmentSet":[{"error":{"code":404,"message":"No shipments found"}}]}
+        if (isset($consignment['error']) && is_array($consignment['error'])) {
+            throw new BringClientException(sprintf(
+                'Bring Tracking API error %s: %s',
+                (string) ($consignment['error']['code'] ?? ''),
+                (string) ($consignment['error']['message'] ?? 'unknown error'),
+            ));
+        }
+        $event = $consignment['packageSet'][0]['eventSet'][0] ?? [];
+
+        // No events registered yet.
+        return is_array($event) ? $event : [];
     }
 
     /**

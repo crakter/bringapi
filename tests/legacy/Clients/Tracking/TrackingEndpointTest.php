@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Crakter\BringApi\Clients;
 
 use Crakter\BringApi\Clients\Tracking\TrackingEndpoint;
+use Crakter\BringApi\DefaultData\ReturnFileTypes;
 use Crakter\BringApi\Entity\TrackingEntity;
 use Crakter\BringApi\Exception\BringClientException;
 use GuzzleHttp\Client;
@@ -82,5 +83,37 @@ class TrackingEndpointTest extends TestCase
         $this->assertSame('api-key', $request->getHeaderLine('X-Mybring-API-Key'));
         $this->assertSame('https://example.com/', $request->getHeaderLine('X-Bring-Client-URL'));
         $this->assertSame('2', $tracking->toArray()['apiVersion']);
+    }
+
+    public function testGetLastPosition(): void
+    {
+        $tracking = $this->client('TrackingResponse.json');
+        $tracking->send();
+
+        $event = $tracking->getLastPosition();
+        $this->assertSame('HOME OWNER', $event['recipientSignature']['name']);
+    }
+
+    /**
+     * Error entries come back with HTTP 200 in consignmentSet[].error
+     * ("Unsuccessful Request" example in the Tracking docs).
+     */
+    public function testGetLastPositionThrowsOnErrorEntry(): void
+    {
+        $tracking = $this->client('TrackingNotFoundResponse.json');
+        $tracking->send();
+
+        $this->expectException(BringClientException::class);
+        $this->expectExceptionMessage('404: No shipments found');
+        $tracking->getLastPosition();
+    }
+
+    public function testGetLastPositionWithoutEventsReturnsEmptyArray(): void
+    {
+        $tracking = new TrackingEndpoint();
+        $tracking->setEndPoint(ReturnFileTypes::JSON);
+        $tracking->setResponse(new Response(200, [], '{"apiVersion":"2","consignmentSet":[{"consignmentId":"X","packageSet":[{"eventSet":[]}]}]}'));
+
+        $this->assertSame([], $tracking->getLastPosition());
     }
 }
