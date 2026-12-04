@@ -21,13 +21,15 @@ use Crakter\BringApi\Exception\ApiEntityNotCorrectException;
 use Crakter\BringApi\Exception\BringClientException;
 
 /**
- * BringApi GenerateReport
+ * BringApi PostalCode
  *
- * A Client to send request to Bring API generate report endpoint
+ * A Client to send request to the (legacy) Bring postal code endpoint
  *
- * Quick setup: <code>$generateReport = new GenerateReport();</code>
+ * Quick setup: <code>$postalCode = new PostalCode();</code>
  *
  * @author Martin Madsen <crakter@gmail.com>
+ * @deprecated The endpoint it uses (ClientUrls::POSTALCODE_API) is no longer
+ *             documented by Bring. Use Bring\Api\ApiClient::address() (AddressApi).
  */
 class PostalCode extends Base implements ClientsInterface
 {

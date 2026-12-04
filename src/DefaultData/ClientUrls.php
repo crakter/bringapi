@@ -63,14 +63,26 @@ abstract class ClientUrls
 
     /**
      * Link for Postal Code
+     *
+     * @deprecated Not documented by Bring any more (it still answers). Bring
+     *             documents postal code lookups under the Postal Code API
+     *             (https://api.bring.com/address/api/{country-code}/postal-codes);
+     *             use Bring\Api\ApiClient::address() (AddressApi) instead.
      */
     public const POSTALCODE_API = 'https://api.bring.com/shippingguide/api/postalCode.%s';
 
     /**
      * Links for Shipping Guide
+     *
+     * These GET endpoints are not documented by Bring any more; the only
+     * documented Shipping Guide endpoint is
+     * POST https://api.bring.com/shippingguide/api/v2/products.
      */
+    /** @deprecated Undocumented GET endpoint. Use Bring\Api\ApiClient::shippingGuide() (ShippingGuideApi). */
     public const SHIPPINGGUIDE_SHIPMENT_PRICES = 'https://api.bring.com/shippingguide/v2/products/price';
+    /** @deprecated Undocumented GET endpoint. Use Bring\Api\ApiClient::shippingGuide() (ShippingGuideApi). */
     public const SHIPPINGGUIDE_SHIPMENT_DELIVERY_TIME = 'https://api.bring.com/shippingguide/v2/products/expectedDelivery';
+    /** @deprecated Undocumented GET endpoint. Use Bring\Api\ApiClient::shippingGuide() (ShippingGuideApi). */
     public const SHIPPINGGUIDE_SHIPMENT_ALL = 'https://api.bring.com/shippingguide/v2/products';
 
     /**
@@ -84,5 +96,14 @@ abstract class ClientUrls
     // Documented "Make a booking" endpoint (POST /booking/api/create). The
     // undocumented /booking/api/booking alias was used before 4.x.
     public const BOOKING_BOOK_SHIPMENTS = 'https://api.bring.com/booking/api/create';
+    /**
+     * @deprecated Not documented by Bring any more. Pickups are now ordered
+     *             through the Pickup API (POST https://api.bring.com/pickup/api/create),
+     *             whose body differs (required `service` PARCEL|CARGO,
+     *             pickupAddress.street/email/phoneNumber, pickupDetails.packages
+     *             {count, weightInGrams, volumeInDm3} instead of
+     *             parcelsInformation/cargoInformation), so the legacy
+     *             OrderPickupsEntity cannot be sent there unchanged.
+     */
     public const BOOKING_ORDER_PICKUPS = 'https://api.bring.com/booking/api/pickupOrder';
 }

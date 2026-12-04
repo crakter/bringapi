@@ -23,11 +23,14 @@ use Crakter\BringApi\Exception\BringClientException;
 /**
  * BringApi ShipmentAll
  *
- * A Client to send request to Bring API generate report endpoint
+ * A Client to send request to the (legacy) Bring Shipping Guide GET endpoints
  *
  * Quick setup: <code>$shipmentAll = new ShipmentAll();</code>
  *
  * @author Martin Madsen <crakter@gmail.com>
+ * @deprecated The GET endpoint it uses is no longer documented by Bring; only
+ *             POST https://api.bring.com/shippingguide/api/v2/products is.
+ *             Use Bring\Api\ApiClient::shippingGuide() (ShippingGuideApi).
  */
 class ShipmentAll extends Base implements ClientsInterface
 {

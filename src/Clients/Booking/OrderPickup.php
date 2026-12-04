@@ -23,11 +23,15 @@ use Crakter\BringApi\Exception\BringClientException;
 /**
  * BringApi OrderPickup
  *
- * A Client to send request to Bring API book shipment endpoint
+ * A Client to send request to the (legacy) Bring Booking pickup order endpoint
  *
  * Quick setup: <code>$orderPickup = new OrderPickup();</code>
  *
  * @author Martin Madsen <crakter@gmail.com>
+ * @deprecated Posts to https://api.bring.com/booking/api/pickupOrder, which
+ *             Bring no longer documents. The documented replacement is the
+ *             Pickup API (POST https://api.bring.com/pickup/api/create), which
+ *             needs a different request body; see ClientUrls::BOOKING_ORDER_PICKUPS.
  */
 class OrderPickup extends Base implements ClientsInterface
 {
