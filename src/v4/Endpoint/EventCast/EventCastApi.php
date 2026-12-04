@@ -57,6 +57,19 @@ final class EventCastApi
     }
 
     /**
+     * Makes Bring send a dummy callback to a webhook (tracking or customer
+     * number) and returns Bring's text report of the outcome.
+     *
+     * Bring answers 200 whenever it ran the test, also when your endpoint
+     * failed, so read the returned text; an unknown id raises a 404
+     * {@see BringApiException}.
+     */
+    public function testWebhook(string $webhookSubscriptionId): string
+    {
+        return $this->transport->send(new TestWebhookEndpoint($webhookSubscriptionId));
+    }
+
+    /**
      * Registers a webhook on every shipment sent on a customer number; it
      * lasts one year unless renewed or deleted.
      */

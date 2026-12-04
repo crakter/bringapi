@@ -46,6 +46,16 @@ final class EventCastValues
         return array_values(array_unique($names));
     }
 
+    /** A webhook subscription id, checked and encoded for use in a URL path. */
+    public static function pathSegment(string $id): string
+    {
+        if (trim($id) === '') {
+            throw new InvalidArgumentException('Event Cast: webhookSubscriptionId must not be empty.');
+        }
+
+        return rawurlencode($id);
+    }
+
     /** @return list<string> */
     public static function stringList(mixed $value): array
     {
