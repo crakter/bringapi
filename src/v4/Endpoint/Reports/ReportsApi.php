@@ -62,6 +62,10 @@ final class ReportsApi
      * Pass {@see \DateTimeInterface} bounds (sent as dd.mm.yyyy) to reach
      * further back; Bring gives access to the last 365 days.
      *
+     * @deprecated The invoice list belongs to Bring's Invoice API; use
+     *             {@see \Bring\Api\Endpoint\Invoice\InvoiceApi::listInvoices()},
+     *             which returns typed {@see \Bring\Api\Endpoint\Invoice\Invoice} entries.
+     *
      * @param string    $customerNumberOrGroupId The API customer number
      *                                           (Bring's {customerNumber} path parameter).
      * @param bool|null $onlyWithSpecification Restrict to invoices that have

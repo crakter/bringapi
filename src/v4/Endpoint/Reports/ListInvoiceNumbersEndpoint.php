@@ -21,6 +21,9 @@ use Bring\Api\Http\HttpMethod;
  *       toDate: new \DateTimeImmutable(),
  *   );
  *
+ * @deprecated Use {@see \Bring\Api\Endpoint\Invoice\ListInvoicesEndpoint}, which
+ *             parses the response into typed invoices.
+ *
  * @extends AbstractJsonEndpoint<GenericReportResponse>
  */
 final class ListInvoiceNumbersEndpoint extends AbstractJsonEndpoint
