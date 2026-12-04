@@ -20,7 +20,7 @@ final class BookingRequest
      * @param string                  $schemaVersion  current Bring Booking API schema version (currently "1")
      * @param string                  $customerNumber Mybring customer number, e.g. "PARCELS_NORWAY-10001123123"
      * @param list<Consignment>       $consignments
-     * @param bool                    $testIndicator  ALSO sets the X-Bring-Test-Indicator header when sent
+     * @param bool                    $testIndicator  sends the X-Bring-Test-Indicator header (never the deprecated body field)
      */
     public function __construct(
         public readonly string $schemaVersion,
@@ -91,10 +91,12 @@ final class BookingRequest
             $this->consignments,
         );
 
+        // testIndicator is deliberately not serialised: Bring stopped
+        // honouring it in the payload (API update 12 Oct 2026, error
+        // BOOK-INPUT-030) — BookEndpoint sends X-Bring-Test-Indicator instead.
         return [
             'schemaVersion' => $this->schemaVersion,
             'consignments' => $consignments,
-            'testIndicator' => $this->testIndicator,
         ];
     }
 }

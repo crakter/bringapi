@@ -9,6 +9,10 @@ use Bring\Api\Exception\InvalidArgumentException;
 
 final class PickupRequest
 {
+    /**
+     * @param bool $testIndicator sends the X-Bring-Test-Indicator header
+     *                            (Bring no longer accepts it in the body)
+     */
     public function __construct(
         public readonly string $customerNumber,
         public readonly Address $pickupAddress,
@@ -43,7 +47,6 @@ final class PickupRequest
                 'totalWeightInKg' => $this->totalWeightInKg,
             ],
             'additionalInformation' => $this->additionalInformation,
-            'testIndicator' => $this->testIndicator,
         ];
     }
 }
