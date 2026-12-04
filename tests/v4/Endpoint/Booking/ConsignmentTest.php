@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bring\Api\Tests\Endpoint\Booking;
 
 use Bring\Api\Dto\Address;
+use Bring\Api\Dto\Contact;
 use Bring\Api\Dto\Package;
 use Bring\Api\Endpoint\Booking\BookingPickupPoint;
 use Bring\Api\Endpoint\Booking\BookingProduct;
@@ -17,6 +18,7 @@ use Bring\Api\Enum\Country;
 use Bring\Api\Enum\Product;
 use Bring\Api\Exception\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Consignment::class)]
@@ -241,5 +243,48 @@ final class ConsignmentTest extends TestCase
             customerSpecifiedDispatch: $customerSpecifiedDispatch,
             customerSpecifiedDispatchDateTime: $customerSpecifiedDispatchDateTime,
         );
+    }
+
+    /** @return iterable<string, array{Address, string}> */
+    public static function tooLongParties(): iterable
+    {
+        $long = static fn (int $n): string => str_repeat('x', $n);
+        yield 'addressLine' => [new Address('A', $long(36), null, '0150', 'Oslo', Country::NO), 'recipient.addressLine'];
+        yield 'addressLine2' => [new Address('A', 'Street 1', $long(36), '0150', 'Oslo', Country::NO), 'recipient.addressLine2'];
+        yield 'city' => [new Address('A', 'Street 1', null, '0150', $long(36), Country::NO), 'recipient.city'];
+        yield 'reference' => [new Address('A', 'Street 1', null, '0150', 'Oslo', Country::NO, reference: $long(36)), 'recipient.reference'];
+        yield 'additionalAddressInfo' => [new Address('A', 'Street 1', null, '0150', 'Oslo', Country::NO, additionalAddressInfo: $long(71)), 'recipient.additionalAddressInfo'];
+        yield 'vatNumber' => [new Address('A', 'Street 1', null, '0150', 'Oslo', Country::NO, vatNumber: $long(31)), 'recipient.vatNumber'];
+        yield 'email' => [new Address('A', 'Street 1', null, '0150', 'Oslo', Country::NO, contact: new Contact(email: $long(50) . '@example.com')), 'recipient.contact.email'];
+    }
+
+    #[DataProvider('tooLongParties')]
+    public function testSpecMaxLengthsAreEnforced(Address $recipient, string $field): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage($field);
+        new Consignment(new BookingProduct('5800'), self::address('S', Country::NO), $recipient, [new Package(weightInKg: 1)]);
+    }
+
+    public function testValuesAtTheLimitAreAccepted(): void
+    {
+        $recipient = new Address('A', str_repeat('x', 35), str_repeat('x', 35), '0150', str_repeat('x', 35), Country::NO, additionalAddressInfo: str_repeat('x', 70));
+
+        $c = new Consignment(new BookingProduct('5800'), self::address('S', Country::NO), $recipient, [new Package(weightInKg: 1, goodsDescription: str_repeat('x', 35))]);
+
+        self::assertSame($recipient, $c->recipient);
+    }
+
+    public function testGoodsDescriptionLongerThan35IsRejected(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('packages[0].goodsDescription');
+        new Consignment(new BookingProduct('5800'), self::address('S', Country::NO), self::address('R', Country::NO), [new Package(weightInKg: 1, goodsDescription: str_repeat('x', 36))]);
+    }
+
+    public function testCustomsArticleNumberMustBe6To10Characters(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new CustomsDeclaration('Shampoo', 200, 'NOK', customsArticleNumber: '3305');
     }
 }

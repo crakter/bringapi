@@ -41,6 +41,9 @@ final class CustomsDeclaration
         if (trim($currency) === '') {
             throw new InvalidArgumentException('CustomsDeclaration: currency must not be empty.');
         }
+        if ($customsArticleNumber !== null && (strlen($customsArticleNumber) < 6 || strlen($customsArticleNumber) > 10)) {
+            throw new InvalidArgumentException('CustomsDeclaration: customsArticleNumber must be 6 to 10 characters.');
+        }
     }
 
     /** @return array<string, mixed> */

@@ -71,6 +71,45 @@ final class Consignment
         if ($returnProduct === '') {
             throw new InvalidArgumentException('Consignment: returnProduct must not be empty.');
         }
+        $parties = [
+            'sender' => $sender,
+            'recipient' => $recipient,
+            'importer' => $importer,
+            'exporter' => $exporter,
+            'returnTo' => $returnTo,
+            'consignor' => $consignor,
+            'consignee' => $consignee,
+        ];
+        foreach ($parties as $role => $party) {
+            if ($party !== null) {
+                self::assertPartyLengths($role, $party);
+            }
+        }
+        foreach ($packages as $i => $package) {
+            self::assertMaxLength(sprintf('packages[%d].goodsDescription', $i), $package->goodsDescription, 35);
+        }
+    }
+
+    /**
+     * Field limits of the Booking API's DtoParty and contact schemas; Bring
+     * rejects longer values with BOOK-INPUT-105..113.
+     */
+    private static function assertPartyLengths(string $role, Address $party): void
+    {
+        self::assertMaxLength($role . '.addressLine', $party->addressLine, 35);
+        self::assertMaxLength($role . '.addressLine2', $party->addressLine2, 35);
+        self::assertMaxLength($role . '.city', $party->city, 35);
+        self::assertMaxLength($role . '.reference', $party->reference, 35);
+        self::assertMaxLength($role . '.additionalAddressInfo', $party->additionalAddressInfo, 70);
+        self::assertMaxLength($role . '.vatNumber', $party->vatNumber, 30);
+        self::assertMaxLength($role . '.contact.email', $party->contact?->email, 60);
+    }
+
+    private static function assertMaxLength(string $field, ?string $value, int $max): void
+    {
+        if ($value !== null && mb_strlen($value) > $max) {
+            throw new InvalidArgumentException(sprintf('Consignment: %s must be at most %d characters.', $field, $max));
+        }
     }
 
     /** @return array<string, mixed> */

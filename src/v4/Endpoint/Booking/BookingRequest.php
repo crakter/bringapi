@@ -47,6 +47,9 @@ final class BookingRequest
         if ($customerNumber === '') {
             throw new InvalidArgumentException('BookingRequest: customerNumber must not be empty.');
         }
+        if (mb_strlen($customerNumber) > 35) {
+            throw new InvalidArgumentException('BookingRequest: customerNumber must be at most 35 characters.');
+        }
     }
 
     /**

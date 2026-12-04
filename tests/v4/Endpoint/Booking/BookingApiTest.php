@@ -216,4 +216,13 @@ final class BookingApiTest extends TestCase
         self::assertSame('Multiple consignments in one booking is not supported', $resp->messageFor('BOOK-INPUT-005'));
         self::assertNull($resp->messageFor('NOPE'));
     }
+
+    public function testCustomerNumberLongerThan35IsRejected(): void
+    {
+        $address = new Address('A', 'Street 1', null, '0150', 'Oslo', Country::NO);
+        $consignment = new Consignment(new BookingProduct(Product::BUSINESS_PARCEL), $address, $address, [new Package(weightInKg: 1)]);
+
+        $this->expectException(InvalidArgumentException::class);
+        BookingRequest::create(str_repeat('1', 36), $consignment);
+    }
 }
