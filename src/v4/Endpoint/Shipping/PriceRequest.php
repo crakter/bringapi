@@ -97,11 +97,11 @@ final class PriceRequest
             'toCountryCode' => $this->toCountry->value,
             'toPostalCode' => $this->toPostalCode,
             'packages' => $packages,
-            // Shipping Guide v2 prices by Bring's numeric service code, not the
-            // v2 string name. Fall back to the string value only for products
-            // without a confirmed numeric code.
+            // Shipping Guide v2 prices by Bring's service code, which for the
+            // parcel families depends on the route (5800 in Norway, 0340
+            // cross-border, ...).
             'products' => array_map(
-                static fn (Product $p): array => ['id' => $p->shippingGuideCode() ?? $p->value],
+                fn (Product $p): array => ['id' => $p->codeFor($this->fromCountry, $this->toCountry)],
                 $this->products,
             ),
         ];
@@ -177,12 +177,8 @@ final class PriceRequest
         }
 
         if ($this->products !== []) {
-            // Shipping Guide v2 prices by Bring's numeric service code, not the
-            // v2 string name (sending EXPRESS_NORDIC_0900 et al. yields an empty
-            // product list / "no price"). Fall back to the string value only for
-            // products without a confirmed numeric code.
             $q['product'] = array_map(
-                static fn (Product $p): string => $p->shippingGuideCode() ?? $p->value,
+                fn (Product $p): string => $p->codeFor($this->fromCountry, $this->toCountry),
                 $this->products,
             );
         }

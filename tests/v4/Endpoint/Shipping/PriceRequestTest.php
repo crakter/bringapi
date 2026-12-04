@@ -51,21 +51,19 @@ final class PriceRequestTest extends TestCase
         self::assertSame([['id' => '5000'], ['id' => '5800']], $c['products']);
     }
 
-    public function testExpressUsesNumericShippingGuideCode(): void
+    public function testCrossBorderProductsUseTheirCrossBorderCodes(): void
     {
-        $c = self::consignment($this->request(Product::EXPRESS_NORDIC_0900)->toJsonBody());
+        $c = self::consignment((new PriceRequest(
+            fromCountry: Country::NO,
+            fromPostalCode: '1640',
+            toCountry: Country::SE,
+            toPostalCode: '65631',
+            packages: [['weightInGrams' => 1000]],
+            products: [Product::PICKUP_PARCEL, Product::BUSINESS_PARCEL, Product::HOME_DELIVERY_PARCEL],
+        ))->toJsonBody());
 
-        // 4850 = Business Parcel Express ("Pakke til bedrift ekspress"), the
-        // express product this catalog uses — NOT the v2 string name, and NOT
-        // the unrelated "Express Nordic 09:00" courier code 0335.
-        self::assertSame([['id' => '4850']], $c['products']);
-    }
-
-    public function testUnmappedProductFallsBackToStringValue(): void
-    {
-        $c = self::consignment($this->request(Product::EXPRESS_INTERNATIONAL)->toJsonBody());
-
-        self::assertSame([['id' => 'EXPRESS_INTERNATIONAL']], $c['products']);
+        // 5800/5000/5600 are Parcel Norway domestic; Norway to Sweden is 0340/0330/0349.
+        self::assertSame([['id' => '0340'], ['id' => '0330'], ['id' => '0349']], $c['products']);
     }
 
     public function testEveryPackageIsItsOwnEntry(): void
