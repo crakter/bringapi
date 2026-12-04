@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bring\Api\Endpoint\Tracking;
 
+use Bring\Api\Enum\Language;
+use Bring\Api\Exception\BringApiException;
 use Bring\Api\Http\Transport;
 
 /**
@@ -18,9 +20,18 @@ final class TrackingApi
     {
     }
 
-    public function track(string $query): TrackingResponse
+    /**
+     * Tracks a shipment by tracking number, shipment number or reference.
+     *
+     * @param Language|null $lang      response language; Bring supports en, no, sv and da
+     * @param bool          $extraInfo sends Bring's undocumented `extraInfo=true` flag
+     *
+     * @throws BringApiException when Bring answers with errors only, e.g.
+     *                           404 "No shipments found"
+     */
+    public function track(string $query, ?Language $lang = null, bool $extraInfo = false): TrackingResponse
     {
-        return $this->transport->send(new TrackEndpoint($query));
+        return $this->transport->send(new TrackEndpoint($query, $lang, $extraInfo));
     }
 
     /**

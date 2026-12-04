@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Bring\Api\Endpoint\Tracking;
 
 use Bring\Api\Endpoint\AbstractJsonEndpoint;
+use Bring\Api\Enum\Language;
 use Bring\Api\Exception\BringApiException;
+use Bring\Api\Exception\InvalidArgumentException;
 use Bring\Api\Http\HttpMethod;
 use Psr\Http\Message\ResponseInterface;
 
 /**
- * GET https://api.bring.com/tracking/api/v2/tracking.json?q={query}
+ * GET https://api.bring.com/tracking/api/v2/tracking.json?q={query}[&lang=…][&extraInfo=true]
  *
  * Bring documents the Tracking API under the base URL
  * `https://api.bring.com/tracking` with the path
@@ -30,8 +32,25 @@ use Psr\Http\Message\ResponseInterface;
  */
 final class TrackEndpoint extends AbstractJsonEndpoint
 {
-    public function __construct(private readonly string $query)
-    {
+    /**
+     * @param string        $query     tracking number, shipment number or reference (`q`)
+     * @param Language|null $lang      response language (`lang`); Bring supports en, no, sv and da
+     * @param bool          $extraInfo sends `extraInfo=true`; listed in Bring's OpenAPI
+     *                                 document (default "false") without a description
+     */
+    public function __construct(
+        private readonly string $query,
+        private readonly ?Language $lang = null,
+        private readonly bool $extraInfo = false,
+    ) {
+        if (trim($query) === '') {
+            throw new InvalidArgumentException('TrackEndpoint: the query (q) must not be empty.');
+        }
+        if ($lang === Language::FINNISH) {
+            throw new InvalidArgumentException(
+                'TrackEndpoint: the Tracking API supports the languages en, no, sv and da, not fi.',
+            );
+        }
     }
 
     #[\Override]
@@ -50,7 +69,15 @@ final class TrackEndpoint extends AbstractJsonEndpoint
     #[\Override]
     protected function queryParameters(): array
     {
-        return ['q' => $this->query];
+        $params = ['q' => $this->query];
+        if ($this->lang !== null) {
+            $params['lang'] = $this->lang->value;
+        }
+        if ($this->extraInfo) {
+            $params['extraInfo'] = 'true';
+        }
+
+        return $params;
     }
 
     /**

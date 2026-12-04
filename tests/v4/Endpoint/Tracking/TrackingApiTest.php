@@ -12,6 +12,7 @@ use Bring\Api\Endpoint\Tracking\TrackedEvent;
 use Bring\Api\Endpoint\Tracking\TrackEndpoint;
 use Bring\Api\Endpoint\Tracking\TrackingApi;
 use Bring\Api\Endpoint\Tracking\TrackingResponse;
+use Bring\Api\Enum\Language;
 use Bring\Api\Exception\BringApiException;
 use Bring\Api\Exception\InvalidArgumentException;
 use Bring\Api\Tests\Support\RecordingClient;
@@ -73,6 +74,47 @@ final class TrackingApiTest extends TestCase
 
         self::assertNull($event->signatureLink);
         self::assertNull($event->recipientSignatureName);
+    }
+
+    public function testTrackSendsOnlyTheQueryByDefault(): void
+    {
+        $client = new RecordingClient([self::fixtureResponse('delivered.json')]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        $api->tracking()->track('TESTPACKAGEDELIVERED');
+
+        $request = $client->lastRequest();
+        self::assertSame('GET', $request->getMethod());
+        self::assertSame(
+            'https://api.bring.com/tracking/api/v2/tracking.json?q=TESTPACKAGEDELIVERED',
+            (string) $request->getUri(),
+        );
+        self::assertSame('application/json', $request->getHeaderLine('Accept'));
+    }
+
+    public function testTrackSendsLanguageAndExtraInfo(): void
+    {
+        $client = new RecordingClient([self::fixtureResponse('delivered.json')]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        $api->tracking()->track('TESTPACKAGEDELIVERED', Language::NORWEGIAN_BOKMAL, extraInfo: true);
+
+        self::assertSame(
+            'q=TESTPACKAGEDELIVERED&lang=no&extraInfo=true',
+            $client->lastRequest()->getUri()->getQuery(),
+        );
+    }
+
+    public function testTrackRejectsALanguageTheTrackingApiDoesNotSupport(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new TrackEndpoint('TESTPACKAGEDELIVERED', Language::FINNISH);
+    }
+
+    public function testTrackRejectsAnEmptyQuery(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new TrackEndpoint(' ');
     }
 
     /** @return iterable<string, array{string, int, string, ?string}> */
