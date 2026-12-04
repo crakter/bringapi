@@ -29,7 +29,11 @@ final class ReportsApi
         return $this->transport->send(new ListAvailableReportsForCustomerEndpoint($customerNumber));
     }
 
-    /** @param array<string, mixed> $parameters report-type-specific filter parameters (date ranges, etc.) */
+    /**
+     * @param array<string, mixed> $parameters report-type-specific filter parameters, as listed by
+     *                                         {@see listAvailableReportsForCustomer()} (e.g. fromDate/toDate).
+     *                                         \DateTimeInterface values are sent as DD.MM.YYYY, booleans as true/false.
+     */
     public function generate(string $customerNumber, string $reportTypeId, array $parameters = []): GenerateReportResponse
     {
         return $this->transport->send(new GenerateReportEndpoint($customerNumber, $reportTypeId, $parameters));

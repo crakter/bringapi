@@ -49,11 +49,19 @@ final class GenerateReportEndpoint extends AbstractJsonEndpoint
         );
     }
 
+    /** Bring's documented format for `date` report parameters (DD.MM.YYYY). */
+    private const DATE_FORMAT = 'd.m.Y';
+
     /**
-     * Report filters are passed through verbatim, except booleans: Bring
-     * expects the literal strings "true"/"false", but PHP's http_build_query
-     * would serialise a bool as 1/0, which Bring's validation rejects. Mirrors
-     * the explicit bool handling in {@see ListInvoiceNumbersEndpoint}.
+     * Report filters are passed through verbatim, except:
+     *
+     *  - booleans: Bring expects the literal strings "true"/"false", but PHP's
+     *    http_build_query would serialise a bool as 1/0, which Bring's
+     *    validation rejects. Mirrors {@see ListInvoiceNumbersEndpoint}.
+     *  - {@see \DateTimeInterface} values: Bring documents `date` report
+     *    parameters such as fromDate/toDate as "Format: DD.MM.YYYY".
+     *    http_build_query silently drops objects, so a date passed as an
+     *    object never reached Bring; it is formatted as d.m.Y instead.
      *
      * @return array<string, mixed>
      */
@@ -61,7 +69,11 @@ final class GenerateReportEndpoint extends AbstractJsonEndpoint
     protected function queryParameters(): array
     {
         return array_map(
-            static fn (mixed $value): mixed => is_bool($value) ? ($value ? 'true' : 'false') : $value,
+            static fn (mixed $value): mixed => match (true) {
+                is_bool($value) => $value ? 'true' : 'false',
+                $value instanceof \DateTimeInterface => $value->format(self::DATE_FORMAT),
+                default => $value,
+            },
             $this->parameters,
         );
     }

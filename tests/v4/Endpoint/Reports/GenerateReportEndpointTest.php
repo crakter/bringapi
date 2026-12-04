@@ -82,4 +82,26 @@ final class GenerateReportEndpointTest extends TestCase
         self::assertStringNotContainsString('includeSpecification=1', $uri);
         self::assertStringNotContainsString('onlyProcessed=0', $uri);
     }
+
+    public function testDateParametersAreFormattedAsDdMmYyyy(): void
+    {
+        // Bring documents date report parameters as "Format: DD.MM.YYYY".
+        // Regression: http_build_query silently dropped DateTime objects, so
+        // fromDate/toDate never reached Bring.
+        $client = $this->client();
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        $api->reports()->generate(
+            'PARCELS_NORWAY-00012341234',
+            'PARCELS-PRE_NOTIFICATION_RECEIVED',
+            [
+                'fromDate' => new \DateTimeImmutable('2026-01-15'),
+                'toDate' => new \DateTime('2026-02-03'),
+            ],
+        );
+
+        $uri = (string) $client->lastRequest()->getUri();
+        self::assertStringContainsString('fromDate=15.01.2026', $uri);
+        self::assertStringContainsString('toDate=03.02.2026', $uri);
+    }
 }
