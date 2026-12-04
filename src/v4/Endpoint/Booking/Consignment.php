@@ -6,7 +6,13 @@ namespace Bring\Api\Endpoint\Booking;
 
 use Bring\Api\Dto\Address;
 use Bring\Api\Dto\Package;
+use Bring\Api\Enum\Product;
+use Bring\Api\Exception\InvalidArgumentException;
 
+/**
+ * One consignment of a booking (the Booking API's "consignment" schema).
+ * Everything after $packages is optional; use named arguments.
+ */
 final class Consignment
 {
     /**
@@ -21,6 +27,20 @@ final class Consignment
      * @param \DateTimeInterface|null $shippingDateTime defaults to now
      * @param Address|null            $importer         parties.importer, see customs information
      * @param Address|null            $exporter         parties.exporter, see customs information
+     * @param BookingPickupPoint|null $pickupPoint      parties.pickupPoint: where the recipient collects
+     *                                                  (pickup parcel services such as 5800, 0340, 0342, 0344)
+     * @param Address|null            $returnTo         parties.returnTo: return address printed on the label
+     *                                                  (Home mailbox Parcel only)
+     * @param Address|null            $consignor        parties.consignor (Cargo International)
+     * @param Address|null            $consignee        parties.consignee (Cargo International)
+     * @param Product|string|null     $returnProduct    returnProduct.id: book a return shipment along with
+     *                                                  this one (free return of parcels)
+     * @param bool|null               $generateQrCodes  QR codes in addition to the label, for services that offer them
+     * @param string|null             $consolidatedShipmentId references.consolidatedShipmentId: groups shipments
+     *                                                  (e.g. VOEC), at most 35 characters
+     * @param \DateTimeInterface|null $customerSpecifiedDeliveryDateTime preferred delivery date/time (5600, Supply Base Logistics)
+     * @param TimeWindow|null         $customerSpecifiedDelivery  delivery window picked from the Shipping Guide's alternatives
+     * @param TimeWindow|null         $customerSpecifiedDispatch  customer specified dispatch start/end
      */
     public function __construct(
         public readonly BookingProduct $product,
@@ -32,8 +52,25 @@ final class Consignment
         public readonly ?CustomsInformation $customsInformation = null,
         public readonly ?Address $importer = null,
         public readonly ?Address $exporter = null,
+        public readonly ?BookingPickupPoint $pickupPoint = null,
+        public readonly ?Address $returnTo = null,
+        public readonly ?Address $consignor = null,
+        public readonly ?Address $consignee = null,
+        public readonly Product|string|null $returnProduct = null,
+        public readonly ?bool $generateQrCodes = null,
+        public readonly ?string $consolidatedShipmentId = null,
+        public readonly ?\DateTimeInterface $customerSpecifiedDeliveryDateTime = null,
+        public readonly ?TimeWindow $customerSpecifiedDelivery = null,
+        public readonly ?TimeWindow $customerSpecifiedDispatch = null,
+        public readonly ?\DateTimeInterface $customerSpecifiedDispatchDateTime = null,
     ) {
         $this->shippingDateTime = $shippingDateTime ?? new \DateTimeImmutable();
+        if ($consolidatedShipmentId !== null && mb_strlen($consolidatedShipmentId) > 35) {
+            throw new InvalidArgumentException('Consignment: consolidatedShipmentId must be at most 35 characters.');
+        }
+        if ($returnProduct === '') {
+            throw new InvalidArgumentException('Consignment: returnProduct must not be empty.');
+        }
     }
 
     /** @return array<string, mixed> */
@@ -48,17 +85,49 @@ final class Consignment
             ],
             'packages' => array_map(static fn (Package $p): array => $p->toArray(), $this->packages),
         ];
-        if ($this->importer !== null) {
-            $a['parties']['importer'] = $this->importer->toArray();
+        $parties = [
+            'consignor' => $this->consignor,
+            'consignee' => $this->consignee,
+            'importer' => $this->importer,
+            'exporter' => $this->exporter,
+            'returnTo' => $this->returnTo,
+        ];
+        foreach ($parties as $role => $party) {
+            if ($party !== null) {
+                $a['parties'][$role] = $party->toArray();
+            }
         }
-        if ($this->exporter !== null) {
-            $a['parties']['exporter'] = $this->exporter->toArray();
+        if ($this->pickupPoint !== null) {
+            $a['parties']['pickupPoint'] = $this->pickupPoint->toArray();
         }
         if ($this->correlationId !== null) {
             $a['correlationId'] = $this->correlationId;
         }
         if ($this->customsInformation !== null) {
             $a['customsInformation'] = $this->customsInformation->toArray();
+        }
+        if ($this->returnProduct !== null) {
+            $a['returnProduct'] = [
+                'id' => $this->returnProduct instanceof Product ? $this->returnProduct->bookingProductId() : $this->returnProduct,
+            ];
+        }
+        if ($this->generateQrCodes !== null) {
+            $a['generateQrCodes'] = $this->generateQrCodes;
+        }
+        if ($this->consolidatedShipmentId !== null) {
+            $a['references'] = ['consolidatedShipmentId' => $this->consolidatedShipmentId];
+        }
+        if ($this->customerSpecifiedDeliveryDateTime !== null) {
+            $a['customerSpecifiedDeliveryDateTime'] = $this->customerSpecifiedDeliveryDateTime->format(\DateTimeInterface::ATOM);
+        }
+        if ($this->customerSpecifiedDelivery !== null) {
+            $a['customerSpecifiedDelivery'] = $this->customerSpecifiedDelivery->toArray();
+        }
+        if ($this->customerSpecifiedDispatch !== null) {
+            $a['customerSpecifiedDispatch'] = $this->customerSpecifiedDispatch->toArray();
+        }
+        if ($this->customerSpecifiedDispatchDateTime !== null) {
+            $a['customerSpecifiedDispatchDateTime'] = $this->customerSpecifiedDispatchDateTime->format(\DateTimeInterface::ATOM);
         }
 
         return $a;

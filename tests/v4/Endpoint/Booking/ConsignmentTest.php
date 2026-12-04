@@ -6,11 +6,13 @@ namespace Bring\Api\Tests\Endpoint\Booking;
 
 use Bring\Api\Dto\Address;
 use Bring\Api\Dto\Package;
+use Bring\Api\Endpoint\Booking\BookingPickupPoint;
 use Bring\Api\Endpoint\Booking\BookingProduct;
 use Bring\Api\Endpoint\Booking\Consignment;
 use Bring\Api\Endpoint\Booking\CustomsDeclaration;
 use Bring\Api\Endpoint\Booking\CustomsInformation;
 use Bring\Api\Endpoint\Booking\NatureOfCargo;
+use Bring\Api\Endpoint\Booking\TimeWindow;
 use Bring\Api\Enum\Country;
 use Bring\Api\Enum\Product;
 use Bring\Api\Exception\InvalidArgumentException;
@@ -129,5 +131,115 @@ final class ConsignmentTest extends TestCase
     private static function address(string $name, Country $country): Address
     {
         return new Address($name, 'Line 1', null, '0259', 'OSLO', $country);
+    }
+
+    public function testNordicParcelsPickupPoint(): void
+    {
+        // Spec example "Nordic Parcels": "pickupPoint": {"id": "599435", "countryCode": "DK"}
+        $a = self::consignment(pickupPoint: new BookingPickupPoint('599435', Country::DK))->toArray();
+
+        self::assertSame(['id' => '599435', 'countryCode' => 'DK'], $a['parties']['pickupPoint']);
+    }
+
+    public function testHomeMailboxParcelReturnToAndReferences(): void
+    {
+        // Spec example "Pakke hjem i postkassen (Home mailbox Parcel) VOEC example".
+        $a = self::consignment(
+            returnTo: new Address('Return To Sender Name', 'Demo Return To Address 15', '', '0150', 'Oslo', Country::NO),
+            consolidatedShipmentId: 'REF-123456789',
+        )->toArray();
+
+        self::assertEquals(
+            ['name' => 'Return To Sender Name', 'addressLine' => 'Demo Return To Address 15', 'addressLine2' => '', 'postalCode' => '0150', 'city' => 'Oslo', 'countryCode' => 'NO'],
+            $a['parties']['returnTo'],
+        );
+        self::assertSame(['consolidatedShipmentId' => 'REF-123456789'], $a['references']);
+    }
+
+    public function testCargoInternationalConsignorAndConsignee(): void
+    {
+        $a = self::consignment(
+            consignor: new Address('Swedish Consignor', 'Testveien 123', null, '12000', 'STOCKHOLM', Country::SE),
+            consignee: new Address('Norwegian Consignee', 'Testveien 1', null, '0150', 'Oslo', Country::NO),
+        )->toArray();
+
+        self::assertSame('Swedish Consignor', $a['parties']['consignor']['name']);
+        self::assertSame('Norwegian Consignee', $a['parties']['consignee']['name']);
+    }
+
+    public function testReturnProductQrCodesAndCustomerSpecifiedTimes(): void
+    {
+        $start = new \DateTimeImmutable('2026-12-08T08:00:00+01:00');
+        $end = new \DateTimeImmutable('2026-12-08T16:00:00+01:00');
+
+        $a = self::consignment(
+            returnProduct: '9300',
+            generateQrCodes: true,
+            customerSpecifiedDeliveryDateTime: $start,
+            customerSpecifiedDelivery: new TimeWindow($start, $end),
+            customerSpecifiedDispatch: new TimeWindow($start, $end),
+            customerSpecifiedDispatchDateTime: $end,
+        )->toArray();
+
+        self::assertSame(['id' => '9300'], $a['returnProduct']);
+        self::assertTrue($a['generateQrCodes']);
+        self::assertSame('2026-12-08T08:00:00+01:00', $a['customerSpecifiedDeliveryDateTime']);
+        self::assertSame(['startDateTime' => '2026-12-08T08:00:00+01:00', 'endDateTime' => '2026-12-08T16:00:00+01:00'], $a['customerSpecifiedDelivery']);
+        self::assertSame(['startDateTime' => '2026-12-08T08:00:00+01:00', 'endDateTime' => '2026-12-08T16:00:00+01:00'], $a['customerSpecifiedDispatch']);
+        self::assertSame('2026-12-08T16:00:00+01:00', $a['customerSpecifiedDispatchDateTime']);
+    }
+
+    public function testOptionalFieldsAreOmittedByDefault(): void
+    {
+        $a = self::consignment()->toArray();
+
+        self::assertSame(['shippingDateTime', 'product', 'parties', 'packages'], array_keys($a));
+        self::assertSame(['sender', 'recipient'], array_keys($a['parties']));
+    }
+
+    public function testReturnProductEnumUsesTheBookingCode(): void
+    {
+        $a = self::consignment(returnProduct: Product::RETURN_PICKUP_PARCEL)->toArray();
+
+        self::assertSame(['id' => Product::RETURN_PICKUP_PARCEL->bookingProductId()], $a['returnProduct']);
+    }
+
+    public function testConsolidatedShipmentIdLongerThan35IsRejected(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        self::consignment(consolidatedShipmentId: str_repeat('x', 36));
+    }
+
+    private static function consignment(
+        ?BookingPickupPoint $pickupPoint = null,
+        ?Address $returnTo = null,
+        ?Address $consignor = null,
+        ?Address $consignee = null,
+        Product|string|null $returnProduct = null,
+        ?bool $generateQrCodes = null,
+        ?string $consolidatedShipmentId = null,
+        ?\DateTimeInterface $customerSpecifiedDeliveryDateTime = null,
+        ?TimeWindow $customerSpecifiedDelivery = null,
+        ?TimeWindow $customerSpecifiedDispatch = null,
+        ?\DateTimeInterface $customerSpecifiedDispatchDateTime = null,
+    ): Consignment {
+        return new Consignment(
+            product: new BookingProduct('5800'),
+            sender: self::address('Demo Sender', Country::NO),
+            recipient: self::address('Demo Recipient', Country::NO),
+            packages: [new Package(weightInKg: 1)],
+            shippingDateTime: new \DateTimeImmutable('2026-12-07T10:00:00+01:00'),
+            pickupPoint: $pickupPoint,
+            returnTo: $returnTo,
+            consignor: $consignor,
+            consignee: $consignee,
+            returnProduct: $returnProduct,
+            generateQrCodes: $generateQrCodes,
+            consolidatedShipmentId: $consolidatedShipmentId,
+            customerSpecifiedDeliveryDateTime: $customerSpecifiedDeliveryDateTime,
+            customerSpecifiedDelivery: $customerSpecifiedDelivery,
+            customerSpecifiedDispatch: $customerSpecifiedDispatch,
+            customerSpecifiedDispatchDateTime: $customerSpecifiedDispatchDateTime,
+        );
     }
 }

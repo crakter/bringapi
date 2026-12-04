@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Bring\Api\Endpoint\Booking;
 
 /**
- * A start/end date-time pair, as Bring uses for expectedDeliveryWindow and
- * expectedPickupWindow in booking responses ({"startDateTime", "endDateTime"}).
+ * A start/end date-time pair ({"startDateTime", "endDateTime"}), as Bring
+ * uses for customerSpecifiedDelivery / customerSpecifiedDispatch in booking
+ * requests and expectedDeliveryWindow / expectedPickupWindow in responses.
  */
 final class TimeWindow
 {
