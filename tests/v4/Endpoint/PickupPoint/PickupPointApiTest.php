@@ -163,6 +163,28 @@ final class PickupPointApiTest extends TestCase
         self::assertSame('Pakkeboks KIWI Lervig Brygge', $resp->pickupPoint->name);
     }
 
+    public function testListExposesAttribution(): void
+    {
+        $body = '{"pickupPoint":[],"attribution":{"text":"© OpenStreetMap contributors","url":"https://www.openstreetmap.org/copyright"}}';
+        $client = new RecordingClient([new Response(200, [], $body)]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        $resp = $api->pickupPoint()->byPostalCode(Country::NO, '0120');
+
+        self::assertNotNull($resp->attribution);
+        self::assertSame('© OpenStreetMap contributors', $resp->attribution->text);
+        self::assertSame('https://www.openstreetmap.org/copyright', $resp->attribution->url);
+        self::assertSame('https://api.bring.com/pickuppoint/api/pickuppoint/NO/postalCode/0120', (string) $client->lastRequest()->getUri());
+    }
+
+    public function testListWithoutAttribution(): void
+    {
+        $client = new RecordingClient([new Response(200, [], self::fixture('by-postal-code-and-street.json'))]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        self::assertNull($api->pickupPoint()->byPostalCode(Country::DK, '1950')->attribution);
+    }
+
     public function testByIdWithEmptyListHasNoPickupPoint(): void
     {
         $client = new RecordingClient([new Response(200, [], '{"pickupPoint":[]}')]);
