@@ -97,4 +97,19 @@ final class AsyncTransportTest extends TestCase
         self::assertInstanceOf(BringApiException::class, $results[1]['reason']);
         self::assertSame('fulfilled', $results[2]['state']);
     }
+
+    public function testWorksWithTheDefaultRetryingClient(): void
+    {
+        // ApiClient wraps the client in RetryClient by default; async() has
+        // to reach past it to the Guzzle client underneath.
+        $mock = new MockHandler([
+            new Response(200, [], '{"Product":[{"productId":"BUSINESS_PARCEL","price":{"amountWithVAT":{"value":"100"}}}]}'),
+        ]);
+        $guzzle = new Client(['handler' => HandlerStack::create($mock)]);
+        $bring = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $guzzle);
+
+        $result = $bring->async()->send(new PriceEndpoint($this->makeRequest()))->wait();
+
+        self::assertSame(100.0, $result->products[0]->priceWithVat);
+    }
 }

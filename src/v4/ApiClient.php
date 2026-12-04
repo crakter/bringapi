@@ -131,11 +131,19 @@ final class ApiClient
     /**
      * Returns an async transport that yields Guzzle promises. Throws if the
      * configured HTTP client is not Guzzle.
+     *
+     * The async path talks to the Guzzle client directly: {@see RetryClient}
+     * is a synchronous PSR-18 decorator, so async requests are not retried.
      */
     public function async(): AsyncTransport
     {
+        $client = $this->httpClient;
+        while ($client instanceof RetryClient) {
+            $client = $client->inner();
+        }
+
         return new AsyncTransport(
-            $this->httpClient,
+            $client,
             $this->requests,
             $this->streams,
             $this->uris,

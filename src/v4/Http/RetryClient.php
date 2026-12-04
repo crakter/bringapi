@@ -62,6 +62,12 @@ final class RetryClient implements ClientInterface
 
     private LoggerInterface $logger;
 
+    /** The client this decorator wraps. */
+    public function inner(): ClientInterface
+    {
+        return $this->inner;
+    }
+
     #[\Override]
     public function sendRequest(RequestInterface $request): ResponseInterface
     {
