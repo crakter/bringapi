@@ -65,6 +65,7 @@ final class BookingRequest
     /**
      * Convenience for the most common single-consignment booking.
      *
+     * @param Product|string          $product enum case or Bring's raw service code
      * @param list<Package>           $packages
      * @param list<AdditionalService|BookingAdditionalService|string> $additional
      * @param \DateTimeInterface|null $shippingDateTime when the goods are ready; defaults to now
@@ -72,7 +73,7 @@ final class BookingRequest
     public static function single(
         string $schemaVersion,
         string $customerNumber,
-        Product $product,
+        Product|string $product,
         Address $sender,
         Address $recipient,
         array $packages,

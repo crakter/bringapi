@@ -6,6 +6,8 @@ namespace Bring\Api\Tests\Endpoint\Booking;
 
 use Bring\Api\Endpoint\Booking\BookingAdditionalService;
 use Bring\Api\Endpoint\Booking\BookingProduct;
+use Bring\Api\Endpoint\Booking\Incoterm;
+use Bring\Api\Endpoint\Booking\WhoPaysInvoice;
 use Bring\Api\Enum\AdditionalService;
 use Bring\Api\Enum\Product;
 use Bring\Api\Exception\InvalidArgumentException;
@@ -86,5 +88,34 @@ final class BookingProductTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         new BookingAdditionalService('1000', ['id' => '0051']);
+    }
+
+    public function testInternationalFreightForwardingProductExample(): void
+    {
+        $product = new BookingProduct('4000', ['1275'], whoPaysInvoice: WhoPaysInvoice::SENDER, incotermRule: Incoterm::DAP);
+
+        self::assertSame(
+            ['id' => '4000', 'additionalServices' => [['id' => '1275']], 'whoPaysInvoice' => 'sender', 'incotermRule' => 'DAP'],
+            $product->toArray(),
+        );
+    }
+
+    public function testSupplyBaseMessageForRecipient(): void
+    {
+        $product = new BookingProduct('OIL_EXPRESS', ['OX_EXPRESS'], messageForRecipient: 'Gate 3');
+
+        self::assertSame('Gate 3', $product->toArray()['messageForRecipient']);
+        self::assertSame('OIL_EXPRESS', $product->code());
+    }
+
+    public function testEnumProductStillUsesTheBookingCode(): void
+    {
+        self::assertSame(Product::BUSINESS_PARCEL->bookingProductId(), (new BookingProduct(Product::BUSINESS_PARCEL))->code());
+    }
+
+    public function testMessageForRecipientLongerThan400IsRejected(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new BookingProduct('OIL_EXPRESS', messageForRecipient: str_repeat('x', 401));
     }
 }
