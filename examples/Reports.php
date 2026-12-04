@@ -62,6 +62,10 @@ $reportId = $generateReport->getReportId();
 $statusOfReport = (new StatusOfReport())->setAuthorizationModule($credentials)->setReportId($reportId)->send();
 // Check the status of the report til it is finished.
 while (!$statusOfReport->checkStatus()) {
+    // A FAILED report never becomes DONE - stop polling.
+    if ($statusOfReport->isFailed()) {
+        exit("Report generation failed.\n");
+    }
     sleep(30);
     $statusOfReport->send();
 }
