@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bring\Api\Endpoint\Reports;
 
 use Bring\Api\Endpoint\Endpoint;
+use Bring\Api\Enum\Language;
 use Bring\Api\Enum\ReportFormat;
 use Bring\Api\Exception\InvalidArgumentException;
 use Bring\Api\Http\AcceptType;
@@ -33,6 +34,7 @@ final class DownloadEndpoint implements Endpoint
         private readonly string $reportId,
         private readonly ReportFormat $format = ReportFormat::XML,
         private readonly bool $compress = false,
+        private readonly ?Language $language = null,
     ) {
         if ($compress && $format !== ReportFormat::XML) {
             throw new InvalidArgumentException(
@@ -81,9 +83,13 @@ final class DownloadEndpoint implements Endpoint
         StreamFactoryInterface $streams,
         UriFactoryInterface $uris,
     ): RequestInterface {
-        return $requests
+        $request = $requests
             ->createRequest($this->method()->value, $this->uri($uris))
             ->withHeader('Accept', $this->format->mimeType());
+
+        return $this->language === null
+            ? $request
+            : $request->withHeader('Accept-Language', $this->language->value);
     }
 
     #[\Override]

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bring\Api\Endpoint\Reports;
 
 use Bring\Api\Endpoint\AbstractJsonEndpoint;
+use Bring\Api\Enum\Language;
 use Bring\Api\Http\HttpMethod;
 
 /**
@@ -30,7 +31,15 @@ final class GenerateReportEndpoint extends AbstractJsonEndpoint
         private readonly string $customerNumber,
         private readonly string $reportTypeId,
         private readonly array $parameters = [],
+        private readonly ?Language $language = null,
     ) {
+    }
+
+    /** @return array<string, string> */
+    #[\Override]
+    protected function extraHeaders(): array
+    {
+        return $this->language === null ? [] : ['Accept-Language' => $this->language->value];
     }
 
     #[\Override]

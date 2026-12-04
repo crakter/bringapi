@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bring\Api\Endpoint\Reports;
 
+use Bring\Api\Enum\Language;
 use Bring\Api\Enum\ReportFormat;
 use Bring\Api\Http\Transport;
 
@@ -33,26 +34,37 @@ final class ReportsApi
      * @param array<string, mixed> $parameters report-type-specific filter parameters, as listed by
      *                                         {@see listAvailableReportsForCustomer()} (e.g. fromDate/toDate).
      *                                         \DateTimeInterface values are sent as DD.MM.YYYY, booleans as true/false.
+     * @param Language|null        $language   Sent as Accept-Language (Bring documents en and no).
      */
-    public function generate(string $customerNumber, string $reportTypeId, array $parameters = []): GenerateReportResponse
-    {
-        return $this->transport->send(new GenerateReportEndpoint($customerNumber, $reportTypeId, $parameters));
+    public function generate(
+        string $customerNumber,
+        string $reportTypeId,
+        array $parameters = [],
+        ?Language $language = null,
+    ): GenerateReportResponse {
+        return $this->transport->send(new GenerateReportEndpoint($customerNumber, $reportTypeId, $parameters, $language));
     }
 
-    public function status(string $reportId): ReportStatusResponse
+    /** @param Language|null $language Sent as Accept-Language (Bring documents en and no). */
+    public function status(string $reportId, ?Language $language = null): ReportStatusResponse
     {
-        return $this->transport->send(new StatusEndpoint($reportId));
+        return $this->transport->send(new StatusEndpoint($reportId, $language));
     }
 
     /**
      * Returns the generated report file as raw bytes: XML (default), Excel
      * .xlsx, or CSV inside a ZIP archive.
      *
-     * @param bool $compress XML only: have Bring deliver the XML report as a ZIP archive
+     * @param bool          $compress XML only: have Bring deliver the XML report as a ZIP archive
+     * @param Language|null $language Sent as Accept-Language (Bring documents en and no).
      */
-    public function download(string $reportId, ReportFormat $format = ReportFormat::XML, bool $compress = false): string
-    {
-        return $this->transport->send(new DownloadEndpoint($reportId, $format, $compress));
+    public function download(
+        string $reportId,
+        ReportFormat $format = ReportFormat::XML,
+        bool $compress = false,
+        ?Language $language = null,
+    ): string {
+        return $this->transport->send(new DownloadEndpoint($reportId, $format, $compress, $language));
     }
 
     /**
