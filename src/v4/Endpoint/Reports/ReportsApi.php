@@ -45,13 +45,14 @@ final class ReportsApi
     }
 
     /**
-     * Returns the raw response body — this is the only Reports route where
-     * the format genuinely matters: callers may want XLS bytes or an HTML
-     * blob, not a JSON envelope.
+     * Returns the generated report file as raw bytes: XML (default), Excel
+     * .xlsx, or CSV inside a ZIP archive.
+     *
+     * @param bool $compress XML only: have Bring deliver the XML report as a ZIP archive
      */
-    public function download(string $reportId, ReportFormat $format = ReportFormat::JSON): string
+    public function download(string $reportId, ReportFormat $format = ReportFormat::XML, bool $compress = false): string
     {
-        return $this->transport->send(new DownloadEndpoint($reportId, $format));
+        return $this->transport->send(new DownloadEndpoint($reportId, $format, $compress));
     }
 
     /**

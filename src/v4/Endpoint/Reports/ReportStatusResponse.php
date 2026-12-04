@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Bring\Api\Endpoint\Reports;
 
+use Bring\Api\Enum\ReportFormat;
+
 /**
  * Answer of "Check the status of a report".
  *
@@ -61,6 +63,17 @@ final class ReportStatusResponse
     public function isPending(): bool
     {
         return strtoupper($this->status) === self::STATUS_NOT_DONE;
+    }
+
+    /** The download URL Bring returned for $format, or null if there is none. */
+    public function urlFor(ReportFormat $format): ?string
+    {
+        return match ($format) {
+            ReportFormat::XML => $this->xmlUrl,
+            ReportFormat::XLS, ReportFormat::XLSX => $this->xlsUrl,
+            ReportFormat::CSV => $this->csvUrl,
+            ReportFormat::JSON, ReportFormat::HTML => null,
+        };
     }
 
     /** @param array<mixed, mixed> $decoded */
