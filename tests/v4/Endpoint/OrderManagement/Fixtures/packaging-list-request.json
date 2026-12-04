@@ -1,0 +1,50 @@
+{
+    "CreatePackagingListRequest": {
+        "CustomerNo": [
+            "1234-4321"
+        ],
+        "PackingList": [
+            {
+                "ConsignmentId": [
+                    "98765432123456789"
+                ],
+                "PackageId": [
+                    "123456789098765432"
+                ],
+                "PackingListSet": [
+                    {
+                        "PackingListItem": [
+                            {
+                                "ArticleQuantity": [
+                                    "9.000"
+                                ],
+                                "articleLineId": "10"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "PurchaseOrderNo": [
+            "121234234"
+        ],
+        "RequestProperties": [
+            {
+                "DateAndTimes": [
+                    {
+                        "$": {
+                            "subClass": "DocumentDate"
+                        },
+                        "_": "2022-06-08T12:51:23"
+                    }
+                ],
+                "Locale": [
+                    "EN"
+                ],
+                "SchemaVersion": [
+                    "1"
+                ]
+            }
+        ]
+    }
+}

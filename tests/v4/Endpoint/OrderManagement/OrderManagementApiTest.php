@@ -11,6 +11,8 @@ use Bring\Api\Endpoint\OrderManagement\OrderDateTime;
 use Bring\Api\Endpoint\OrderManagement\OrderItem;
 use Bring\Api\Endpoint\OrderManagement\OrderManagementApi;
 use Bring\Api\Endpoint\OrderManagement\OrderResponse;
+use Bring\Api\Endpoint\OrderManagement\PackagingListEndpoint;
+use Bring\Api\Endpoint\OrderManagement\PackagingListResponse;
 use Bring\Api\Exception\BringApiException;
 use Bring\Api\Tests\Support\RecordingClient;
 use GuzzleHttp\Psr7\Response;
@@ -22,6 +24,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(OrderResponse::class)]
 #[CoversClass(OrderItem::class)]
 #[CoversClass(OrderDateTime::class)]
+#[CoversClass(PackagingListEndpoint::class)]
+#[CoversClass(PackagingListResponse::class)]
 final class OrderManagementApiTest extends TestCase
 {
     public function testGetOrderParsesDocumentedOrderSet(): void
@@ -96,6 +100,64 @@ final class OrderManagementApiTest extends TestCase
 
         $this->expectException(BringApiException::class);
         $api->getOrder('1234-4321', '1234');
+    }
+
+    public function testPackagingListPostsPayloadAndReadsOkStatus(): void
+    {
+        $client = new RecordingClient([new Response(200, ['Content-Type' => 'application/json'], self::fixture('packaging-list-created.json'))]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client)->orderManagement();
+        $payload = json_decode(self::fixture('packaging-list-request.json'), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($payload);
+        /** @var array<string, mixed> $payload */
+        $response = $api->sendPackagingList($payload);
+
+        $request = $client->lastRequest();
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame('https://api.bring.com/po/api/v1/packaginglist', (string) $request->getUri());
+        self::assertJsonStringEqualsJsonString(self::fixture('packaging-list-request.json'), (string) $request->getBody());
+
+        self::assertTrue($response->accepted);
+        self::assertSame('OK', $response->statusType);
+        self::assertNull($response->errorCode);
+        self::assertNull($response->errorDescription);
+    }
+
+    public function testPackagingListFailedWithHttp200IsNotAccepted(): void
+    {
+        $client = new RecordingClient([new Response(200, ['Content-Type' => 'application/json'], self::fixture('packaging-list-failed.json'))]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client)->orderManagement();
+
+        $response = $api->sendPackagingList(['customerNo' => '']);
+
+        self::assertFalse($response->accepted);
+        self::assertSame('FAILED', $response->statusType);
+        self::assertSame('PO_INPUT_001', $response->errorCode);
+        self::assertSame('Must provide valid customer ID', $response->errorDescription);
+    }
+
+    public function testPackagingListWithoutStatusTypeIsNotAccepted(): void
+    {
+        $response = PackagingListResponse::fromArray([]);
+
+        self::assertFalse($response->accepted);
+        self::assertNull($response->statusType);
+    }
+
+    public function testPackagingListBadRequestIsThrownWithBringErrorCode(): void
+    {
+        $failed = json_decode(self::fixture('packaging-list-failed.json'), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($failed);
+        unset($failed['statusType']);
+        $client = new RecordingClient([new Response(400, ['Content-Type' => 'application/json'], json_encode($failed, JSON_THROW_ON_ERROR))]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client)->orderManagement();
+
+        try {
+            $api->sendPackagingList(['customerNo' => '']);
+            self::fail('Expected BringApiException');
+        } catch (BringApiException $e) {
+            self::assertSame(400, $e->getStatusCode());
+            self::assertSame('PO_INPUT_001', $e->getErrors()[0]->code);
+        }
     }
 
     private static function fixture(string $name): string

@@ -23,7 +23,21 @@ final class OrderManagementApi
         return $this->transport->send(new GetOrderEndpoint($customerNumber, $orderNumber));
     }
 
-    /** @param array<string, mixed> $payload Bring packaging-list schema */
+    /**
+     * POST /api/v1/packaginglist.
+     *
+     * The payload is sent as given. Bring's docs disagree on its shape: the
+     * schema uses camelCase objects (customerNo, packingList {consignmentId,
+     * packageId, packingList[]}, purchaseOrderNo, requestPropertiesType
+     * {dateAndTimesType, locale, schemaVersion}) while the request example
+     * wraps PascalCase arrays in "CreatePackagingListRequest". Check with
+     * Bring which one your account expects.
+     *
+     * A rejected list may come back with HTTP 200 and statusType "FAILED":
+     * check {@see PackagingListResponse::$accepted}.
+     *
+     * @param array<string, mixed> $payload
+     */
     public function sendPackagingList(array $payload): PackagingListResponse
     {
         return $this->transport->send(new PackagingListEndpoint($payload));
