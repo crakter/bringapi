@@ -34,6 +34,14 @@ final class TrackingResponse
         return new self($consignments, $decoded);
     }
 
+    /** The `apiVersion` Bring answered with, e.g. "2". */
+    public function apiVersion(): ?string
+    {
+        $version = $this->raw['apiVersion'] ?? null;
+
+        return is_scalar($version) && (string) $version !== '' ? (string) $version : null;
+    }
+
     /**
      * Errors Bring returned in place of consignments, e.g. code "404"
      * "No shipments found". Empty when every entry is a consignment.

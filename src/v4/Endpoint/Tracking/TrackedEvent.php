@@ -31,6 +31,12 @@ final class TrackedEvent
          * null when Bring sends none or an empty one.
          */
         public readonly ?string $recipientSignatureName = null,
+        /** Date for display as Bring formats it (`displayDate`), e.g. "30.09.2010". */
+        public readonly ?string $displayDate = null,
+        /** Time for display as Bring formats it (`displayTime`), e.g. "17.45". */
+        public readonly ?string $displayTime = null,
+        /** Bring flags minor events (`insignificant`) that tracking pages may hide. */
+        public readonly bool $insignificant = false,
     ) {
     }
 
@@ -66,6 +72,9 @@ final class TrackedEvent
             signatureLink: self::nonEmpty($signature['linkToImage'] ?? null),
             raw: $a,
             recipientSignatureName: self::nonEmpty($signature['name'] ?? null),
+            displayDate: self::nonEmpty($a['displayDate'] ?? null),
+            displayTime: self::nonEmpty($a['displayTime'] ?? null),
+            insignificant: ($a['insignificant'] ?? false) === true,
         );
     }
 

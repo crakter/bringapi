@@ -9,6 +9,7 @@ use Bring\Api\Auth\Credentials;
 use Bring\Api\Endpoint\Tracking\SignatureEndpoint;
 use Bring\Api\Endpoint\Tracking\TrackedConsignment;
 use Bring\Api\Endpoint\Tracking\TrackedEvent;
+use Bring\Api\Endpoint\Tracking\TrackedPackage;
 use Bring\Api\Endpoint\Tracking\TrackEndpoint;
 use Bring\Api\Endpoint\Tracking\TrackingApi;
 use Bring\Api\Endpoint\Tracking\TrackingResponse;
@@ -26,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SignatureEndpoint::class)]
 #[CoversClass(TrackedEvent::class)]
 #[CoversClass(TrackedConsignment::class)]
+#[CoversClass(TrackedPackage::class)]
 #[CoversClass(TrackingResponse::class)]
 #[CoversClass(TrackEndpoint::class)]
 #[CoversClass(TrackingEventStatus::class)]
@@ -56,6 +58,41 @@ final class TrackingApiTest extends TestCase
         self::assertSame(TrackingEventStatus::IN_TRANSIT, $package->events[2]->eventStatus());
         self::assertSame('OSLO', $package->events[1]->city);
         self::assertSame('NO', $package->events[1]->countryCode);
+    }
+
+    public function testExposesDisplayAndProductFields(): void
+    {
+        $resp = TrackingResponse::fromArray(self::fixtureArray('delivered.json'));
+
+        self::assertSame('2', $resp->apiVersion());
+        $package = $resp->consignments[0]->packages[0];
+        self::assertSame('HOME DELIVERY', $package->productName);
+        self::assertSame('1736', $package->productCode);
+        self::assertNull($package->estimatedDeliveryDate);
+        self::assertSame('30.09.2010', $package->events[0]->displayDate);
+        self::assertSame('17.45', $package->events[0]->displayTime);
+        self::assertFalse($package->events[0]->insignificant);
+        self::assertTrue(TrackedEvent::fromArray(['insignificant' => true])->insignificant);
+    }
+
+    public function testExposesTheEstimatedDelivery(): void
+    {
+        $package = TrackingResponse::fromArray(self::fixtureArray('with-eta.json'))->consignments[0]->packages[0];
+
+        self::assertSame('20.04.2021', $package->estimatedDeliveryDate);
+        self::assertSame('08:00', $package->estimatedDeliveryFrom);
+        self::assertSame('16:00', $package->estimatedDeliveryTo);
+    }
+
+    public function testExposesTheDateOfReturnAtAPickupPoint(): void
+    {
+        $resp = TrackingResponse::fromArray(self::fixtureArray('waiting-at-pickup-point.json'));
+        $package = $resp->consignments[0]->packages[0];
+
+        self::assertSame('TESTPACKAGEATPICKUPPOINT', $package->packageNumber);
+        self::assertSame('Package can be collected at pickup point.', $package->statusDescription);
+        self::assertSame('01.12.2011', $package->dateOfReturn);
+        self::assertNull($package->estimatedDeliveryFrom);
     }
 
     public function testEventReadsSignatureFromRecipientSignature(): void
@@ -339,6 +376,15 @@ final class TrackingApiTest extends TestCase
     private static function fixtureResponse(string $name, int $status = 200): Response
     {
         return new Response($status, ['Content-Type' => 'application/json'], self::fixture($name));
+    }
+
+    /** @return array<mixed, mixed> */
+    private static function fixtureArray(string $name): array
+    {
+        $decoded = json_decode(self::fixture($name), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($decoded);
+
+        return $decoded;
     }
 
     private static function fixture(string $name): string
