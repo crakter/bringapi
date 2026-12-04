@@ -47,6 +47,17 @@ final class ModifyDeliveryApi
         return $this->transport->send(new ChangeAddressPriceEndpoint($shipmentNumber, $newPostalCode));
     }
 
+    /**
+     * The recipient address currently on the shipment
+     * (GET /modify-delivery/modifications/fetchChangeAddressData/{shipmentNumber}).
+     * {@see CurrentRecipientAddress::toRecipientAddress()} turns it into the
+     * oldAddress of a change-address request.
+     */
+    public function currentRecipientAddress(string $shipmentNumber): CurrentRecipientAddress
+    {
+        return $this->transport->send(new CurrentRecipientAddressEndpoint($shipmentNumber));
+    }
+
     public function stopShipment(StopShipmentRequest $request): ModifyDeliveryResponse
     {
         return $this->transport->send(new StopShipmentEndpoint($request));

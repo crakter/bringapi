@@ -11,6 +11,8 @@ use Bring\Api\Endpoint\ModifyDelivery\AllowedModificationsResponse;
 use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressPriceEndpoint;
 use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressPriceResponse;
 use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressRequest;
+use Bring\Api\Endpoint\ModifyDelivery\CurrentRecipientAddress;
+use Bring\Api\Endpoint\ModifyDelivery\CurrentRecipientAddressEndpoint;
 use Bring\Api\Endpoint\ModifyDelivery\ModifyDeliveryApi;
 use Bring\Api\Endpoint\ModifyDelivery\NewRecipientAddress;
 use Bring\Api\Endpoint\ModifyDelivery\RecipientAddress;
@@ -28,6 +30,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ChangeAddressPriceEndpoint::class)]
 #[CoversClass(ChangeAddressPriceResponse::class)]
 #[CoversClass(ChangeAddressRequest::class)]
+#[CoversClass(CurrentRecipientAddressEndpoint::class)]
+#[CoversClass(CurrentRecipientAddress::class)]
 final class ModifyDeliveryLookupsTest extends TestCase
 {
     private RecordingClient $client;
@@ -102,6 +106,50 @@ final class ModifyDeliveryLookupsTest extends TestCase
             new NewRecipientAddress('Storgata 1', '0121', 'OSLO', 'NO'),
             new RecipientAddress('Gamleveien 2', '2212', 'KONGSVINGER', 'NO'),
             ChangeAddressPriceResponse::fromArray([]),
+        );
+    }
+
+    public function testCurrentRecipientAddressParsesDocumentedExample(): void
+    {
+        $api = $this->api(200, <<<'JSON'
+            {
+              "addressLine1": "ADDRESS_LINE_1",
+              "addressLine2": "ADDRESS_LINE_2",
+              "city": "CITY",
+              "country": "COUNTRY",
+              "countryCode": "COUNTRY_CODE",
+              "postalCode": "POSTAL_CODE",
+              "recipientName": "RECIPIENT_NAME"
+            }
+            JSON);
+
+        $current = $api->currentRecipientAddress('SHIPMENT_NUMBER');
+
+        $request = $this->client->lastRequest();
+        self::assertSame('GET', $request->getMethod());
+        self::assertSame('https://www.mybring.com/modify-delivery/modifications/fetchChangeAddressData/SHIPMENT_NUMBER', (string) $request->getUri());
+        self::assertSame('ADDRESS_LINE_1', $current->addressLine1);
+        self::assertSame('ADDRESS_LINE_2', $current->addressLine2);
+        self::assertSame('CITY', $current->city);
+        self::assertSame('COUNTRY', $current->country);
+        self::assertSame('COUNTRY_CODE', $current->countryCode);
+        self::assertSame('POSTAL_CODE', $current->postalCode);
+        self::assertSame('RECIPIENT_NAME', $current->recipientName);
+    }
+
+    public function testCurrentRecipientAddressBecomesTheOldAddress(): void
+    {
+        $current = CurrentRecipientAddress::fromArray([
+            'addressLine1' => 'Gamleveien 2',
+            'addressLine2' => '',
+            'city' => 'KONGSVINGER',
+            'countryCode' => 'NO',
+            'postalCode' => '2212',
+        ]);
+
+        self::assertSame(
+            ['addressLine1' => 'Gamleveien 2', 'city' => 'KONGSVINGER', 'countryCode' => 'NO', 'postalCode' => '2212'],
+            $current->toRecipientAddress()->toArray(),
         );
     }
 
