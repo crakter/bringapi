@@ -9,8 +9,10 @@ use Bring\Api\Http\Transport;
 /**
  * Order Management API (REST endpoints) — https://developer.bring.com/api/order-management/.
  *
- * The SOAP variant (api.bring.com/po/ws) is intentionally out of scope; use
- * one of the dedicated PHP SOAP wrappers if you need it.
+ * REST base URL: https://api.bring.com/po/. The SOAP operations (Get Purchase
+ * Order, Create Packaging List, Create Transport Order at
+ * https://api.bring.com/po/api/ws) are intentionally out of scope; use one of
+ * the dedicated PHP SOAP wrappers if you need them.
  */
 final class OrderManagementApi
 {
