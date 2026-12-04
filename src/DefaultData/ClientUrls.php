@@ -45,8 +45,15 @@ abstract class ClientUrls
     /**
      * Links for Tracking Api
      */
+    /**
+     * @deprecated Bring rejects unauthenticated Tracking API requests since
+     *             13 May 2024 (HTTP 401). TrackingEndpoint no longer uses this
+     *             URL and requires an Authorization module; use
+     *             TRACKING_LOGGED_IN.
+     */
     public const TRACKING_NOT_LOGGED_IN = 'https://tracking.bring.com/tracking.%s';
-    public const TRACKING_LOGGED_IN = 'https://www.mybring.com/tracking/api/tracking.%s';
+    // Documented Tracking API endpoint: GET /tracking/api/{version}/tracking.{extension}.
+    public const TRACKING_LOGGED_IN = 'https://api.bring.com/tracking/api/v2/tracking.%s';
     public const TRACKING_SIGNATURE = 'https://www.mybring.com/tracking/%s';
 
     /**

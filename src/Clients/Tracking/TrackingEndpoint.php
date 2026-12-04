@@ -18,13 +18,16 @@ use Crakter\BringApi\Clients\ClientsInterface;
 use Crakter\BringApi\DefaultData\ClientUrls;
 use Crakter\BringApi\DefaultData\HttpMethods;
 use Crakter\BringApi\Exception\ApiEntityNotCorrectException;
+use Crakter\BringApi\Exception\BringClientException;
 
 /**
- * BringApi GenerateReport
+ * BringApi TrackingEndpoint
  *
- * A Client to send request to Bring API generate report endpoint
+ * A Client to send request to the Bring Tracking API
+ * (GET https://api.bring.com/tracking/api/v2/tracking.{json|xml}).
+ * Requires an Authorization module (Mybring API key and login).
  *
- * Quick setup: <code>$generateReport = new GenerateReport();</code>
+ * Quick setup: <code>$tracking = new TrackingEndpoint($trackingEntity, $authorization);</code>
  *
  * @author Martin Madsen <crakter@gmail.com>
  */
@@ -33,7 +36,7 @@ class TrackingEndpoint extends Base implements ClientsInterface
     /**
      * @var string $clientUrl    The clients url
      */
-    protected string $clientUrl = ClientUrls::TRACKING_NOT_LOGGED_IN;
+    protected string $clientUrl = ClientUrls::TRACKING_LOGGED_IN;
 
     /**
      * @var string $alternativeAuthorizedUrl    The alternative clients url if logged in
@@ -53,6 +56,28 @@ class TrackingEndpoint extends Base implements ClientsInterface
     public function getLastPosition(): array
     {
         return $this->toArray()['consignmentSet'][0]['packageSet'][0]['eventSet'][0];
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * Bring rejects unauthenticated Tracking API requests since 13 May 2024
+     * ("Tracking API - Deprecation of Unauthenticated requests"), so fail
+     * fast with a clear message instead of sending a request that can only
+     * come back as HTTP 401.
+     *
+     * @throws BringClientException when no API key / Mybring login is set
+     */
+    public function send()
+    {
+        if ($this->authorizationModule === null || !$this->authorizationModule->hasAuthorization()) {
+            throw new BringClientException(
+                'The Bring Tracking API requires authentication since 13 May 2024. '
+                . 'Pass an Authorization module with your Mybring API key and login (client id) to TrackingEndpoint.',
+            );
+        }
+
+        return parent::send();
     }
 
     /**
