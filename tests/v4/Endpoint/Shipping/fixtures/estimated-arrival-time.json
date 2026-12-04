@@ -1,0 +1,24 @@
+{
+  "consignments": [
+    {
+      "products": [
+        {
+          "id": "5800",
+          "productionCode": "5800",
+          "estimatedDeliveryTimes": [
+            {
+              "pickupPointId": "121305",
+              "deliveryStartTime": "15:00",
+              "deliveryEndTime": "18:00",
+              "formattedExpectedDeliveryDate": "17.11.2022",
+              "shippingDate": "16.11.2022",
+              "workingDays": 1
+            }
+          ]
+        }
+      ],
+      "consignmentId": "1"
+    }
+  ],
+  "uniqueId": "66091c94-6565-4c42-9c49-34bab012236d"
+}

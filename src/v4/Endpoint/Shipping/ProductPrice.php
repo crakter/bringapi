@@ -16,11 +16,14 @@ namespace Bring\Api\Endpoint\Shipping;
 final class ProductPrice
 {
     /**
-     * @param array<mixed, mixed>  $raw
-     * @param string|null          $productionCode the code EDI bookings need for this service
-     * @param list<ProductError>   $errors         why Bring could not answer for this service
-     * @param list<ProductWarning> $warnings       why part of the answer is missing
-     * @param ExpectedDelivery|null $expectedDelivery lead time, dates and pickup times (withExpectedDelivery)
+     * @param array<mixed, mixed>         $raw
+     * @param string|null                 $productionCode         the code EDI bookings need for this service
+     * @param list<ProductError>          $errors                 why Bring could not answer for this service
+     * @param list<ProductWarning>        $warnings               why part of the answer is missing
+     * @param ExpectedDelivery|null       $expectedDelivery       lead time, dates and pickup times (withExpectedDelivery)
+     * @param GuiInformation|null         $guiInformation         texts and logos for the service (withGuiInformation)
+     * @param list<EnvironmentalData>     $environmentalData      per transport leg (withEnvironmentalData)
+     * @param list<EstimatedDeliveryTime> $estimatedDeliveryTimes per pickup point (withEstimatedDeliveryTime)
      */
     public function __construct(
         public readonly string $productId,
@@ -38,6 +41,9 @@ final class ProductPrice
         public readonly array $errors = [],
         public readonly array $warnings = [],
         public readonly ?ExpectedDelivery $expectedDelivery = null,
+        public readonly ?GuiInformation $guiInformation = null,
+        public readonly array $environmentalData = [],
+        public readonly array $estimatedDeliveryTimes = [],
     ) {
     }
 
@@ -84,6 +90,9 @@ final class ProductPrice
             errors: Field::list($a['errors'] ?? null, ProductError::fromArray(...)),
             warnings: Field::list($a['warnings'] ?? null, ProductWarning::fromArray(...)),
             expectedDelivery: ExpectedDelivery::fromMixed($a['expectedDelivery'] ?? null),
+            guiInformation: GuiInformation::fromMixed($a['guiInformation'] ?? null),
+            environmentalData: Field::list($a['environmentalData'] ?? null, EnvironmentalData::fromArray(...)),
+            estimatedDeliveryTimes: Field::list($a['estimatedDeliveryTimes'] ?? null, EstimatedDeliveryTime::fromArray(...)),
         );
     }
 }

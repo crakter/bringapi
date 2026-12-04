@@ -1,0 +1,31 @@
+{
+  "consignments": [
+    {
+      "products": [
+        {
+          "id": "5600",
+          "productionCode": "5600",
+          "guiInformation": {
+            "mainDisplayCategory": "Pakke",
+            "subDisplayCategory": "Til privatpersoner",
+            "trackable": true,
+            "logo": "POSTEN",
+            "logoUrl": "https://api.bring.com/shippingguide/assets/img/Posten_logo.svg",
+            "displayName": "Pakke levert hjem",
+            "productName": "Pakke levert hjem",
+            "descriptionText": "Pakken kan spores og leveres hjem til deg mellom kl. 17-21. Posten varsler deg før levering.",
+            "helpText": "Pakke levert hjem leveres til mottaker mellom kl.  17-21. Mottaker varsles i god tid om forventet utleveringsdag via SMS eller e-post, i tillegg til nytt varsel når sendingen er lastet på bil for utkjøring samme dag. Mottaker kan gi Posten fullmakt til at pakken settes igjen ved døren eller et angitt sted hvis mottaker ikke er hjemme. Sjåføren varsler deg før levering på kveldstid. Mottaker kan endre leveringsdag når pakken spores (gjelder ikke lokalpakker). Dersom sendingen ikke kan leveres, blir den sendt til mottakers lokale hentested (postkontor eller Post i Butikk). Sendingen kan spores ved hjelp av sporingsnummeret.",
+            "shortName": "Pakke levert hjem",
+            "productURL": "",
+            "deliveryType": "Dør",
+            "maxWeightInKgs": "35",
+            "environmentalLogoUrl": "https://api.bring.com/shippingguide/assets/img/Environment_logo.svg",
+            "environmentalTagUrl": "https://api.bring.com/shippingguide/assets/img/Environment_tag_fossilFree_en.png"
+          }
+        }
+      ],
+      "consignmentId": "1"
+    }
+  ],
+  "uniqueId": "66091c94-6565-4c42-9c49-34bab012236d"
+}

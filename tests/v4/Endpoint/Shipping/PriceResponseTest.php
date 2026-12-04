@@ -6,7 +6,10 @@ namespace Bring\Api\Tests\Endpoint\Shipping;
 
 use Bring\Api\Endpoint\Shipping\AdditionalServicePrice;
 use Bring\Api\Endpoint\Shipping\Amount;
+use Bring\Api\Endpoint\Shipping\EnvironmentalData;
+use Bring\Api\Endpoint\Shipping\EstimatedDeliveryTime;
 use Bring\Api\Endpoint\Shipping\ExpectedDelivery;
+use Bring\Api\Endpoint\Shipping\GuiInformation;
 use Bring\Api\Endpoint\Shipping\PriceDetails;
 use Bring\Api\Endpoint\Shipping\PriceResponse;
 use Bring\Api\Endpoint\Shipping\ProductError;
@@ -27,6 +30,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ProductError::class)]
 #[CoversClass(ProductWarning::class)]
 #[CoversClass(ExpectedDelivery::class)]
+#[CoversClass(GuiInformation::class)]
+#[CoversClass(EnvironmentalData::class)]
+#[CoversClass(EstimatedDeliveryTime::class)]
 final class PriceResponseTest extends TestCase
 {
     private static function product(string $fixture): ProductPrice
@@ -163,5 +169,48 @@ final class PriceResponseTest extends TestCase
         self::assertSame('2022-11-21', $second->shippingDate?->format('Y-m-d'));
         self::assertSame('21.11.2022', $second->formattedExpectedDeliveryDate);
         self::assertSame([['start' => '17:00', 'end' => '21:00']], $second->timeSlots);
+    }
+
+    public function testEnvironmentalData(): void
+    {
+        $p = self::product('lead-time-environmental-data');
+
+        self::assertCount(1, $p->environmentalData);
+        $leg = $p->environmentalData[0];
+        self::assertSame('LAST_MILE', $leg->transportLeg);
+        self::assertTrue($leg->fossilFree);
+        self::assertFalse($leg->nordicSwanEcoLabel);
+        self::assertSame('Pakken leveres fossilfritt til din adresse', $leg->description);
+        self::assertSame(1.0, $leg->electric);
+        self::assertSame(0.0, $leg->bio);
+    }
+
+    public function testGuiInformation(): void
+    {
+        $gui = self::product('gui-information')->guiInformation;
+
+        self::assertNotNull($gui);
+        self::assertSame('Pakke levert hjem', $gui->displayName);
+        self::assertSame('Pakke', $gui->mainDisplayCategory);
+        self::assertSame('Til privatpersoner', $gui->subDisplayCategory);
+        self::assertTrue($gui->trackable);
+        self::assertSame('POSTEN', $gui->logo);
+        self::assertSame('35', $gui->maxWeightInKgs);
+        self::assertSame('', $gui->productUrl);
+        self::assertSame('https://api.bring.com/shippingguide/assets/img/Environment_logo.svg', $gui->environmentalLogoUrl);
+    }
+
+    public function testEstimatedDeliveryTimes(): void
+    {
+        $p = self::product('estimated-arrival-time');
+
+        self::assertCount(1, $p->estimatedDeliveryTimes);
+        $at = $p->estimatedDeliveryTimes[0];
+        self::assertSame('121305', $at->pickupPointId);
+        self::assertSame('15:00', $at->deliveryStartTime);
+        self::assertSame('18:00', $at->deliveryEndTime);
+        self::assertSame('17.11.2022', $at->formattedExpectedDeliveryDate);
+        self::assertSame('16.11.2022', $at->shippingDate);
+        self::assertSame(1, $at->workingDays);
     }
 }
