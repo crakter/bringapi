@@ -6,6 +6,7 @@ namespace Bring\Api\Tests\Endpoint\Shipping;
 
 use Bring\Api\Endpoint\Shipping\AdditionalServicePrice;
 use Bring\Api\Endpoint\Shipping\Amount;
+use Bring\Api\Endpoint\Shipping\ExpectedDelivery;
 use Bring\Api\Endpoint\Shipping\PriceDetails;
 use Bring\Api\Endpoint\Shipping\PriceResponse;
 use Bring\Api\Endpoint\Shipping\ProductError;
@@ -25,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(AdditionalServicePrice::class)]
 #[CoversClass(ProductError::class)]
 #[CoversClass(ProductWarning::class)]
+#[CoversClass(ExpectedDelivery::class)]
 final class PriceResponseTest extends TestCase
 {
     private static function product(string $fixture): ProductPrice
@@ -129,5 +131,37 @@ final class PriceResponseTest extends TestCase
         self::assertCount(1, $p->warnings);
         self::assertSame('NO_PRICE_INFORMATION', $p->warnings[0]->code);
         self::assertStringStartsWith('The service currently does not offer price information', $p->warnings[0]->description);
+    }
+
+    public function testExpectedDelivery(): void
+    {
+        $p = self::product('lead-time-environmental-data');
+
+        self::assertSame('5600', $p->productionCode);
+        self::assertSame(1, $p->expectedDeliveryDays);
+        $d = $p->expectedDelivery;
+        self::assertNotNull($d);
+        self::assertSame(1, $d->workingDays);
+        self::assertSame('', $d->userMessage);
+        self::assertSame('16.11.2022', $d->formattedExpectedDeliveryDate);
+        self::assertSame('2022-11-16 00:00 Europe/Oslo', $d->expectedDeliveryDate?->format('Y-m-d H:i e'));
+        self::assertSame([['start' => '15:00', 'end' => '22:00']], $d->timeSlots);
+        self::assertSame('15.11.2022 13:23', $d->formattedEarliestPickupDate);
+        self::assertSame('2022-11-15 13:23', $d->earliestPickupDate?->format('Y-m-d H:i'));
+        self::assertSame([], $d->alternativeDeliveryDates);
+        self::assertNull($d->shippingDate);
+    }
+
+    public function testAlternativeDeliveryDates(): void
+    {
+        $d = self::product('alternative-delivery-dates')->expectedDelivery;
+
+        self::assertNotNull($d);
+        self::assertCount(3, $d->alternativeDeliveryDates);
+        $second = $d->alternativeDeliveryDates[1];
+        self::assertSame(1, $second->workingDays);
+        self::assertSame('2022-11-21', $second->shippingDate?->format('Y-m-d'));
+        self::assertSame('21.11.2022', $second->formattedExpectedDeliveryDate);
+        self::assertSame([['start' => '17:00', 'end' => '21:00']], $second->timeSlots);
     }
 }

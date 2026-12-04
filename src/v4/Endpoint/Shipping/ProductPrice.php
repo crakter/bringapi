@@ -20,6 +20,7 @@ final class ProductPrice
      * @param string|null          $productionCode the code EDI bookings need for this service
      * @param list<ProductError>   $errors         why Bring could not answer for this service
      * @param list<ProductWarning> $warnings       why part of the answer is missing
+     * @param ExpectedDelivery|null $expectedDelivery lead time, dates and pickup times (withExpectedDelivery)
      */
     public function __construct(
         public readonly string $productId,
@@ -36,6 +37,7 @@ final class ProductPrice
         public readonly ?string $productionCode = null,
         public readonly array $errors = [],
         public readonly array $warnings = [],
+        public readonly ?ExpectedDelivery $expectedDelivery = null,
     ) {
     }
 
@@ -81,6 +83,7 @@ final class ProductPrice
             productionCode: Field::string($a['productionCode'] ?? null),
             errors: Field::list($a['errors'] ?? null, ProductError::fromArray(...)),
             warnings: Field::list($a['warnings'] ?? null, ProductWarning::fromArray(...)),
+            expectedDelivery: ExpectedDelivery::fromMixed($a['expectedDelivery'] ?? null),
         );
     }
 }

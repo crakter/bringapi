@@ -1,0 +1,124 @@
+{
+  "consignments": [
+    {
+      "products": [
+        {
+          "id": "5600",
+          "productionCode": "5600",
+          "expectedDelivery": {
+            "workingDays": "1",
+            "userMessage": "",
+            "formattedExpectedDeliveryDate": "18.11.2022",
+            "expectedDeliveryDate": {
+              "year": "2022",
+              "month": "11",
+              "day": "16",
+              "timeSlots": [
+                {
+                  "startTime": {
+                    "hour": "17",
+                    "minute": "0"
+                  },
+                  "endTime": {
+                    "hour": "21",
+                    "minute": "0"
+                  }
+                }
+              ]
+            },
+            "alternativeDeliveryDates": [
+              {
+                "workingDays": "1",
+                "shippingDate": {
+                  "year": "2022",
+                  "month": "11",
+                  "day": "16"
+                },
+                "formattedExpectedDeliveryDate": "18.11.2022",
+                "expectedDeliveryDate": {
+                  "year": "2022",
+                  "month": "11",
+                  "day": "16",
+                  "timeSlots": [
+                    {
+                      "startTime": {
+                        "hour": "17",
+                        "minute": "0"
+                      },
+                      "endTime": {
+                        "hour": "21",
+                        "minute": "0"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "workingDays": "1",
+                "shippingDate": {
+                  "year": "2022",
+                  "month": "11",
+                  "day": "21"
+                },
+                "formattedExpectedDeliveryDate": "21.11.2022",
+                "expectedDeliveryDate": {
+                  "year": "2022",
+                  "month": "11",
+                  "day": "16",
+                  "timeSlots": [
+                    {
+                      "startTime": {
+                        "hour": "17",
+                        "minute": "0"
+                      },
+                      "endTime": {
+                        "hour": "21",
+                        "minute": "0"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "workingDays": "1",
+                "shippingDate": {
+                  "year": "2022",
+                  "month": "11",
+                  "day": "16"
+                },
+                "formattedExpectedDeliveryDate": "22.11.2022",
+                "expectedDeliveryDate": {
+                  "year": "2022",
+                  "month": "11",
+                  "day": "22",
+                  "timeSlots": [
+                    {
+                      "startTime": {
+                        "hour": "17",
+                        "minute": "0"
+                      },
+                      "endTime": {
+                        "hour": "21",
+                        "minute": "0"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "formattedEarliestPickupDate": "16.11.2022 13:23",
+            "earliestPickupDate": {
+              "year": "2022",
+              "month": "11",
+              "day": "16",
+              "hour": "13",
+              "minute": "23"
+            }
+          }
+        }
+      ],
+      "consignmentId": "1"
+    }
+  ],
+  "uniqueId": "66091c94-6565-4c42-9c49-34bab012236d"
+}

@@ -1,0 +1,56 @@
+{
+  "consignments": [
+    {
+      "products": [
+        {
+          "id": "5600",
+          "productionCode": "5600",
+          "expectedDelivery": {
+            "workingDays": "1",
+            "userMessage": "",
+            "formattedExpectedDeliveryDate": "16.11.2022",
+            "expectedDeliveryDate": {
+              "year": "2022",
+              "month": "11",
+              "day": "16",
+              "timeSlots": [
+                {
+                  "startTime": {
+                    "hour": "15",
+                    "minute": "0"
+                  },
+                  "endTime": {
+                    "hour": "22",
+                    "minute": "0"
+                  }
+                }
+              ]
+            },
+            "formattedEarliestPickupDate": "15.11.2022 13:23",
+            "earliestPickupDate": {
+              "year": "2022",
+              "month": "11",
+              "day": "15",
+              "hour": "13",
+              "minute": "23"
+            }
+          },
+          "environmentalData": [
+            {
+              "transportLeg": "LAST_MILE",
+              "fossilFree": true,
+              "nordicSwanEcoLabel": false,
+              "description": "Pakken leveres fossilfritt til din adresse",
+              "details": {
+                "electric": 1.0,
+                "bio": 0.0
+              }
+            }
+          ]
+        }
+      ],
+      "consignmentId": "1"
+    }
+  ],
+  "uniqueId": "66091c94-6565-4c42-9c49-34bab012236d"
+}
