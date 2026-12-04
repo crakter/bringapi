@@ -16,7 +16,10 @@ namespace Bring\Api\Endpoint\Shipping;
 final class ProductPrice
 {
     /**
-     * @param array<mixed, mixed> $raw
+     * @param array<mixed, mixed>  $raw
+     * @param string|null          $productionCode the code EDI bookings need for this service
+     * @param list<ProductError>   $errors         why Bring could not answer for this service
+     * @param list<ProductWarning> $warnings       why part of the answer is missing
      */
     public function __construct(
         public readonly string $productId,
@@ -30,6 +33,9 @@ final class ProductPrice
         public readonly ?PriceDetails $netPrice = null,
         public readonly ?string $customerNumber = null,
         public readonly ?float $shippingWeight = null,
+        public readonly ?string $productionCode = null,
+        public readonly array $errors = [],
+        public readonly array $warnings = [],
     ) {
     }
 
@@ -72,6 +78,9 @@ final class ProductPrice
             netPrice: $netPrice,
             customerNumber: Field::string($a['customerNumber'] ?? null),
             shippingWeight: Amount::number($a['shippingWeight'] ?? null),
+            productionCode: Field::string($a['productionCode'] ?? null),
+            errors: Field::list($a['errors'] ?? null, ProductError::fromArray(...)),
+            warnings: Field::list($a['warnings'] ?? null, ProductWarning::fromArray(...)),
         );
     }
 }

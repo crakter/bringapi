@@ -8,7 +8,9 @@ use Bring\Api\Endpoint\Shipping\AdditionalServicePrice;
 use Bring\Api\Endpoint\Shipping\Amount;
 use Bring\Api\Endpoint\Shipping\PriceDetails;
 use Bring\Api\Endpoint\Shipping\PriceResponse;
+use Bring\Api\Endpoint\Shipping\ProductError;
 use Bring\Api\Endpoint\Shipping\ProductPrice;
+use Bring\Api\Endpoint\Shipping\ProductWarning;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -21,6 +23,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PriceDetails::class)]
 #[CoversClass(Amount::class)]
 #[CoversClass(AdditionalServicePrice::class)]
+#[CoversClass(ProductError::class)]
+#[CoversClass(ProductWarning::class)]
 final class PriceResponseTest extends TestCase
 {
     private static function product(string $fixture): ProductPrice
@@ -101,5 +105,29 @@ final class PriceResponseTest extends TestCase
         self::assertSame(250.0, $p->listPrice?->total()?->withVat);
         self::assertTrue($p->netPrice?->netPriceFailed);
         self::assertSame('20012345678', $p->customerNumber);
+    }
+
+    public function testAServiceBringCouldNotAnswerCarriesItsErrors(): void
+    {
+        $p = self::product('error-customer-not-found');
+
+        self::assertSame('5800', $p->productId);
+        self::assertSame('5800', $p->productionCode);
+        self::assertNull($p->priceWithVat);
+        self::assertCount(1, $p->errors);
+        self::assertSame('NOT_FOUND', $p->errors[0]->code);
+        self::assertSame('CUSTOMER_NOT_FOUND', $p->errors[0]->errorCode);
+        self::assertSame('Customer null not found', $p->errors[0]->description);
+        self::assertSame([], $p->warnings);
+    }
+
+    public function testWarningsSayWhatIsMissing(): void
+    {
+        $p = self::product('warning-no-price-information');
+
+        self::assertSame([], $p->errors);
+        self::assertCount(1, $p->warnings);
+        self::assertSame('NO_PRICE_INFORMATION', $p->warnings[0]->code);
+        self::assertStringStartsWith('The service currently does not offer price information', $p->warnings[0]->description);
     }
 }

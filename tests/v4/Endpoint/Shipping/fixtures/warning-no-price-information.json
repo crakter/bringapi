@@ -1,0 +1,20 @@
+{
+  "consignments": [
+    {
+      "products": [
+        {
+          "id": "5800",
+          "productionCode": "5800",
+          "warnings": [
+            {
+              "code": "NO_PRICE_INFORMATION",
+              "description": "The service currently does not offer price information for null"
+            }
+          ]
+        }
+      ],
+      "consignmentId": "1"
+    }
+  ],
+  "uniqueId": "66091c94-6565-4c42-9c49-34bab012236d"
+}
