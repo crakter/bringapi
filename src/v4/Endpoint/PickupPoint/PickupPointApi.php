@@ -36,18 +36,23 @@ final class PickupPointApi
         return $this->transport->send(new ByIdEndpoint($country, $pickupPointId));
     }
 
-    public function byPostalCode(Country $country, string $postalCode): PickupPointListResponse
+    /**
+     * The pickup points closest to a postal code, sorted by driving time.
+     * Pass the recipient's street and street number in $options for
+     * accurate results.
+     */
+    public function byPostalCode(Country $country, string $postalCode, ?PickupPointSearchOptions $options = null): PickupPointListResponse
     {
         $this->assertSupported($country);
 
-        return $this->transport->send(new ByPostalCodeEndpoint($country, $postalCode));
+        return $this->transport->send(new ByPostalCodeEndpoint($country, $postalCode, $options));
     }
 
-    public function byLocation(Country $country, float $latitude, float $longitude): PickupPointListResponse
+    public function byLocation(Country $country, float $latitude, float $longitude, ?PickupPointSearchOptions $options = null): PickupPointListResponse
     {
         $this->assertSupported($country);
 
-        return $this->transport->send(new ByLocationEndpoint($country, $latitude, $longitude));
+        return $this->transport->send(new ByLocationEndpoint($country, $latitude, $longitude, $options));
     }
 
     private function assertSupported(Country $country): void

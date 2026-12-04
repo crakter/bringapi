@@ -7,8 +7,10 @@ namespace Bring\Api\Tests\Endpoint\PickupPoint;
 use Bring\Api\ApiClient;
 use Bring\Api\Auth\Credentials;
 use Bring\Api\Endpoint\PickupPoint\Capability;
+use Bring\Api\Endpoint\PickupPoint\OpeningHoursSearchType;
 use Bring\Api\Endpoint\PickupPoint\PickupPoint;
 use Bring\Api\Endpoint\PickupPoint\PickupPointApi;
+use Bring\Api\Endpoint\PickupPoint\PickupPointSearchOptions;
 use Bring\Api\Endpoint\PickupPoint\PickupPointType;
 use Bring\Api\Enum\Country;
 use Bring\Api\Exception\InvalidArgumentException;
@@ -163,6 +165,47 @@ final class PickupPointApiTest extends TestCase
         self::assertSame('Pakkeboks KIWI Lervig Brygge', $resp->pickupPoint->name);
     }
 
+    public function testSearchOptionsBecomeQueryParameters(): void
+    {
+        $client = new RecordingClient([new Response(200, [], '{"pickupPoint":[]}')]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        $api->pickupPoint()->byPostalCode(Country::NO, '0120', new PickupPointSearchOptions(
+            street: 'Dronningens gate',
+            streetNumber: '30',
+            openingHoursSearchType: OpeningHoursSearchType::MONDAY,
+            openOnOrBefore: '1700',
+            openOnOrAfter: '0800',
+            searchForText: 'dronningens gate 30',
+            pickupPointType: PickupPointType::MANNED,
+            numberOfResponses: 15,
+            capabilities: [Capability::LOCATED_INDOORS, Capability::PARCEL_LOCKER],
+            requestCountryCode: Country::NO,
+        ));
+
+        $uri = $client->lastRequest()->getUri();
+        self::assertSame('/pickuppoint/api/pickuppoint/NO/postalCode/0120', $uri->getPath());
+        self::assertSame(
+            'street=Dronningens%20gate&streetNumber=30&openingHoursSearchType=MONDAY&openOnOrBefore=1700'
+            . '&openOnOrAfter=0800&searchForText=dronningens%20gate%2030&pickupPointType=manned'
+            . '&requestCountryCode=NO&numberOfResponses=15&capabilities=LOCATED_INDOORS&capabilities=PARCEL_LOCKER',
+            $uri->getQuery(),
+        );
+    }
+
+    public function testByLocationTakesSearchOptions(): void
+    {
+        $client = new RecordingClient([new Response(200, [], '{"pickupPoint":[]}')]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        $api->pickupPoint()->byLocation(Country::NO, 59.1225, 11.297, new PickupPointSearchOptions(numberOfResponses: 3));
+
+        self::assertSame(
+            'https://api.bring.com/pickuppoint/api/pickuppoint/NO/location/59.1225,11.297?numberOfResponses=3',
+            (string) $client->lastRequest()->getUri(),
+        );
+    }
+
     public function testListExposesAttribution(): void
     {
         $body = '{"pickupPoint":[],"attribution":{"text":"© OpenStreetMap contributors","url":"https://www.openstreetmap.org/copyright"}}';
@@ -183,6 +226,12 @@ final class PickupPointApiTest extends TestCase
         $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
 
         self::assertNull($api->pickupPoint()->byPostalCode(Country::DK, '1950')->attribution);
+    }
+
+    public function testInvalidOpeningTimeRejected(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new PickupPointSearchOptions(openOnOrAfter: '8:00');
     }
 
     public function testByIdWithEmptyListHasNoPickupPoint(): void
