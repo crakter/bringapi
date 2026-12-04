@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ChangeAddressRequest::class)]
 #[CoversClass(NewRecipientAddress::class)]
 #[CoversClass(RecipientAddress::class)]
+#[CoversClass(UpdateContactRequest::class)]
 final class ModifyDeliveryApiTest extends TestCase
 {
     private const CREATED = '{"code":"201","message":"Successfully submitted stop delivery order","title":"CREATED"}';
@@ -188,12 +189,53 @@ final class ModifyDeliveryApiTest extends TestCase
 
     public function testUpdateContactDetailsPostsToDocumentedPath(): void
     {
-        $this->api->updateContactDetails(new UpdateContactRequest('CONSIGNMENTNUMBER', new Contact(email: 'email@test.com')));
+        $this->api->updateContactDetails(new UpdateContactRequest('CONSIGNMENTNUMBER', 'email@test.com'));
 
         $request = $this->client->lastRequest();
         self::assertSame('POST', $request->getMethod());
         self::assertSame('https://www.mybring.com/modify-delivery/modifications/contactDetails', (string) $request->getUri());
         self::assertFalse($request->hasHeader(HeaderNames::TEST_MODE));
+    }
+
+    public function testUpdateContactDetailsSendsDocumentedFlatBody(): void
+    {
+        $this->api->updateContactDetails(new UpdateContactRequest('CONSIGNMENTNUMBER', 'email@test.com', '+47XXXXXXXX'));
+
+        self::assertJsonStringEqualsJsonString(
+            '{"consignmentNumber":"CONSIGNMENTNUMBER","email":"email@test.com","phoneNumber":"+47XXXXXXXX"}',
+            (string) $this->client->lastRequest()->getBody(),
+        );
+    }
+
+    public function testUpdateContactDetailsLeavesOutTheFieldThatDoesNotChange(): void
+    {
+        self::assertSame(
+            ['consignmentNumber' => 'CONSIGNMENTNUMBER', 'phoneNumber' => '+4712345678'],
+            (new UpdateContactRequest('CONSIGNMENTNUMBER', phoneNumber: '+4712345678'))->toArray(),
+        );
+    }
+
+    public function testUpdateContactDetailsFromContactDto(): void
+    {
+        $request = UpdateContactRequest::fromContact('CONSIGNMENTNUMBER', new Contact(name: 'Ola', email: 'ola@example.com', mobileNumber: '+4798765432'));
+
+        self::assertSame(
+            ['consignmentNumber' => 'CONSIGNMENTNUMBER', 'email' => 'ola@example.com', 'phoneNumber' => '+4798765432'],
+            $request->toArray(),
+        );
+    }
+
+    public function testUpdateContactDetailsRejectsEmptyRequest(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('give an email, a phoneNumber or both');
+        new UpdateContactRequest('CONSIGNMENTNUMBER');
+    }
+
+    public function testUpdateContactDetailsRequiresCountryPrefixOnPhone(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new UpdateContactRequest('CONSIGNMENTNUMBER', phoneNumber: '98765432');
     }
 
     public function testParsesDocumentedCreatedAcknowledgement(): void
