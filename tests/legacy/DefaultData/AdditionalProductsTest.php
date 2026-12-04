@@ -14,13 +14,12 @@ declare(strict_types=1);
 namespace Crakter\BringApi\DefaultData;
 
 use Crakter\BringApi\Exception\ProductAppliesToNotAllowedException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class AdditionalProductsTest extends TestCase
 {
-    /**
-     * @dataProvider additionProviderHasAppliesToAllowed
-     */
+    #[DataProvider('additionProviderHasAppliesToAllowed')]
     public function testHasAppliesToAllowedValue(string $allowed, array $onProducts): void
     {
         foreach ($onProducts as $product) {
@@ -28,9 +27,7 @@ class AdditionalProductsTest extends TestCase
         }
     }
 
-    /**
-     * @dataProvider additionProviderHasAppliesToNotAllowed
-     */
+    #[DataProvider('additionProviderHasAppliesToNotAllowed')]
     public function testHasAppliesToNotAllowedValue(string $notAllowed, array $onProducts): void
     {
         $this->expectException(ProductAppliesToNotAllowedException::class);
