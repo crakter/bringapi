@@ -21,12 +21,14 @@ use Bring\Api\Exception\InvalidArgumentException;
 final class BookingRequest
 {
     /**
-     * @param string                  $schemaVersion  current Bring Booking API schema version (currently "1")
+     * @param string                  $schemaVersion  ignored and no longer sent: Bring's booking schema has no
+     *                                                schemaVersion field. Pass any value, or use {@see create()}.
      * @param string                  $customerNumber Mybring customer number, e.g. "PARCELS_NORWAY-10001123123"
      * @param list<Consignment>       $consignments   exactly one (Bring rejects more)
      * @param bool                    $testIndicator  sends the X-Bring-Test-Indicator header (never the deprecated body field)
      */
     public function __construct(
+        /** @deprecated not part of Bring's Booking API; never sent */
         public readonly string $schemaVersion,
         public readonly string $customerNumber,
         public readonly array $consignments,
@@ -43,6 +45,16 @@ final class BookingRequest
         if ($customerNumber === '') {
             throw new InvalidArgumentException('BookingRequest: customerNumber must not be empty.');
         }
+    }
+
+    /**
+     * Book one consignment.
+     *
+     * @param string $customerNumber Mybring customer number, sent as consignments[].product.customerNumber
+     */
+    public static function create(string $customerNumber, Consignment $consignment, bool $testIndicator = false): self
+    {
+        return new self('', $customerNumber, [$consignment], $testIndicator);
     }
 
     public function asTest(): self
@@ -106,9 +118,6 @@ final class BookingRequest
         // testIndicator is deliberately not serialised: Bring stopped
         // honouring it in the payload (API update 12 Oct 2026, error
         // BOOK-INPUT-030) — BookEndpoint sends X-Bring-Test-Indicator instead.
-        return [
-            'schemaVersion' => $this->schemaVersion,
-            'consignments' => $consignments,
-        ];
+        return ['consignments' => $consignments];
     }
 }

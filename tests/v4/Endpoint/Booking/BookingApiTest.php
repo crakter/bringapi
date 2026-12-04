@@ -69,7 +69,7 @@ final class BookingApiTest extends TestCase
         self::assertSame('true', $req->getHeaderLine(HeaderNames::TEST_MODE));
 
         $body = json_decode((string) $req->getBody(), true);
-        self::assertSame('1', $body['schemaVersion']);
+        self::assertArrayNotHasKey('schemaVersion', $body, 'DtoBookingRequest has no schemaVersion field');
         self::assertArrayNotHasKey('customerNumber', $body, 'customerNumber must not be at request root — Bring expects it under consignments[].product');
         self::assertSame('PARCELS_NORWAY-10001234567', $body['consignments'][0]['product']['customerNumber']);
         // Bring discontinued the body flag (BOOK-INPUT-030); the header
@@ -172,5 +172,18 @@ final class BookingApiTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('BOOK-INPUT-005');
         new BookingRequest('1', '5', [$consignment, $consignment]);
+    }
+
+    public function testCreateBuildsASingleConsignmentRequest(): void
+    {
+        $address = new Address('A', 'Street 1', null, '0150', 'Oslo', Country::NO);
+        $consignment = new Consignment(new BookingProduct(Product::BUSINESS_PARCEL), $address, $address, [new Package(weightInKg: 1)]);
+
+        $request = BookingRequest::create('5', $consignment, testIndicator: true);
+
+        self::assertSame([$consignment], $request->consignments);
+        self::assertTrue($request->testIndicator);
+        self::assertSame(['consignments'], array_keys($request->toArray()));
+        self::assertSame('5', $request->toArray()['consignments'][0]['product']['customerNumber']);
     }
 }
