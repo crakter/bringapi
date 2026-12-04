@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bring\Api\Endpoint;
 
+use Bring\Api\Exception\UnexpectedResponseException;
 use Bring\Api\Http\AcceptType;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
@@ -102,7 +103,15 @@ abstract class AbstractJsonEndpoint implements Endpoint
         if ($body === '') {
             return $this->parseDecoded([]);
         }
-        $decoded = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+        try {
+            $decoded = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException $e) {
+            throw new UnexpectedResponseException(
+                sprintf('Bring API returned HTTP %d with a body that is not valid JSON.', $response->getStatusCode()),
+                0,
+                $e,
+            );
+        }
         if (!is_array($decoded)) {
             return $this->parseDecoded([]);
         }

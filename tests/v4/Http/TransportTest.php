@@ -19,6 +19,7 @@ use Bring\Api\Enum\Country;
 use Bring\Api\Enum\Product;
 use Bring\Api\Exception\BringApiException;
 use Bring\Api\Exception\BringTransportException;
+use Bring\Api\Exception\UnexpectedResponseException;
 use Bring\Api\Http\HeaderNames;
 use Bring\Api\Http\Transport;
 use Bring\Api\Tests\Support\RecordingClient;
@@ -309,5 +310,20 @@ final class TransportTest extends TestCase
         $req = $client->lastRequest();
         self::assertInstanceOf(RequestInterface::class, $req);
         self::assertSame('GET', $req->getMethod());
+    }
+
+    public function testInvalidJsonBodyRaisesABringException(): void
+    {
+        $client = new RecordingClient([new Response(200, ['Content-Type' => 'text/html'], '<html>gateway</html>')]);
+        $transport = new Transport($client, $this->factory, $this->factory, $this->factory, new NullAuthorization());
+
+        $this->expectException(UnexpectedResponseException::class);
+        $transport->send(new PriceEndpoint(new PriceRequest(
+            fromCountry: Country::NO,
+            fromPostalCode: '0150',
+            toCountry: Country::NO,
+            toPostalCode: '5003',
+            packages: [['weightInGrams' => 1000]],
+        )));
     }
 }
