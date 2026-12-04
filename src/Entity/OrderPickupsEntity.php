@@ -91,7 +91,7 @@ class OrderPickupsEntity extends ApiEntityBase implements ApiEntityInterface
      */
     public function setPickupIsReadyAtTime(\DateTime $dateTime): ApiEntityInterface
     {
-        $this->pickupIsReadyAtTime = $dateTime->format('H:m:s');
+        $this->pickupIsReadyAtTime = $dateTime->format('H:i:s');
 
         return $this;
     }
