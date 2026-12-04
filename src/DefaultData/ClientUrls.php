@@ -64,7 +64,11 @@ abstract class ClientUrls
     /**
      * Links for Booking API
      */
-    public const BOOKING_LIST_CUSTOMER_NUMBERS = 'https://api.bring.com/booking/api/customers.%s';
+    // Customer Info API, "List customer numbers and services" (JSON only).
+    // Replaces the undocumented https://api.bring.com/booking/api/customers.%s;
+    // the response shape is the same: {"customers":[{countryCode,
+    // customerNumber, name, products[]}]}.
+    public const BOOKING_LIST_CUSTOMER_NUMBERS = 'https://api.bring.com/customer-info/customers';
     // Documented "Make a booking" endpoint (POST /booking/api/create). The
     // undocumented /booking/api/booking alias was used before 4.x.
     public const BOOKING_BOOK_SHIPMENTS = 'https://api.bring.com/booking/api/create';

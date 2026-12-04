@@ -1,0 +1,45 @@
+{
+  "customers": [
+    {
+      "name": "Demo customer (00000000005)",
+      "customerNumber": "5",
+      "countryCode": "NO",
+      "products": [
+        "3570",
+        "3584",
+        "4850",
+        "5000",
+        "5600",
+        "5800",
+        "9000",
+        "9300",
+        "9600",
+        "BUSINESS_HALFPALLET",
+        "BUSINESS_PALLET",
+        "BUSINESS_PARCEL",
+        "BUSINESS_PARCEL_BULK",
+        "BUSINESS_QUARTERPALLET",
+        "HOME_DELIVERY_PARCEL",
+        "PICKUP_PARCEL",
+        "PICKUP_PARCEL_BULK",
+        "0344"
+      ]
+    },
+    {
+      "name": "Demo customer (00000000006)",
+      "customerNumber": "6",
+      "countryCode": "SE",
+      "products": [
+        "BUSINESS_HALFPALLET",
+        "BUSINESS_PALLET",
+        "BUSINESS_PARCEL",
+        "BUSINESS_PARCEL_BULK",
+        "BUSINESS_QUARTERPALLET",
+        "HOME_DELIVERY_PARCEL",
+        "PICKUP_PARCEL",
+        "PICKUP_PARCEL_BULK",
+        "0344"
+      ]
+    }
+  ]
+}

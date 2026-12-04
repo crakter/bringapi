@@ -22,7 +22,9 @@ use Crakter\BringApi\Exception\BringClientException;
 /**
  * BringApi ListCustomers
  *
- * A Client to send request to Bring API book shipment endpoint
+ * A Client to send request to Bring's Customer Info API
+ * (GET https://api.bring.com/customer-info/customers). That API only
+ * returns JSON, so do not call setReturnXml() on this client.
  *
  * Quick setup: <code>$listCustomers = new ListCustomers();</code>
  *
