@@ -9,6 +9,7 @@ use Bring\Api\Enum\AdditionalService;
 use Bring\Api\Enum\Country;
 use Bring\Api\Enum\Language;
 use Bring\Api\Enum\Product;
+use Bring\Api\Exception\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -66,6 +67,16 @@ final class PriceRequestTest extends TestCase
         self::assertSame([['id' => '0340'], ['id' => '0330'], ['id' => '0349']], $c['products']);
     }
 
+    public function testAtLeastOneProductIsRequired(): void
+    {
+        // Bring: "Product id is mandatory on each consignment." There is no
+        // "all available products" request.
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('at least one product');
+
+        $this->request();
+    }
+
     public function testEveryPackageIsItsOwnEntry(): void
     {
         // The GET form priced 1, 2 and 20 packages alike; the POST body lists
@@ -80,6 +91,7 @@ final class PriceRequestTest extends TestCase
                 ['weightInGrams' => 2500],
                 ['weightInGrams' => 400],
             ],
+            products: [Product::PICKUP_PARCEL],
         ))->toJsonBody());
 
         self::assertSame([
@@ -127,6 +139,7 @@ final class PriceRequestTest extends TestCase
             toCountry: Country::NO,
             toPostalCode: '0150',
             packages: [['weightInGrams' => 1000]],
+            products: [Product::PICKUP_PARCEL],
             language: Language::FINNISH,
         ))->toJsonBody();
 
@@ -141,6 +154,7 @@ final class PriceRequestTest extends TestCase
             toCountry: Country::NO,
             toPostalCode: '0150',
             packages: [['weightInGrams' => 1000]],
+            products: [Product::PICKUP_PARCEL],
             withPrice: false,
         );
 

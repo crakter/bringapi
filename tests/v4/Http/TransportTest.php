@@ -236,6 +236,7 @@ final class TransportTest extends TestCase
             toCountry: Country::NO,
             toPostalCode: '5003',
             packages: [['weightInGrams' => 1200], ['weightInGrams' => 800], ['weightInGrams' => 800]],
+            products: [Product::PICKUP_PARCEL],
         );
         $transport->send(new PriceEndpoint($request));
 
@@ -266,6 +267,7 @@ final class TransportTest extends TestCase
             toCountry: Country::NO,
             toPostalCode: '5003',
             packages: [['weightInGrams' => 1200]],
+            products: [Product::PICKUP_PARCEL],
         )));
 
         $body = json_decode((string) $client->lastRequest()->getBody(), true, flags: JSON_THROW_ON_ERROR);
@@ -325,6 +327,7 @@ final class TransportTest extends TestCase
             toCountry: Country::NO,
             toPostalCode: '5003',
             packages: [['weightInGrams' => 1000]],
+            products: [Product::PICKUP_PARCEL],
         )));
     }
 

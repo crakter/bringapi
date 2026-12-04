@@ -11,18 +11,17 @@ use Bring\Api\Enum\Product;
 use Bring\Api\Exception\InvalidArgumentException;
 
 /**
- * Inputs for Shipping Guide v2 (/products, /products/price, /products/expectedDelivery).
+ * One consignment for the Shipping Guide, `POST /shippingguide/api/v2/products`
+ * (https://developer.bring.com/api/shipping-guide_2/).
  *
- * Bring's three product endpoints take the same query parameters; this DTO is
- * shared by all three. Construct it once and pass to whichever endpoint you need.
- *
- * Builder-style {@see with*()} mutators return a new instance — the DTO is
- * immutable, so you can safely cache and re-use a partially-built request.
+ * The price, delivery-time and products endpoints all send this request; they
+ * differ only in which `with*` flag they force on. The DTO is immutable, so it
+ * can be cached and re-used.
  */
 final class PriceRequest
 {
     /**
-     * @param list<Product>           $products             empty = all available
+     * @param list<Product>           $products             at least one: Bring prices only the services asked for
      * @param list<AdditionalService> $additional
      * @param array<int, array{weightInGrams:int, length?:int, width?:int, height?:int}> $packages at least one
      */
@@ -44,6 +43,10 @@ final class PriceRequest
         public readonly bool $postingAtPostOffice = false,
         public readonly ?string $pid = null,
     ) {
+        if ($products === []) {
+            // Bring answers 400 "Product id is mandatory on each consignment."
+            throw new InvalidArgumentException('PriceRequest: at least one product must be provided.');
+        }
         if ($packages === []) {
             throw new InvalidArgumentException('PriceRequest: at least one package must be provided.');
         }

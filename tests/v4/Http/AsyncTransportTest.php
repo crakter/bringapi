@@ -9,6 +9,7 @@ use Bring\Api\Auth\Credentials;
 use Bring\Api\Endpoint\Shipping\PriceEndpoint;
 use Bring\Api\Endpoint\Shipping\PriceRequest;
 use Bring\Api\Enum\Country;
+use Bring\Api\Enum\Product;
 use Bring\Api\Exception\BringApiException;
 use Bring\Api\Http\AsyncTransport;
 use GuzzleHttp\Client;
@@ -30,6 +31,7 @@ final class AsyncTransportTest extends TestCase
             toCountry: Country::NO,
             toPostalCode: '5003',
             packages: [['weightInGrams' => 1000]],
+            products: [Product::PICKUP_PARCEL],
         );
     }
 
