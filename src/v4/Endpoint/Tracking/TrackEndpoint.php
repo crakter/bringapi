@@ -8,7 +8,11 @@ use Bring\Api\Endpoint\AbstractJsonEndpoint;
 use Bring\Api\Http\HttpMethod;
 
 /**
- * GET https://tracking.bring.com/api/v2/tracking.json?q={query}
+ * GET https://api.bring.com/tracking/api/v2/tracking.json?q={query}
+ *
+ * Bring documents the Tracking API under the base URL
+ * `https://api.bring.com/tracking` with the path
+ * `/api/{version}/tracking.{extension}`; v2 is the latest version.
  *
  * @extends AbstractJsonEndpoint<TrackingResponse>
  */
@@ -27,7 +31,7 @@ final class TrackEndpoint extends AbstractJsonEndpoint
     #[\Override]
     protected function baseUri(): string
     {
-        return 'https://tracking.bring.com/api/v2/tracking.json';
+        return 'https://api.bring.com/tracking/api/v2/tracking.json';
     }
 
     /** @return array<string, mixed> */

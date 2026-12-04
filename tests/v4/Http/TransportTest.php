@@ -298,7 +298,7 @@ final class TransportTest extends TestCase
         $transport->send(new \Bring\Api\Endpoint\Tracking\TrackEndpoint('TESTPACKAGE'));
 
         $uri = (string) $client->lastRequest()->getUri();
-        self::assertStringStartsWith('https://tracking.bring.com/api/v2/tracking.json', $uri);
+        self::assertStringStartsWith('https://api.bring.com/tracking/api/v2/tracking.json?', $uri);
         self::assertStringContainsString('q=TESTPACKAGE', $uri);
     }
 
