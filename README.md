@@ -3,8 +3,9 @@
 [![CI](https://github.com/crakter/bringapi/actions/workflows/ci.yml/badge.svg)](https://github.com/crakter/bringapi/actions/workflows/ci.yml)
 
 A PHP client library for [Bring's developer APIs](https://developer.bring.com/api/):
-Shipping Guide, Booking, Tracking, Reports, Postal Code, the new Address API,
-Pickup Point, Modify Delivery, and Order Management (REST).
+Shipping Guide, Booking, Pickup, Customer Info, Tracking, Event Cast, Reports,
+Invoice, Documents, Postal Code, Address, Pickup Point, Modify Delivery, and
+Order Management (REST).
 
 Used in production by a large Norwegian wholesaler.
 
@@ -19,22 +20,34 @@ composer require crakter/bringapi
 - PHP **8.2** or newer
 - A PSR-18 HTTP client (Guzzle 7 is the suggested default)
 - `simplexml` extension (built-in on most distributions)
-- `phpoffice/phpspreadsheet` *only* if you call Reports endpoints that return
-  XLS
+- `phpoffice/phpspreadsheet` *only* if you decode XLS reports through the
+  deprecated v3 (`Crakter\BringApi\*`) Reports client; v4 returns the raw
+  report bytes
 
 ## Supported APIs
 
 | API | Coverage | Bring docs |
 |-----|----------|------------|
-| Shipping Guide (v2) | price / delivery time / products | [link](https://developer.bring.com/api/shipping-guide/) |
-| Booking | book, pickup order, customers | [link](https://developer.bring.com/api/booking/) |
+| Shipping Guide (v2) | price, delivery time, products, environmental data | [link](https://developer.bring.com/api/shipping-guide_2/) |
+| Booking | book, customs information, error codes | [link](https://developer.bring.com/api/booking/) |
+| Pickup | create, modify, cancel, pickup options | [link](https://developer.bring.com/api/pickup/) |
+| Customer Info | customer numbers and their services | [link](https://developer.bring.com/api/customerinfo/) |
 | Tracking | track, signature image | [link](https://developer.bring.com/api/tracking/) |
-| Reports | list, generate, status, download, invoices | [link](https://developer.bring.com/api/reports/) |
-| Postal Code (legacy) | single lookup | [link](https://developer.bring.com/api/postal-code/) |
-| **Address (new)** | postal-code lookup, suggestions, mailbox-delivery dates | [link](https://developer.bring.com/api/postal-code/) |
-| **Pickup Point** | all / by id / by postal code / by location (NO/SE/DK/FI only) | [link](https://developer.bring.com/api/pickup-point/) |
-| **Modify Delivery** | stop, change address, update contact (NO/SE/DK only) | [link](https://developer.bring.com/api/modify-delivery/) |
-| **Order Management (REST)** | get order, packaging list | [link](https://developer.bring.com/api/order-management/) |
+| Event Cast | tracking-number and customer-number webhooks, test, callback parsing | [link](https://developer.bring.com/api/event-cast/) |
+| Reports | list, generate, status, download (XML / XLSX / CSV-ZIP) | [link](https://developer.bring.com/api/reports/) |
+| Invoice | list invoices, invoice PDF | [link](https://developer.bring.com/api/invoice/) |
+| Documents | search and fetch customs documents (JSON / PDF) | [link](https://developer.bring.com/api/documents/) |
+| Postal Code | lookup, list, suggestions, mailbox-delivery dates | [link](https://developer.bring.com/api/postal-code/) |
+| Address | address search, suggestions, street / house-number lookup, validation (Norway only) | [link](https://developer.bring.com/api/address/) |
+| Pickup Point | all / by id / by postal code / by location / default, with search filters (NO/SE/DK/FI) | [link](https://developer.bring.com/api/pickup-point/) |
+| Modify Delivery | allowed modifications, stop, change address (+ price, current address, city lookup), change COD, update contact details, contact data, history (NO/SE/DK only) | [link](https://developer.bring.com/api/modify-delivery/) |
+| Order Management (REST) | get order, packaging list | [link](https://developer.bring.com/api/order-management/) |
+
+`$bring->address()` covers both the Postal Code API and the Address API.
+The legacy `$bring->postalCode()` lookup is deprecated in favour of
+`$bring->address()->postalCode()`.
+
+Not covered: the Customs, Bulksplit, Shipment and Warehousing APIs.
 
 The SOAP variant of Order Management is intentionally out of scope.
 
@@ -43,6 +56,7 @@ The SOAP variant of Order Management is intentionally out of scope.
 ```php
 use Bring\Api\ApiClient;
 use Bring\Api\Auth\Credentials;
+use Bring\Api\Endpoint\PickupPoint\PickupPointSearchOptions;
 use Bring\Api\Enum\Country;
 
 $bring = ApiClient::withCredentials(new Credentials(
@@ -51,17 +65,21 @@ $bring = ApiClient::withCredentials(new Credentials(
     clientUrl: 'https://example.com',
 ));
 
-// Modern address lookup
+// Postal code lookup ($result->postalCodes holds every city of the code)
 $result = $bring->address()->postalCode(Country::NO, '0150');
 echo $result->city; // "OSLO"
 
-// Pickup points near a postal code
-foreach ($bring->pickupPoint()->byPostalCode(Country::NO, '0150')->pickupPoints as $pp) {
+// Pickup points near an address (Bring recommends sending the street)
+$near = $bring->pickupPoint()->byPostalCode(Country::NO, '0150', new PickupPointSearchOptions(
+    street: 'Biskop Gunnerus\' gate',
+    streetNumber: '14',
+));
+foreach ($near->pickupPoints as $pp) {
     echo "{$pp->name} — {$pp->address}\n";
 }
 
-// Tracking
-$tracking = $bring->tracking()->track('TESTPACKAGE-AT-PICKUPPOINT');
+// Tracking ("No shipments found" throws BringApiException with status 404)
+$tracking = $bring->tracking()->track('TESTPACKAGEATPICKUPPOINT');
 echo $tracking->latestEvent()?->description;
 ```
 
@@ -77,38 +95,56 @@ $bring = ApiClient::withCredentials($creds)->withTestMode(true);
 
 Every other API ignores the indicator, so the header is not sent there:
 a call to e.g. Modify Delivery acts on the real shipment even in test mode.
+On the Pickup API only `pickup()->create()` carries it; `modify()` and
+`cancel()` act on real pickups.
+
+Bring stops reading the old `testIndicator` field of the request body on
+12 October 2026 (BOOK-INPUT-030), so neither v4 nor the deprecated v3
+`setTestIndicator(true)` sends it any more: both send the header.
 
 ## Booking a shipment
 
 ```php
 use Bring\Api\Dto\{Address, Contact, Dimensions, Package};
-use Bring\Api\Endpoint\Booking\BookingRequest;
+use Bring\Api\Endpoint\Booking\{BookingProduct, BookingRequest, Consignment};
 use Bring\Api\Enum\{Country, Product};
 
-$request = BookingRequest::single(
-    schemaVersion: '1',
-    customerNumber: 'PARCELS_NORWAY-10001234567',
-    product: Product::HOME_DELIVERY_PARCEL,
+$request = BookingRequest::create('PARCELS_NORWAY-10001234567', new Consignment(
+    product: new BookingProduct(Product::HOME_DELIVERY_PARCEL),
     sender: new Address(
         name: 'Acme AS', addressLine: 'Sandakerveien 24c', addressLine2: null,
         postalCode: '0473', city: 'Oslo', countryCode: Country::NO,
-        contact: new Contact(name: 'Pickup Person', phoneNumber: '+4799999999'),
+        contact: new Contact(name: 'Pickup Person', phoneNumber: '+4712345678'),
     ),
     recipient: new Address(
         name: 'John Doe', addressLine: 'Storgata 1', addressLine2: null,
         postalCode: '5003', city: 'Bergen', countryCode: Country::NO,
     ),
     packages: [new Package(
-        weightInKg: 2,
+        weightInKg: 2.5,
         dimensions: new Dimensions(lengthInCm: 30, widthInCm: 20, heightInCm: 15),
     )],
-);
+));
 
 $resp = $bring->booking()->book($request);
 foreach ($resp->consignments as $c) {
-    echo "Consignment {$c->confirmation}\n";
+    echo $c->isSuccessful()
+        ? "Consignment {$c->consignmentNumber()}, label {$c->labelUrl}\n"
+        : "Rejected: {$c->errors[0]->code}\n";
 }
 ```
+
+Bring books one consignment per request; a request with more is rejected
+before it is sent. `shippingDateTime` defaults to now. The product code is
+picked for the route (`Product::codeFor()`): `HOME_DELIVERY_PARCEL` is
+`5600` inside Norway and `0349` across a border.
+
+## Shipping Guide
+
+Name at least one product. Pass `customerNumber:` to get your agreement
+price: `$p->priceWithVat` is then the net price, and `$p->listPrice` /
+`$p->netPrice` hold both. A service Bring can't price comes back with
+`$p->errors` and HTTP 200, not an exception.
 
 ## Credentials and logging
 
@@ -169,9 +205,11 @@ Then run any example from the project root:
 ```sh
 php examples/v4_PostalCode.php 0150
 php examples/v4_PickupPoint.php 0150
-php examples/v4_Tracking.php TESTPACKAGE-AT-PICKUPPOINT
+php examples/v4_Tracking.php TESTPACKAGEATPICKUPPOINT
 php examples/v4_ShippingGuidePrice.php 0150 5003
 php examples/v4_BookAndPickup.php   # uses test mode, no labels generated
+php examples/v4_Reports.php
+php examples/v4_EventCast.php
 ```
 
 ## Development
