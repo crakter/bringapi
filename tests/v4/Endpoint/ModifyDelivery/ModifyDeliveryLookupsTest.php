@@ -14,6 +14,9 @@ use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressRequest;
 use Bring\Api\Endpoint\ModifyDelivery\CityEndpoint;
 use Bring\Api\Endpoint\ModifyDelivery\CurrentRecipientAddress;
 use Bring\Api\Endpoint\ModifyDelivery\CurrentRecipientAddressEndpoint;
+use Bring\Api\Endpoint\ModifyDelivery\ModificationHistoryEntry;
+use Bring\Api\Endpoint\ModifyDelivery\ModificationsHistoryEndpoint;
+use Bring\Api\Endpoint\ModifyDelivery\ModificationsHistoryResponse;
 use Bring\Api\Endpoint\ModifyDelivery\ModifyDeliveryApi;
 use Bring\Api\Endpoint\ModifyDelivery\NewRecipientAddress;
 use Bring\Api\Endpoint\ModifyDelivery\RecipientAddress;
@@ -35,6 +38,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(CurrentRecipientAddressEndpoint::class)]
 #[CoversClass(CurrentRecipientAddress::class)]
 #[CoversClass(CityEndpoint::class)]
+#[CoversClass(ModificationsHistoryEndpoint::class)]
+#[CoversClass(ModificationsHistoryResponse::class)]
+#[CoversClass(ModificationHistoryEntry::class)]
 final class ModifyDeliveryLookupsTest extends TestCase
 {
     private RecordingClient $client;
@@ -175,6 +181,40 @@ final class ModifyDeliveryLookupsTest extends TestCase
     public function testCityIsNullWhenBringSendsNone(): void
     {
         self::assertNull($this->api(200, '')->city('9999', 'NO'));
+    }
+
+    public function testModificationsHistoryParsesDocumentedExample(): void
+    {
+        $body = file_get_contents(__DIR__ . '/Fixtures/modifications-history.json');
+        self::assertIsString($body);
+        $api = $this->api(200, $body);
+
+        $history = $api->modificationsHistory('CUSTOMER_NUMBER');
+
+        $request = $this->client->lastRequest();
+        self::assertSame('GET', $request->getMethod());
+        self::assertSame('https://www.mybring.com/modify-delivery/modifications/customer/CUSTOMER_NUMBER', (string) $request->getUri());
+        self::assertSame('CUSTOMER_NUMBER', $history->selectCustomer);
+        self::assertSame([], $history->userCustomers);
+        self::assertCount(4, $history->entries);
+
+        $cod = $history->entries[0];
+        self::assertSame('MODIFY_COD', $cod->requestType);
+        self::assertSame('SHIPMENT_NUMBER', $cod->shipmentNumber);
+        self::assertSame('ITEM_NUMBER', $cod->packageNumber);
+        self::assertSame('CREATED_TIME', $cod->createdTime);
+        self::assertSame('RECIPIENT_NAME', $cod->recipientName);
+        self::assertSame('SENDER_CUSTOMER_NUMBER', $cod->senderCustomerNumber);
+        self::assertSame('USER_WHO_PERFORMED_THE_OPERATION', $cod->userName);
+        self::assertSame(['codAmount' => 'COD_AMOUNT', 'modifyRequestType' => 'MODIFY_COD'], $cod->newValue);
+
+        $stop = $history->entries[1];
+        self::assertSame('STOP_DELIVERY', $stop->requestType);
+        self::assertNull($stop->oldValue);
+        self::assertNull($stop->newValue);
+
+        self::assertSame('CHANGE_ADDRESS', $history->entries[3]->requestType);
+        self::assertSame('POSTAL_CODE', $history->entries[3]->newValue['postalCode'] ?? null);
     }
 
     public function testShipmentNotFoundIsThrown(): void

@@ -1,0 +1,72 @@
+{
+    "request": [
+        {
+            "createdTime": "CREATED_TIME",
+            "newValue": {
+                "codAmount": "COD_AMOUNT",
+                "modifyRequestType": "MODIFY_COD"
+            },
+            "oldValue": {
+                "codAmount": "COD_AMOUNT",
+                "modifyRequestType": "MODIFY_COD"
+            },
+            "packageNumber": "ITEM_NUMBER",
+            "recipientName": "RECIPIENT_NAME",
+            "requestType": "MODIFY_COD",
+            "senderCustomerNumber": "SENDER_CUSTOMER_NUMBER",
+            "shipmentNumber": "SHIPMENT_NUMBER",
+            "userName": "USER_WHO_PERFORMED_THE_OPERATION"
+        },
+        {
+            "createdTime": "CREATED_TIME",
+            "newValue": null,
+            "oldValue": null,
+            "packageNumber": "ITEM_NUMBER",
+            "recipientName": "RECIPIENT_NAME",
+            "requestType": "STOP_DELIVERY",
+            "senderCustomerNumber": "SENDER_CUSTOMER_NUMBER",
+            "shipmentNumber": "SHIPMENT_NUMBER",
+            "userName": "USER_WHO_PERFORMED_THE_OPERATION"
+        },
+        {
+            "createdTime": "CREATED_TIME",
+            "newValue": null,
+            "oldValue": null,
+            "packageNumber": "ITEM_NUMBER",
+            "recipientName": "RECIPIENT_NAME",
+            "requestType": "STOP_DELIVERY",
+            "senderCustomerNumber": "SENDER_CUSTOMER_NUMBER",
+            "shipmentNumber": "SHIPMENT_NUMBER",
+            "userName": "USER_WHO_PERFORMED_THE_OPERATION"
+        },
+        {
+            "createdTime": "CREATED_TIME",
+            "newValue": {
+                "addressLine1": "ADDRESS_LINE1",
+                "addressLine2": "ADDRESS_LINE2",
+                "city": "CITY",
+                "countryCode": "NO",
+                "emailAddress": "IF CHANGE DONE THEN VALUE ELSE null",
+                "modifyRequestType": "CHANGE_ADDRESS",
+                "phoneNumber": "IF CHANGE DONE THEN VALUE ELSE null",
+                "postalCode": "POSTAL_CODE"
+            },
+            "oldValue": {
+                "addressLine1": "ADDRESS_LINE1",
+                "addressLine2": "ADDRESS_LINE2",
+                "city": "CITY",
+                "countryCode": "NO",
+                "modifyRequestType": "CHANGE_ADDRESS",
+                "postalCode": "POSTAL_CODE"
+            },
+            "packageNumber": "ITEM_NUMBER",
+            "recipientName": "RECIPIENT_NAME",
+            "requestType": "CHANGE_ADDRESS",
+            "senderCustomerNumber": "SENDER_CUSTOMER_NUMBER",
+            "shipmentNumber": "SHIPMENT_NUMBER",
+            "userName": "USER_WHO_PERFORMED_THE_OPERATION"
+        }
+    ],
+    "selectCustomer": "CUSTOMER_NUMBER",
+    "userCustomers": []
+}

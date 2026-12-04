@@ -68,6 +68,15 @@ final class ModifyDeliveryApi
         return $this->transport->send(new CityEndpoint($postalCode, $country));
     }
 
+    /**
+     * Shipments of the customer on which cash on delivery, stop delivery or
+     * change address have been done (GET /modify-delivery/modifications/customer/{customerNumber}).
+     */
+    public function modificationsHistory(string $customerNumber): ModificationsHistoryResponse
+    {
+        return $this->transport->send(new ModificationsHistoryEndpoint($customerNumber));
+    }
+
     public function stopShipment(StopShipmentRequest $request): ModifyDeliveryResponse
     {
         return $this->transport->send(new StopShipmentEndpoint($request));
