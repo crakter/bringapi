@@ -47,14 +47,10 @@ final class InvoicePdfEndpoint implements Endpoint
         return HttpMethod::GET;
     }
 
-    /**
-     * AcceptType has no PDF case yet; {@see buildRequest()} sends
-     * {@see self::MIME_TYPE} instead of this value.
-     */
     #[\Override]
     public function accept(): AcceptType
     {
-        return AcceptType::JSON;
+        return AcceptType::PDF;
     }
 
     #[\Override]
@@ -75,7 +71,7 @@ final class InvoicePdfEndpoint implements Endpoint
     ): RequestInterface {
         return $requests
             ->createRequest($this->method()->value, $this->uri($uris))
-            ->withHeader('Accept', self::MIME_TYPE);
+            ->withHeader('Accept', $this->accept()->value);
     }
 
     #[\Override]

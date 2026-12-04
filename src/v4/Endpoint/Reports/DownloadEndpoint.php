@@ -49,19 +49,16 @@ final class DownloadEndpoint implements Endpoint
         return HttpMethod::GET;
     }
 
-    /**
-     * Closest {@see AcceptType}. AcceptType has no case for xlsx or zip yet,
-     * so {@see buildRequest()} sends {@see ReportFormat::mimeType()}, which
-     * is the value Bring documents for each format.
-     */
+    /** The Accept value Bring documents for the requested format. */
     #[\Override]
     public function accept(): AcceptType
     {
         return match ($this->format) {
             ReportFormat::JSON => AcceptType::JSON,
             ReportFormat::HTML => AcceptType::HTML,
-            ReportFormat::XLS, ReportFormat::XLSX => AcceptType::XLS,
-            ReportFormat::XML, ReportFormat::CSV => AcceptType::XML,
+            ReportFormat::XLS, ReportFormat::XLSX => AcceptType::XLSX,
+            ReportFormat::XML => AcceptType::XML,
+            ReportFormat::CSV => AcceptType::ZIP,
         };
     }
 
@@ -85,7 +82,7 @@ final class DownloadEndpoint implements Endpoint
     ): RequestInterface {
         $request = $requests
             ->createRequest($this->method()->value, $this->uri($uris))
-            ->withHeader('Accept', $this->format->mimeType());
+            ->withHeader('Accept', $this->accept()->value);
 
         return $this->language === null
             ? $request

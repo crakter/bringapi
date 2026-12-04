@@ -42,14 +42,14 @@ final class FetchDocumentEndpoint implements Endpoint
         return HttpMethod::GET;
     }
 
-    /**
-     * Closest {@see AcceptType}. AcceptType has no PDF or wildcard case
-     * yet, so {@see buildRequest()} sends {@see DocumentFormat}'s value.
-     */
     #[\Override]
     public function accept(): AcceptType
     {
-        return AcceptType::JSON;
+        return match ($this->format) {
+            DocumentFormat::ANY => AcceptType::ANY,
+            DocumentFormat::JSON => AcceptType::JSON,
+            DocumentFormat::PDF => AcceptType::PDF,
+        };
     }
 
     #[\Override]
@@ -70,7 +70,7 @@ final class FetchDocumentEndpoint implements Endpoint
     ): RequestInterface {
         return $requests
             ->createRequest($this->method()->value, $this->uri($uris))
-            ->withHeader('Accept', $this->format->value);
+            ->withHeader('Accept', $this->accept()->value);
     }
 
     #[\Override]
