@@ -25,6 +25,11 @@ final class BookingApi
         return $this->transport->send(new BookEndpoint($request));
     }
 
+    /**
+     * @deprecated since 4.x, use {@see \Bring\Api\Endpoint\Pickup\PickupApi::create()}.
+     *             Pickups now live in Bring's separate Pickup API; this sends
+     *             the request there (POST https://api.bring.com/pickup/api/create).
+     */
     public function pickup(PickupRequest $request): PickupResponse
     {
         return $this->transport->send(new PickupEndpoint($request));

@@ -11,7 +11,12 @@ use Bring\Api\Http\HeaderNames;
 use Bring\Api\Http\HttpMethod;
 
 /**
- * POST https://api.bring.com/booking/api/pickupOrder
+ * POST https://api.bring.com/pickup/api/create
+ *
+ * Bring no longer documents the old /booking/api/pickupOrder; this endpoint
+ * now sends the legacy {@see PickupRequest} to the Pickup API.
+ *
+ * @deprecated since 4.x, use {@see \Bring\Api\Endpoint\Pickup\CreatePickupEndpoint}
  *
  * @extends AbstractJsonEndpoint<PickupResponse>
  */
@@ -30,7 +35,7 @@ final class PickupEndpoint extends AbstractJsonEndpoint implements SupportsTestM
     #[\Override]
     protected function baseUri(): string
     {
-        return 'https://api.bring.com/booking/api/pickupOrder';
+        return 'https://api.bring.com/pickup/api/create';
     }
 
     /** @return array<mixed, mixed>|null */

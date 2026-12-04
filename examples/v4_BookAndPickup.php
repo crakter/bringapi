@@ -37,7 +37,7 @@ $sender = new Address(
     postalCode: '0473',
     city: 'Oslo',
     countryCode: Country::NO,
-    contact: new Contact(name: 'Pickup Person', phoneNumber: '+4799999999'),
+    contact: new Contact(name: 'Pickup Person', email: 'pickup@example.com', phoneNumber: '+4712345678'),
 );
 
 $recipient = new Address(

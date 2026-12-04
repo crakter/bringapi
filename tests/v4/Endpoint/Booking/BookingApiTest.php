@@ -80,25 +80,52 @@ final class BookingApiTest extends TestCase
         self::assertSame('BR-1', $resp->consignments[0]->confirmation);
     }
 
-    public function testPickupTestFlagIsSentAsHeaderOnly(): void
+    public function testLegacyPickupIsSentToThePickupApi(): void
     {
-        $client = new RecordingClient([new Response(200, [], '{}')]);
+        $client = new RecordingClient([new Response(200, [], '{"pickupConfirmation":{"status":"OK","packageNumber":"123456789012345678","url":"https://www.mybring.com/order-pickup/receipt/x"},"errors":null}')]);
         $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k', 'https://example.com'), $client);
 
-        $api->booking()->pickup(new PickupRequest(
+        $resp = $api->booking()->pickup(new PickupRequest(
             customerNumber: 'PARCELS_NORWAY-10001234567',
-            pickupAddress: new Address('Sender Co', 'Sandakerveien 24c', null, '0473', 'Oslo', Country::NO),
-            readyAt: new \DateTimeImmutable('2030-01-02 09:00'),
-            closingAt: new \DateTimeImmutable('2030-01-02 17:00'),
-            numberOfPackages: 1,
-            totalWeightInKg: 2,
+            pickupAddress: new Address(
+                'Sender Co',
+                'Sandakerveien 24c',
+                null,
+                '0473',
+                'Oslo',
+                Country::NO,
+                contact: new Contact('Eve Sender', 'eve@example.com', '+4712345678'),
+            ),
+            readyAt: new \DateTimeImmutable('2030-01-02 09:00', new \DateTimeZone('Europe/Oslo')),
+            closingAt: new \DateTimeImmutable('2030-01-02 17:00', new \DateTimeZone('Europe/Oslo')),
+            numberOfPackages: 2,
+            totalWeightInKg: 3,
+            additionalInformation: 'Hentes på baksiden',
             testIndicator: true,
         ));
 
         $req = $client->lastRequest();
+        self::assertSame('https://api.bring.com/pickup/api/create', (string) $req->getUri());
         self::assertSame('true', $req->getHeaderLine(HeaderNames::TEST_MODE));
-        $body = json_decode((string) $req->getBody(), true);
-        self::assertIsArray($body);
-        self::assertArrayNotHasKey('testIndicator', $body);
+        self::assertEquals([
+            'service' => 'PARCEL',
+            'countryCode' => 'NO',
+            'customerInformation' => ['customerNumber' => 'PARCELS_NORWAY-10001234567', 'companyName' => 'Sender Co'],
+            'pickupAddress' => [
+                'street' => 'Sandakerveien 24c',
+                'postalCode' => '0473',
+                'city' => 'Oslo',
+                'email' => 'eve@example.com',
+                'phoneNumber' => '+4712345678',
+                'contactName' => 'Eve Sender',
+                'message' => 'Hentes på baksiden',
+            ],
+            'pickupDate' => '2030-01-02',
+            'pickupTimeZone' => 'Europe/Oslo',
+            'pickupDetails' => ['packages' => ['count' => 2, 'weightInGrams' => 3000]],
+        ], json_decode((string) $req->getBody(), true));
+
+        self::assertSame('123456789012345678', $resp->confirmationNumber);
+        self::assertSame('https://www.mybring.com/order-pickup/receipt/x', $resp->order?->url);
     }
 }
