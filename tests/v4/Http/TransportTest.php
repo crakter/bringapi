@@ -7,11 +7,16 @@ namespace Bring\Api\Tests\Http;
 use Bring\Api\Auth\Credentials;
 use Bring\Api\Auth\HeaderAuthorization;
 use Bring\Api\Auth\NullAuthorization;
+use Bring\Api\Dto\Address;
+use Bring\Api\Dto\Package;
+use Bring\Api\Endpoint\Booking\BookEndpoint;
+use Bring\Api\Endpoint\Booking\BookingRequest;
 use Bring\Api\Endpoint\PostalCode\PostalCodeEndpoint;
 use Bring\Api\Endpoint\Shipping\DeliveryTimeEndpoint;
 use Bring\Api\Endpoint\Shipping\PriceEndpoint;
 use Bring\Api\Endpoint\Shipping\PriceRequest;
 use Bring\Api\Enum\Country;
+use Bring\Api\Enum\Product;
 use Bring\Api\Exception\BringApiException;
 use Bring\Api\Exception\BringTransportException;
 use Bring\Api\Http\HeaderNames;
@@ -64,8 +69,47 @@ final class TransportTest extends TestCase
             new NullAuthorization(),
         ))->withTestMode(true);
 
-        $transport->send(new PostalCodeEndpoint('0150'));
+        $transport->send(new BookEndpoint(self::bookingRequest()));
         self::assertSame('true', $client->lastRequest()->getHeaderLine(HeaderNames::TEST_MODE));
+    }
+
+    public function testTestModeLeavesEndpointsWithoutTestSupportAlone(): void
+    {
+        // Bring honours the indicator on Booking and Pickup only; anywhere
+        // else a "test" call acts on real data, so the header must not
+        // suggest otherwise.
+        $client = new RecordingClient([new Response(200, [], '{}')]);
+        $transport = (new Transport(
+            $client,
+            $this->factory,
+            $this->factory,
+            $this->factory,
+            new NullAuthorization(),
+        ))->withTestMode(true);
+
+        $transport->send(new PostalCodeEndpoint('0150'));
+        self::assertFalse($client->lastRequest()->hasHeader(HeaderNames::TEST_MODE));
+    }
+
+    private static function bookingRequest(): BookingRequest
+    {
+        $address = new Address(
+            name: 'Acme AS',
+            addressLine: 'Testsvingen 12',
+            addressLine2: null,
+            postalCode: '0150',
+            city: 'Oslo',
+            countryCode: Country::NO,
+        );
+
+        return BookingRequest::single(
+            schemaVersion: '1',
+            customerNumber: 'PARCELS_NORWAY-10001123123',
+            product: Product::BUSINESS_PARCEL,
+            sender: $address,
+            recipient: $address,
+            packages: [new Package(weightInKg: 1)],
+        );
     }
 
     public function testThrowsBringApiExceptionOnNon2xx(): void

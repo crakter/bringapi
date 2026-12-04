@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bring\Api\Endpoint\Booking;
 
 use Bring\Api\Endpoint\AbstractJsonEndpoint;
+use Bring\Api\Endpoint\SupportsTestMode;
 use Bring\Api\Http\HeaderNames;
 use Bring\Api\Http\HttpMethod;
 
@@ -13,7 +14,7 @@ use Bring\Api\Http\HttpMethod;
  *
  * @extends AbstractJsonEndpoint<BookingResponse>
  */
-final class BookEndpoint extends AbstractJsonEndpoint
+final class BookEndpoint extends AbstractJsonEndpoint implements SupportsTestMode
 {
     public function __construct(private readonly BookingRequest $request)
     {

@@ -6,6 +6,7 @@ namespace Bring\Api\Http;
 
 use Bring\Api\Auth\AuthorizationInterface;
 use Bring\Api\Endpoint\Endpoint;
+use Bring\Api\Endpoint\SupportsTestMode;
 use Bring\Api\Exception\BringApiException;
 use Bring\Api\Exception\BringTransportException;
 use Bring\Api\Exception\InvalidArgumentException;
@@ -78,7 +79,7 @@ final class AsyncTransport
     {
         $request = $endpoint->buildRequest($this->requests, $this->streams, $this->uris);
         $request = $this->auth->applyTo($request);
-        if ($this->testMode) {
+        if ($this->testMode && $endpoint instanceof SupportsTestMode) {
             $request = $request->withHeader(HeaderNames::TEST_MODE, 'true');
         }
 

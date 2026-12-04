@@ -67,13 +67,16 @@ echo $tracking->latestEvent()?->description;
 
 ## Test mode
 
-Calls that support `X-Bring-Test-Indicator` (Booking, Modify Delivery) are
-toggled at the facade:
+Bring honours `X-Bring-Test-Indicator` on the Booking and Pickup APIs only.
+Toggle it at the facade:
 
 ```php
 $bring = ApiClient::withCredentials($creds)->withTestMode(true);
-// Every request now carries X-Bring-Test-Indicator: true
+// Booking and pickup requests now carry X-Bring-Test-Indicator: true
 ```
+
+Every other API ignores the indicator, so the header is not sent there:
+a call to e.g. Modify Delivery acts on the real shipment even in test mode.
 
 ## Booking a shipment
 
