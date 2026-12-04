@@ -77,6 +77,15 @@ final class ModifyDeliveryApi
         return $this->transport->send(new ModificationsHistoryEndpoint($customerNumber));
     }
 
+    /**
+     * The recipient's current phone number and email
+     * (GET /modify-delivery/modifications/fetchUpdateContactData/{shipmentNumber}).
+     */
+    public function contactData(string $shipmentNumber): ContactDataResponse
+    {
+        return $this->transport->send(new ContactDataEndpoint($shipmentNumber));
+    }
+
     public function stopShipment(StopShipmentRequest $request): ModifyDeliveryResponse
     {
         return $this->transport->send(new StopShipmentEndpoint($request));

@@ -12,6 +12,8 @@ use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressPriceEndpoint;
 use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressPriceResponse;
 use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressRequest;
 use Bring\Api\Endpoint\ModifyDelivery\CityEndpoint;
+use Bring\Api\Endpoint\ModifyDelivery\ContactDataEndpoint;
+use Bring\Api\Endpoint\ModifyDelivery\ContactDataResponse;
 use Bring\Api\Endpoint\ModifyDelivery\CurrentRecipientAddress;
 use Bring\Api\Endpoint\ModifyDelivery\CurrentRecipientAddressEndpoint;
 use Bring\Api\Endpoint\ModifyDelivery\ModificationHistoryEntry;
@@ -41,6 +43,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ModificationsHistoryEndpoint::class)]
 #[CoversClass(ModificationsHistoryResponse::class)]
 #[CoversClass(ModificationHistoryEntry::class)]
+#[CoversClass(ContactDataEndpoint::class)]
+#[CoversClass(ContactDataResponse::class)]
 final class ModifyDeliveryLookupsTest extends TestCase
 {
     private RecordingClient $client;
@@ -217,6 +221,36 @@ final class ModifyDeliveryLookupsTest extends TestCase
         self::assertSame('POSTAL_CODE', $history->entries[3]->newValue['postalCode'] ?? null);
     }
 
+    public function testContactDataParsesSchemaFields(): void
+    {
+        // Bring publishes no example for this endpoint; the body follows its schema.
+        $api = $this->api(200, '{"recipientCountryCode":"NO","recipientEmailAddress":"email@test.com","recipientMobileNumber":"+4712345678","resultType":"SUCCESS"}');
+
+        $contact = $api->contactData('SHIPMENT_NUMBER');
+
+        $request = $this->client->lastRequest();
+        self::assertSame('GET', $request->getMethod());
+        self::assertSame('https://www.mybring.com/modify-delivery/modifications/fetchUpdateContactData/SHIPMENT_NUMBER', (string) $request->getUri());
+        self::assertSame('NO', $contact->recipientCountryCode);
+        self::assertSame('email@test.com', $contact->recipientEmailAddress);
+        self::assertSame('+4712345678', $contact->recipientMobileNumber);
+        self::assertTrue($contact->isSuccess());
+        self::assertFalse(ContactDataResponse::fromArray(['resultType' => 'NOT_FOUND'])->isSuccess());
+    }
+
+    public function testContactDataShipmentUnknownToTrackingIsThrown(): void
+    {
+        $api = $this->api(503, '{"code":"503","message":"Shipment not found in Tracking API","resultType":"NOT_FOUND","title":"SERVICE_UNAVAILABLE"}');
+
+        try {
+            $api->contactData('SHIPMENT_NUMBER');
+            self::fail('Expected BringApiException');
+        } catch (BringApiException $e) {
+            self::assertSame(503, $e->getStatusCode());
+            self::assertSame('503', $e->getErrors()[0]->code);
+        }
+    }
+
     public function testShipmentNotFoundIsThrown(): void
     {
         $api = $this->api(404, '{"code":"404","message":"No tracking details for query SHIPMENT_NUMBER","title":"NOT_FOUND"}');
@@ -234,6 +268,6 @@ final class ModifyDeliveryLookupsTest extends TestCase
     {
         $this->client = new RecordingClient([new Response($status, ['Content-Type' => 'application/json'], $body)]);
 
-        return ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $this->client)->modifyDelivery();
+        return ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $this->client, retry: false)->modifyDelivery();
     }
 }
