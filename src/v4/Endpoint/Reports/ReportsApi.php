@@ -56,11 +56,14 @@ final class ReportsApi
     }
 
     /**
-     * Without a date range Bring returns every invoice on file — which is
-     * the *whole archive*, not a recent slice. Pass {@see \DateTimeInterface}
-     * arguments to scope the export; both bounds are inclusive and use
-     * Bring's documented `d.m.Y` wire format.
+     * Lists invoices from Bring's Invoice API (invoice archive).
      *
+     * Without a date range Bring returns the invoices of the last 65 days.
+     * Pass {@see \DateTimeInterface} bounds (sent as dd.mm.yyyy) to reach
+     * further back; Bring gives access to the last 365 days.
+     *
+     * @param string    $customerNumberOrGroupId The API customer number
+     *                                           (Bring's {customerNumber} path parameter).
      * @param bool|null $onlyWithSpecification Restrict to invoices that have
      *                                         specification data available.
      * @param bool|null $onlyProcessed         Restrict to invoices Bring has
