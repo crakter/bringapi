@@ -219,4 +219,61 @@ final class RetryClientTest extends TestCase
             'every retry must see the full body, not an empty string',
         );
     }
+
+    public function testDoesNotRetryPostOnServerError(): void
+    {
+        // A 500 may come after Bring stored the booking; repeating the POST
+        // could book the shipment twice.
+        $sleeper = new RecordingSleeper();
+        $inner = new RecordingClient([new Response(500), new Response(200)]);
+        $client = new RetryClient($inner, sleeper: $sleeper);
+
+        $resp = $client->sendRequest($this->factory->createRequest('POST', 'https://api.bring.com/booking/api/create'));
+
+        self::assertSame(500, $resp->getStatusCode());
+        self::assertCount(1, $inner->requests);
+        self::assertSame([], $sleeper->slept);
+    }
+
+    public function testDoesNotRetryPostOnTransportError(): void
+    {
+        $boom = new class ('read timeout') extends \RuntimeException implements ClientExceptionInterface {
+        };
+        $inner = new RecordingClient([$boom, new Response(200)]);
+        $client = new RetryClient($inner, sleeper: new RecordingSleeper());
+
+        try {
+            $client->sendRequest($this->factory->createRequest('POST', 'https://api.bring.com/booking/api/create'));
+            self::fail('expected the transport error to surface');
+        } catch (ClientExceptionInterface) {
+        }
+        self::assertCount(1, $inner->requests);
+    }
+
+    public function testRetriesPostOnTooManyRequests(): void
+    {
+        $inner = new RecordingClient([new Response(429, ['Retry-After' => '0']), new Response(200)]);
+        $client = new RetryClient($inner, sleeper: new RecordingSleeper());
+
+        $resp = $client->sendRequest($this->factory->createRequest('POST', 'https://api.bring.com/booking/api/create'));
+
+        self::assertSame(200, $resp->getStatusCode());
+        self::assertCount(2, $inner->requests);
+    }
+
+    public function testRetriesPostOnServerErrorWhenOptedIn(): void
+    {
+        $inner = new RecordingClient([new Response(500), new Response(200)]);
+        $client = new RetryClient(
+            $inner,
+            sleeper: new RecordingSleeper(),
+            backoff: new ExponentialBackoff(0.0, 0.0, fn () => 0.0),
+            retryUnsafeMethods: true,
+        );
+
+        $resp = $client->sendRequest($this->factory->createRequest('POST', 'https://api.bring.com/booking/api/create'));
+
+        self::assertSame(200, $resp->getStatusCode());
+        self::assertCount(2, $inner->requests);
+    }
 }
