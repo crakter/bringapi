@@ -1,0 +1,257 @@
+{
+    "OrderSet": {
+        "dateAndTimes": [
+            {
+                "date": "2026-12-04T23:00:00.000Z",
+                "subClass": "DELIVERY_DATE_REQUESTED",
+                "time": "1970-01-01T14:10:32.000Z"
+            },
+            {
+                "date": "2026-12-01T23:00:00.000Z",
+                "subClass": "DEPARTURE_DATE_REQUESTED",
+                "time": "1970-01-01T14:10:32.000Z"
+            },
+            {
+                "date": "2026-11-30T23:00:00.000Z",
+                "subClass": "ACCEPTED_DATE",
+                "time": "1970-01-01T14:10:32.000Z"
+            },
+            {
+                "date": "2026-11-30T23:00:00.000Z",
+                "subClass": "DELIVERY_DATE_ESTIMATED",
+                "time": "1970-01-01T14:10:32.000Z"
+            }
+        ],
+        "order": {
+            "dateAndTimes": [
+                {
+                    "date": "2026-12-04T23:00:00.000Z",
+                    "subClass": "DELIVERY_DATE_REQUESTED",
+                    "time": "1970-01-01T14:10:32.000Z"
+                },
+                {
+                    "date": "2026-12-01T23:00:00.000Z",
+                    "subClass": "DEPARTURE_DATE_REQUESTED",
+                    "time": "1970-01-01T14:10:32.000Z"
+                },
+                {
+                    "date": "2026-11-30T23:00:00.000Z",
+                    "subClass": "ACCEPTED_DATE",
+                    "time": "1970-01-01T14:10:32.000Z"
+                },
+                {
+                    "date": "2026-11-30T23:00:00.000Z",
+                    "subClass": "DELIVERY_DATE_ESTIMATED",
+                    "time": "1970-01-01T14:10:32.000Z"
+                }
+            ],
+            "freeText": [],
+            "orderId": "1234",
+            "orderStatus": "Received",
+            "reference": [],
+            "termsOfDelivery": [
+                {
+                    "TODConditionCode": {
+                        "value": "FCI"
+                    },
+                    "TODConditionCodeList": {
+                        "value": "Incoterms"
+                    },
+                    "TODLocation": "term location"
+                }
+            ]
+        },
+        "orderLineSet": [
+            {
+                "orderItem": [
+                    {
+                        "articleBalanceQuantity": {
+                            "value": 0
+                        },
+                        "articleId": [
+                            {
+                                "codeListIdentifier": "CustomerItemNo",
+                                "value": "1235"
+                            },
+                            {
+                                "codeListIdentifier": "VendorItemNo",
+                                "value": "12345"
+                            },
+                            {
+                                "codeListIdentifier": "EAN",
+                                "value": "EAN"
+                            }
+                        ],
+                        "articleLineId": "1",
+                        "articleMonetaryAmounts": {
+                            "unitPrice": {
+                                "currencyIdentificationCode": "NOK",
+                                "value": 500
+                            }
+                        },
+                        "articleOwner": [],
+                        "articleQuantity": {
+                            "value": 10
+                        },
+                        "articleReference": [
+                            {
+                                "referenceNo": "12334",
+                                "referenceType": "AAA",
+                                "text": "Acknowledgement of order number"
+                            },
+                            {
+                                "referenceNo": "12335",
+                                "referenceType": "ZZZ",
+                                "text": "Mutually defined reference number"
+                            }
+                        ],
+                        "articleVariance": [],
+                        "dateAndTimes": [],
+                        "description": [
+                            {
+                                "text": [
+                                    {
+                                        "value": "description"
+                                    }
+                                ],
+                                "usageCode": "AAA"
+                            }
+                        ],
+                        "freeText": [
+                            {
+                                "languageCode": {
+                                    "codeListIdentifier": "",
+                                    "value": "NO"
+                                },
+                                "name": "freetext name",
+                                "text": [
+                                    {
+                                        "value": "free text 1"
+                                    }
+                                ],
+                                "usageCode": "AAA"
+                            },
+                            {
+                                "languageCode": {
+                                    "codeListIdentifier": "",
+                                    "value": "NO"
+                                },
+                                "name": "freetext name",
+                                "text": [
+                                    {
+                                        "value": "free text 2"
+                                    }
+                                ],
+                                "usageCode": "ACB"
+                            }
+                        ],
+                        "packageTypeCode": [],
+                        "utility": []
+                    }
+                ],
+                "orderLine": []
+            }
+        ],
+        "packingDetailsSet": [],
+        "party": [
+            {
+                "VATNo": "",
+                "address": [
+                    {
+                        "addressLine": [
+                            "Supplier address line"
+                        ],
+                        "city": "Oslo",
+                        "countryCode": {
+                            "value": "no"
+                        },
+                        "postalCode": "0214",
+                        "stateOrRegion": "",
+                        "street": "address line 2",
+                        "subClass": "PHYSICAL_ADDRESS"
+                    },
+                    {
+                        "addressLine": [
+                            "Supplier address line"
+                        ],
+                        "city": "Oslo",
+                        "countryCode": {
+                            "value": "no"
+                        },
+                        "postalCode": "0214",
+                        "stateOrRegion": "",
+                        "street": "address line 2",
+                        "subClass": "POSTAL_ADDRESS"
+                    }
+                ],
+                "contact": [
+                    null
+                ],
+                "freeText": [],
+                "idType": "",
+                "name": "party name",
+                "partyId": "",
+                "reference": [],
+                "subClass": "SUPPLIER",
+                "subPartyId": ""
+            },
+            {
+                "VATNo": "",
+                "address": [
+                    {
+                        "addressLine": [
+                            "Ordering party address line"
+                        ],
+                        "city": "Bergen",
+                        "countryCode": {
+                            "value": "no"
+                        },
+                        "postalCode": "0314",
+                        "stateOrRegion": "",
+                        "subClass": "PHYSICAL_ADDRESS"
+                    },
+                    {
+                        "addressLine": [
+                            "Ordering party address line"
+                        ],
+                        "city": "Bergen",
+                        "countryCode": {
+                            "value": "no"
+                        },
+                        "postalCode": "0314",
+                        "stateOrRegion": "",
+                        "subClass": "POSTAL_ADDRESS"
+                    }
+                ],
+                "contact": [
+                    null
+                ],
+                "freeText": [],
+                "idType": "",
+                "name": "party name",
+                "partyId": "",
+                "reference": [],
+                "subClass": "ORDERING_PARTY",
+                "subPartyId": ""
+            }
+        ],
+        "transportLeg": {
+            "location": [],
+            "modeOfTransport": {
+                "value": "1234"
+            },
+            "transportLegType": {
+                "value": "30"
+            }
+        },
+        "updateIndicator": "ORIGINAL"
+    },
+    "ResponsePropertiescgaran": {
+        "DateAndTimes": {
+            "subClass": "RESPONSE_DATE",
+            "value": "2026-12-01T15:10:32.188+01:00"
+        },
+        "locale": "en",
+        "schemaVersion": 0
+    }
+}
