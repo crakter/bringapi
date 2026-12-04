@@ -15,11 +15,13 @@ namespace Crakter\BringApi\Clients;
 
 use Crakter\BringApi\Entity\ApiEntityBase;
 use Crakter\BringApi\Entity\ApiEntityInterface;
+use Crakter\BringApi\Entity\OrderPickupsEntity as RealOrderPickupsEntity;
 use Crakter\BringApi\Exception\ApiEntityNotCorrectException;
 use Crakter\BringApi\Exception\BringClientException;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 
@@ -74,6 +76,38 @@ class OrderPickupTest extends TestCase
         $this->assertInstanceOf(ClientsInterface::class, $this->class->setApiEntity(new OrderPickupsEntity()));
         $this->assertInstanceOf(ClientsInterface::class, $this->class->send());
         $this->assertJsonStringEqualsJsonString($this->json, $this->class->toJson());
+    }
+
+    /**
+     * Bring stopped honouring the payload flag on 12 October 2026 (Pickup API
+     * updates: "Use the dedicated HTTP header (X-Bring-Test-Indicator)").
+     */
+    public function testSendMovesTestIndicatorToHeader(): void
+    {
+        $history = [];
+        $stack = HandlerStack::create(new MockHandler([new Response(200, [], $this->json)]));
+        $stack->push(Middleware::history($history));
+        $this->class->setClient(new Client(['handler' => $stack]));
+        $this->class->setApiEntity((new RealOrderPickupsEntity())->setTestIndicator(true));
+        $this->class->send();
+
+        $request = $history[0]['request'];
+        $this->assertSame('true', $request->getHeaderLine('X-Bring-Test-Indicator'));
+        $this->assertArrayNotHasKey('testIndicator', json_decode((string) $request->getBody(), true));
+    }
+
+    public function testSendInProductionOmitsHeader(): void
+    {
+        $history = [];
+        $stack = HandlerStack::create(new MockHandler([new Response(200, [], $this->json)]));
+        $stack->push(Middleware::history($history));
+        $this->class->setClient(new Client(['handler' => $stack]));
+        $this->class->setApiEntity((new RealOrderPickupsEntity())->setTestIndicator(false));
+        $this->class->send();
+
+        $request = $history[0]['request'];
+        $this->assertFalse($request->hasHeader('X-Bring-Test-Indicator'));
+        $this->assertArrayNotHasKey('testIndicator', json_decode((string) $request->getBody(), true));
     }
 }
 

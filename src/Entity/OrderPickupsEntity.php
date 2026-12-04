@@ -40,7 +40,10 @@ namespace Crakter\BringApi\Entity;
 class OrderPickupsEntity extends ApiEntityBase implements ApiEntityInterface
 {
     /**
-     * @var bool $testIndicator This needs to be set to true if testing or false if production
+     * @var bool $testIndicator This needs to be set to true if testing or false if production.
+     *                           Bring no longer reads this flag from the request body (12 October
+     *                           2026): the legacy client sends it as the X-Bring-Test-Indicator
+     *                           HTTP header and strips it from the JSON payload.
      */
     public $testIndicator = true;
 

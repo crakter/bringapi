@@ -675,6 +675,38 @@ abstract class Base
     }
 
     /**
+     * Move the legacy `testIndicator` body flag into the X-Bring-Test-Indicator
+     * HTTP header.
+     *
+     * Bring stopped honouring the payload flag on 12 October 2026 for the
+     * Booking and Pickup APIs ("We are discontinuing support for marking test
+     * orders in the request payload. Use the dedicated HTTP header
+     * (X-Bring-Test-Indicator) for this instead."; BOOK-INPUT-030). A payload
+     * flag alone would therefore create a REAL, invoiced order.
+     *
+     * The flag is removed from the payload; when it is true the header is set
+     * to "true", otherwise any header left over from a previous send() is
+     * removed so production calls never carry it.
+     *
+     * @param  array<array-key, mixed> $payload entity payload, as produced by ApiEntityInterface::toArray()
+     * @return array<array-key, mixed> the payload without the testIndicator key
+     */
+    protected function moveTestIndicatorToHeader(array $payload): array
+    {
+        // Accept the loose values the magic setters allow (1, "1", "true", ...).
+        $isTest = filter_var($payload['testIndicator'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        unset($payload['testIndicator']);
+
+        if ($isTest) {
+            $this->setHeader('X-Bring-Test-Indicator', 'true');
+        } else {
+            unset($this->options['headers']['X-Bring-Test-Indicator']);
+        }
+
+        return $payload;
+    }
+
+    /**
      * Mask the API key in any string that may contain it (used to scrub Guzzle's
      * verbose exception messages, which echo back full request headers).
      */
