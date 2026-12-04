@@ -210,4 +210,43 @@ final class PriceRequestTest extends TestCase
             numberOfAlternativeDeliveryDates: 10,
         );
     }
+
+    public function testConsignmentDetailsGoWhereTheSchemaPutsThem(): void
+    {
+        $c = self::consignment((new PriceRequest(
+            fromCountry: Country::NO,
+            fromPostalCode: '1555',
+            toCountry: Country::NO,
+            toPostalCode: '0681',
+            packages: [['weightInGrams' => 250]],
+            products: [Product::PICKUP_PARCEL, Product::HOME_DELIVERY_PARCEL],
+            customerNumber: '123456789',
+            addressLine: 'Testsvingen 12',
+            toCity: 'OSLO',
+            pickupPointId: '121305',
+            pickupPoints: ['10878', '112951'],
+            dangerousGoods: ['1263'],
+        ))->toJsonBody());
+
+        // The customer number is per product; with it Bring adds the net price.
+        self::assertSame([
+            ['id' => '5800', 'customerNumber' => '123456789'],
+            ['id' => '5600', 'customerNumber' => '123456789'],
+        ], $c['products']);
+        self::assertSame('Testsvingen 12', $c['addressLine']);
+        self::assertSame('OSLO', $c['toCity']);
+        self::assertSame('121305', $c['pickupPointId']);
+        self::assertSame([['id' => '10878'], ['id' => '112951']], $c['pickupPoints']);
+        self::assertSame(['unNumbers' => ['1263']], $c['dangerousGoods']);
+    }
+
+    public function testUnsetConsignmentDetailsAreLeftOut(): void
+    {
+        $c = self::consignment($this->request(Product::PICKUP_PARCEL)->toJsonBody());
+
+        self::assertSame([['id' => '5800']], $c['products']);
+        foreach (['addressLine', 'toCity', 'pickupPointId', 'pickupPoints', 'dangerousGoods', 'additionalServices'] as $field) {
+            self::assertArrayNotHasKey($field, $c);
+        }
+    }
 }

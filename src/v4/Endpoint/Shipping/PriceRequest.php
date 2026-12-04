@@ -28,6 +28,14 @@ final class PriceRequest
      * @param bool                    $withEstimatedDeliveryTime        arrival time window at the pickup point, for the services that have one
      * @param bool                    $withEnvironmentalData            fossil-free/electric share per transport leg
      * @param bool                    $withRewards                      Posten Fordeler points, for some services delivered in Norway
+     * @param string|null             $customerNumber                   Mybring API customer number, sent with every product: Bring then
+     *                                                                  returns the net (agreement) price as well. A request with
+     *                                                                  services of different families needs one PriceRequest per family.
+     * @param string|null             $addressLine                      recipient street and number; lead times can depend on the address
+     * @param string|null             $toCity                           recipient city
+     * @param string|null             $pickupPointId                    the pickup point the consignment goes to (parcel services)
+     * @param list<string>            $pickupPoints                     pickup point ids to estimate the arrival time at (withEstimatedDeliveryTime)
+     * @param list<string>            $dangerousGoods                   ADR UN numbers of dangerous goods in the consignment
      */
     public function __construct(
         public readonly Country $fromCountry,
@@ -50,6 +58,12 @@ final class PriceRequest
         public readonly bool $withEstimatedDeliveryTime = false,
         public readonly bool $withEnvironmentalData = false,
         public readonly bool $withRewards = false,
+        public readonly ?string $customerNumber = null,
+        public readonly ?string $addressLine = null,
+        public readonly ?string $toCity = null,
+        public readonly ?string $pickupPointId = null,
+        public readonly array $pickupPoints = [],
+        public readonly array $dangerousGoods = [],
     ) {
         if ($products === []) {
             // Bring answers 400 "Product id is mandatory on each consignment."
@@ -116,10 +130,27 @@ final class PriceRequest
             // parcel families depends on the route (5800 in Norway, 0340
             // cross-border, ...).
             'products' => array_map(
-                fn (Product $p): array => ['id' => $p->codeFor($this->fromCountry, $this->toCountry)],
+                fn (Product $p): array => $this->customerNumber === null
+                    ? ['id' => $p->codeFor($this->fromCountry, $this->toCountry)]
+                    : ['id' => $p->codeFor($this->fromCountry, $this->toCountry), 'customerNumber' => $this->customerNumber],
                 $this->products,
             ),
         ];
+        if ($this->addressLine !== null) {
+            $consignment['addressLine'] = $this->addressLine;
+        }
+        if ($this->toCity !== null) {
+            $consignment['toCity'] = $this->toCity;
+        }
+        if ($this->pickupPointId !== null) {
+            $consignment['pickupPointId'] = $this->pickupPointId;
+        }
+        if ($this->pickupPoints !== []) {
+            $consignment['pickupPoints'] = array_map(static fn (string $id): array => ['id' => $id], $this->pickupPoints);
+        }
+        if ($this->dangerousGoods !== []) {
+            $consignment['dangerousGoods'] = ['unNumbers' => $this->dangerousGoods];
+        }
         if ($this->additional !== []) {
             $consignment['additionalServices'] = array_map(
                 static fn (AdditionalService $a): array => ['id' => $a->shippingGuideCode()],
