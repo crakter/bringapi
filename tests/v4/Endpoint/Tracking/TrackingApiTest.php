@@ -7,8 +7,12 @@ namespace Bring\Api\Tests\Endpoint\Tracking;
 use Bring\Api\ApiClient;
 use Bring\Api\Auth\Credentials;
 use Bring\Api\Endpoint\Tracking\SignatureEndpoint;
+use Bring\Api\Endpoint\Tracking\TrackedConsignment;
 use Bring\Api\Endpoint\Tracking\TrackedEvent;
+use Bring\Api\Endpoint\Tracking\TrackEndpoint;
 use Bring\Api\Endpoint\Tracking\TrackingApi;
+use Bring\Api\Endpoint\Tracking\TrackingResponse;
+use Bring\Api\Exception\BringApiException;
 use Bring\Api\Exception\InvalidArgumentException;
 use Bring\Api\Tests\Support\RecordingClient;
 use GuzzleHttp\Psr7\Response;
@@ -19,6 +23,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(TrackingApi::class)]
 #[CoversClass(SignatureEndpoint::class)]
 #[CoversClass(TrackedEvent::class)]
+#[CoversClass(TrackedConsignment::class)]
+#[CoversClass(TrackingResponse::class)]
+#[CoversClass(TrackEndpoint::class)]
 final class TrackingApiTest extends TestCase
 {
     private const LINK = 'api/parcel-hub/signature?consignmentItemNumber=TESTPACKAGEDELIVERED&imageName=imageName';
@@ -66,6 +73,125 @@ final class TrackingApiTest extends TestCase
 
         self::assertNull($event->signatureLink);
         self::assertNull($event->recipientSignatureName);
+    }
+
+    /** @return iterable<string, array{string, int, string, ?string}> */
+    public static function documentedErrors(): iterable
+    {
+        yield 'not found' => ['error-unsuccessful.json', 404, 'No shipments found', null];
+        yield 'bad request' => ['error-bad-request.json', 400, 'Invalid query', null];
+        yield 'too many requests' => [
+            'error-too-many-requests.json',
+            429,
+            'Too many concurrent requests. Please retry after a short delay.',
+            'TooManyRequests',
+        ];
+        yield 'technical error' => [
+            'error-unspecified.json',
+            500,
+            'Error getting track & trace information',
+            'ExternalErrorPakker',
+        ];
+        yield 'service unavailable' => [
+            'error-service-unavailable.json',
+            503,
+            'Server too busy/ Temporarily blocked due to too many invalid requests',
+            'TooBusyPakker_TooBusyPakker',
+        ];
+    }
+
+    #[DataProvider('documentedErrors')]
+    public function testErrorEnvelopeInA200ResponseIsRaised(string $fixture, int $code, string $message, ?string $system): void
+    {
+        $client = new RecordingClient([self::fixtureResponse($fixture)]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        try {
+            $api->tracking()->track('TESTPACKAGE');
+            self::fail('expected a BringApiException');
+        } catch (BringApiException $e) {
+            self::assertSame($code, $e->getStatusCode(), 'the envelope code, not the HTTP 200');
+            self::assertCount(1, $e->getErrors());
+            self::assertSame((string) $code, $e->getErrors()[0]->code);
+            self::assertSame($message, $e->getErrors()[0]->message);
+            self::assertSame($system, $e->getErrors()[0]->type);
+            self::assertNotNull($e->getResponse());
+            self::assertSame(200, $e->getResponse()->getStatusCode());
+        }
+    }
+
+    public function testErrorEnvelopeWithErrorStatusIsRaisedByTheTransport(): void
+    {
+        $client = new RecordingClient([self::fixtureResponse('error-unsuccessful.json', 404)]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        try {
+            $api->tracking()->track('TESTPACKAGE');
+            self::fail('expected a BringApiException');
+        } catch (BringApiException $e) {
+            self::assertSame(404, $e->getStatusCode());
+            self::assertSame('No shipments found', $e->getErrors()[0]->message);
+        }
+    }
+
+    public function testResponseExposesErrorsNextToConsignments(): void
+    {
+        $delivered = json_decode(self::fixture('delivered.json'), true, 512, JSON_THROW_ON_ERROR);
+        $notFound = json_decode(self::fixture('error-unsuccessful.json'), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($delivered);
+        self::assertIsArray($notFound);
+        self::assertIsArray($delivered['consignmentSet']);
+        self::assertIsArray($notFound['consignmentSet']);
+        $mixed = $delivered;
+        $mixed['consignmentSet'] = [...$notFound['consignmentSet'], ...$delivered['consignmentSet']];
+
+        $client = new RecordingClient([
+            new Response(200, ['Content-Type' => 'application/json'], json_encode($mixed, JSON_THROW_ON_ERROR)),
+        ]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        $resp = $api->tracking()->track('TESTPACKAGE');
+
+        self::assertCount(2, $resp->consignments);
+        self::assertTrue($resp->hasErrors());
+        self::assertFalse($resp->isErrorOnly());
+        self::assertTrue($resp->consignments[0]->isError());
+        self::assertFalse($resp->consignments[1]->isError());
+        self::assertSame('404', $resp->errors()[0]->code);
+        self::assertSame('No shipments found', $resp->errors()[0]->message);
+        self::assertSame(
+            'api/parcel-hub/signature?consignmentItemNumber=TESTPACKAGEDELIVERED&imageName=imageName',
+            $resp->latestEvent()?->signatureLink,
+            'latestEvent() skips error entries',
+        );
+    }
+
+    public function testFromArrayKeepsErrorOnlyResponses(): void
+    {
+        $decoded = json_decode(self::fixture('error-too-many-requests.json'), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($decoded);
+
+        $resp = TrackingResponse::fromArray($decoded);
+
+        self::assertTrue($resp->isErrorOnly());
+        $error = $resp->consignments[0]->error;
+        self::assertNotNull($error);
+        self::assertSame('429', $error->code);
+        self::assertSame('TooManyRequests', $error->type);
+        self::assertNull($resp->latestEvent());
+    }
+
+    public function testSuccessfulResponseHasNoErrors(): void
+    {
+        $decoded = json_decode(self::fixture('delivered.json'), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($decoded);
+
+        $resp = TrackingResponse::fromArray($decoded);
+
+        self::assertFalse($resp->hasErrors());
+        self::assertFalse($resp->isErrorOnly());
+        self::assertSame([], $resp->errors());
+        self::assertFalse(TrackingResponse::fromArray([])->isErrorOnly());
     }
 
     public function testSignatureFetchesImageBytesFromRelativeLink(): void
@@ -154,9 +280,14 @@ final class TrackingApiTest extends TestCase
 
     private static function fixtureResponse(string $name, int $status = 200): Response
     {
+        return new Response($status, ['Content-Type' => 'application/json'], self::fixture($name));
+    }
+
+    private static function fixture(string $name): string
+    {
         $body = file_get_contents(__DIR__ . '/Fixtures/' . $name);
         self::assertIsString($body);
 
-        return new Response($status, ['Content-Type' => 'application/json'], $body);
+        return $body;
     }
 }

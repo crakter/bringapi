@@ -1,0 +1,12 @@
+{
+ "apiVersion": "2",
+ "consignmentSet": [
+  {
+   "error": {
+    "system": "TooManyRequests",
+    "code": 429,
+    "message": "Too many concurrent requests. Please retry after a short delay."
+   }
+  }
+ ]
+}
