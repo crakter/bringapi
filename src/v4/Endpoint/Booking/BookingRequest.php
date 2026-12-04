@@ -66,7 +66,7 @@ final class BookingRequest
      * Convenience for the most common single-consignment booking.
      *
      * @param list<Package>           $packages
-     * @param list<AdditionalService> $additional
+     * @param list<AdditionalService|BookingAdditionalService|string> $additional
      * @param \DateTimeInterface|null $shippingDateTime when the goods are ready; defaults to now
      */
     public static function single(

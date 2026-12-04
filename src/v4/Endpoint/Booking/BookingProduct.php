@@ -11,7 +11,9 @@ final class BookingProduct
 {
     /**
      * @param Product                 $id
-     * @param list<AdditionalService> $additionalServices
+     * @param list<AdditionalService|BookingAdditionalService|string> $additionalServices
+     *        enum cases and raw codes are sent as {"id": code}; use {@see BookingAdditionalService}
+     *        for services that need extra attributes (cash on delivery, dangerous goods, ...)
      * @param array<string, mixed>    $customsDeclaration  deprecated: product.customsDeclaration is not part of
      *                                                     Bring's schema; use {@see Consignment::$customsInformation}
      */
@@ -33,7 +35,11 @@ final class BookingProduct
         $a = ['id' => $this->id->bookingProductId()];
         if ($this->additionalServices !== []) {
             $a['additionalServices'] = array_map(
-                static fn (AdditionalService $s): array => ['id' => $s->value],
+                static fn (AdditionalService|BookingAdditionalService|string $s): array => match (true) {
+                    $s instanceof BookingAdditionalService => $s->toArray(),
+                    $s instanceof AdditionalService => ['id' => $s->value],
+                    default => ['id' => $s],
+                },
                 $this->additionalServices,
             );
         }
