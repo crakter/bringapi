@@ -46,6 +46,7 @@ final class BookingRequest
      *
      * @param list<Package>           $packages
      * @param list<AdditionalService> $additional
+     * @param \DateTimeInterface|null $shippingDateTime when the goods are ready; defaults to now
      */
     public static function single(
         string $schemaVersion,
@@ -56,12 +57,14 @@ final class BookingRequest
         array $packages,
         array $additional = [],
         bool $testIndicator = false,
+        ?\DateTimeInterface $shippingDateTime = null,
     ): self {
         $consignment = new Consignment(
             product: new BookingProduct($product, $additional),
             sender: $sender,
             recipient: $recipient,
             packages: $packages,
+            shippingDateTime: $shippingDateTime,
         );
 
         return new self($schemaVersion, $customerNumber, [$consignment], $testIndicator);

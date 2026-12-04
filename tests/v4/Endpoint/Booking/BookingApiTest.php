@@ -9,7 +9,9 @@ use Bring\Api\Auth\Credentials;
 use Bring\Api\Dto\Address;
 use Bring\Api\Dto\Contact;
 use Bring\Api\Dto\Package;
+use Bring\Api\Endpoint\Booking\BookingProduct;
 use Bring\Api\Endpoint\Booking\BookingRequest;
+use Bring\Api\Endpoint\Booking\Consignment;
 use Bring\Api\Endpoint\Booking\PickupRequest;
 use Bring\Api\Enum\AdditionalService;
 use Bring\Api\Enum\Country;
@@ -55,6 +57,7 @@ final class BookingApiTest extends TestCase
             packages: [new Package(weightInKg: 2)],
             additional: [AdditionalService::EVARSLING],
             testIndicator: true,
+            shippingDateTime: new \DateTimeImmutable('2026-12-07T10:00:00+01:00'),
         );
 
         $resp = $api->booking()->book($request);
@@ -77,6 +80,7 @@ final class BookingApiTest extends TestCase
         self::assertSame('2084', $body['consignments'][0]['product']['additionalServices'][0]['id']);
         self::assertSame('Sender Co', $body['consignments'][0]['parties']['sender']['name']);
         self::assertSame('NO', $body['consignments'][0]['parties']['recipient']['countryCode']);
+        self::assertSame('2026-12-07T10:00:00+01:00', $body['consignments'][0]['shippingDateTime']);
 
         self::assertSame('BR-1', $resp->consignments[0]->confirmation);
     }
@@ -143,5 +147,19 @@ final class BookingApiTest extends TestCase
         self::assertSame('Demo customer (00000000005)', $resp->customers[0]['name']);
         self::assertSame('NO', $resp->customers[0]['countryCode']);
         self::assertContains('PICKUP_PARCEL', $resp->customers[0]['products']);
+    }
+
+    public function testShippingDateTimeDefaultsToNowBecauseBringRequiresIt(): void
+    {
+        $address = new Address('A', 'Street 1', null, '0150', 'Oslo', Country::NO);
+        $before = new \DateTimeImmutable('-1 second');
+
+        $consignment = new Consignment(new BookingProduct(Product::BUSINESS_PARCEL), $address, $address, [new Package(weightInKg: 1)]);
+
+        self::assertGreaterThanOrEqual($before, $consignment->shippingDateTime);
+        self::assertSame(
+            $consignment->shippingDateTime->format(\DateTimeInterface::ATOM),
+            $consignment->toArray()['shippingDateTime'],
+        );
     }
 }
