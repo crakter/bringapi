@@ -37,6 +37,16 @@ final class ModifyDeliveryApi
         return $this->transport->send(new AllowedModificationsEndpoint($shipmentNumber, $language));
     }
 
+    /**
+     * What changing the address costs (GET /modify-delivery/modifications/changeAddress/price/...).
+     * Bring currently charges a fixed amount. Feed the reply to
+     * {@see ChangeAddressRequest::withPrice()}.
+     */
+    public function changeAddressPrice(string $shipmentNumber, string $newPostalCode): ChangeAddressPriceResponse
+    {
+        return $this->transport->send(new ChangeAddressPriceEndpoint($shipmentNumber, $newPostalCode));
+    }
+
     public function stopShipment(StopShipmentRequest $request): ModifyDeliveryResponse
     {
         return $this->transport->send(new StopShipmentEndpoint($request));

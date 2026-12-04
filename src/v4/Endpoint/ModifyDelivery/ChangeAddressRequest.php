@@ -35,6 +35,20 @@ final class ChangeAddressRequest
         $this->changeAddressFee = (float) $changeAddressFee;
     }
 
+    /** Takes fee and currency from a {@see ModifyDeliveryApi::changeAddressPrice()} reply. */
+    public static function withPrice(
+        string $shipmentNumber,
+        NewRecipientAddress $newAddress,
+        RecipientAddress $oldAddress,
+        ChangeAddressPriceResponse $price,
+    ): self {
+        if ($price->amount() === null || $price->currencyCode === null) {
+            throw new InvalidArgumentException('ChangeAddressRequest: the price reply has no numeric price and currencyCode.');
+        }
+
+        return new self($shipmentNumber, $newAddress, $oldAddress, $price->amount(), $price->currencyCode);
+    }
+
     /**
      * @return array{changeAddressFee: float, currencyCode: string, newAddress: array<string, string>,
      *     oldAddress: array<string, string>, shipmentNumber: string}

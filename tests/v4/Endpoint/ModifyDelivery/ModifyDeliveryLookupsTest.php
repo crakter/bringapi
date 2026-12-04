@@ -8,7 +8,12 @@ use Bring\Api\ApiClient;
 use Bring\Api\Auth\Credentials;
 use Bring\Api\Endpoint\ModifyDelivery\AllowedModificationsEndpoint;
 use Bring\Api\Endpoint\ModifyDelivery\AllowedModificationsResponse;
+use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressPriceEndpoint;
+use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressPriceResponse;
+use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressRequest;
 use Bring\Api\Endpoint\ModifyDelivery\ModifyDeliveryApi;
+use Bring\Api\Endpoint\ModifyDelivery\NewRecipientAddress;
+use Bring\Api\Endpoint\ModifyDelivery\RecipientAddress;
 use Bring\Api\Exception\BringApiException;
 use Bring\Api\Exception\InvalidArgumentException;
 use Bring\Api\Tests\Support\RecordingClient;
@@ -20,6 +25,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ModifyDeliveryApi::class)]
 #[CoversClass(AllowedModificationsEndpoint::class)]
 #[CoversClass(AllowedModificationsResponse::class)]
+#[CoversClass(ChangeAddressPriceEndpoint::class)]
+#[CoversClass(ChangeAddressPriceResponse::class)]
+#[CoversClass(ChangeAddressRequest::class)]
 final class ModifyDeliveryLookupsTest extends TestCase
 {
     private RecordingClient $client;
@@ -60,6 +68,41 @@ final class ModifyDeliveryLookupsTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         new AllowedModificationsEndpoint('');
+    }
+
+    public function testChangeAddressPriceUsesPathParametersAndFeedsTheRequest(): void
+    {
+        $api = $this->api(200, '{"currencyCode":"DKK","price":"206.25","requestType":"CHANGE_ADDRESS"}');
+
+        $price = $api->changeAddressPrice('SHIPMENT 1', '0121');
+
+        $request = $this->client->lastRequest();
+        self::assertSame('GET', $request->getMethod());
+        self::assertSame('https://www.mybring.com/modify-delivery/modifications/changeAddress/price/SHIPMENT%201/0121', (string) $request->getUri());
+        self::assertSame('DKK', $price->currencyCode);
+        self::assertSame('206.25', $price->price);
+        self::assertSame(206.25, $price->amount());
+        self::assertSame('CHANGE_ADDRESS', $price->requestType);
+
+        $change = ChangeAddressRequest::withPrice(
+            'SHIPMENT 1',
+            new NewRecipientAddress('Storgata 1', '0121', 'OSLO', 'NO'),
+            new RecipientAddress('Gamleveien 2', '2212', 'KONGSVINGER', 'NO'),
+            $price,
+        );
+        self::assertSame(206.25, $change->changeAddressFee);
+        self::assertSame('DKK', $change->currencyCode);
+    }
+
+    public function testChangeAddressRequestNeedsAUsablePrice(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        ChangeAddressRequest::withPrice(
+            'SHIPMENT',
+            new NewRecipientAddress('Storgata 1', '0121', 'OSLO', 'NO'),
+            new RecipientAddress('Gamleveien 2', '2212', 'KONGSVINGER', 'NO'),
+            ChangeAddressPriceResponse::fromArray([]),
+        );
     }
 
     public function testShipmentNotFoundIsThrown(): void
