@@ -51,9 +51,20 @@ final class BringApiException extends \RuntimeException implements BringExceptio
     }
 
     /**
-     * Parse a Bring error envelope from a response. Bring returns one of:
-     *   JSON: {"errors":[{"code":"X","description":"Y"}]}
-     *         {"messages":[{"code":"X","description":"Y","messageType":"ERROR"}]}
+     * Parse a Bring error envelope from a response. Each Bring API has its own
+     * shape; the JSON ones recognised are:
+     *   {"errors":[{"code","description"|"message"|"messages":[{"lang","message"}]}]}   Pickup, generic
+     *   {"messages":[{"code","description","messageType"}]}
+     *   {"consignments":[{"errors":[{"code","messages":[…],"uniqueId"}]}]}             Booking
+     *   {"fieldErrors":[{"code","message","field"}]}                                    Shipping Guide
+     *   {"parameterErrors":[{"parameter","error"}]}                                     Pickup Point
+     *   {"validationErrors":[{"code","message","field"}]}                               Pickup options
+     *   {"consignmentSet":[{"error":{"code","message","system"}}]}                      Tracking
+     *   {"responsePropertiesType":{"errorType":{"errorCodeType","description"}}}        Order Management
+     *   {"status","error":{"message"}}                                                  Pickup modify/cancel
+     *   {"reason","status"}                                                             Event Cast
+     *   {"code","message"|"description","title"}                                        Modify Delivery, Address
+     *   [{"code","description"}] or ["CODE", …]                                         Address, Postal Code
      *   XML : <error><code>X</code><description>Y</description></error>
      * Falls back to a single synthetic error when parsing fails.
      */
@@ -68,16 +79,7 @@ final class BringApiException extends \RuntimeException implements BringExceptio
             if (str_contains($contentType, 'json') || (str_starts_with(trim($body), '{') || str_starts_with(trim($body), '['))) {
                 $decoded = json_decode($body, true);
                 if (is_array($decoded)) {
-                    foreach (($decoded['errors'] ?? $decoded['messages'] ?? []) as $err) {
-                        if (!is_array($err)) {
-                            continue;
-                        }
-                        $errors[] = new BringApiError(
-                            (string) ($err['code'] ?? ''),
-                            (string) ($err['description'] ?? $err['message'] ?? ''),
-                            isset($err['messageType']) ? (string) $err['messageType'] : null,
-                        );
-                    }
+                    $errors = self::parseJsonErrors($decoded);
                 }
             } elseif (str_contains($contentType, 'xml') || str_starts_with(trim($body), '<')) {
                 $previousErrors = libxml_use_internal_errors(true);
@@ -121,6 +123,140 @@ final class BringApiException extends \RuntimeException implements BringExceptio
         }
 
         return new self($status, $errors, $response, $previous);
+    }
+
+    /**
+     * @param array<mixed, mixed> $decoded
+     * @return list<BringApiError>
+     */
+    private static function parseJsonErrors(array $decoded): array
+    {
+        if (array_is_list($decoded)) {
+            return self::parseErrorList($decoded);
+        }
+
+        foreach (['errors', 'messages', 'fieldErrors', 'validationErrors'] as $key) {
+            if (isset($decoded[$key]) && is_array($decoded[$key]) && $decoded[$key] !== []) {
+                return self::parseErrorList($decoded[$key]);
+            }
+        }
+
+        $errors = [];
+        foreach (self::listOf($decoded['parameterErrors'] ?? null) as $err) {
+            $errors[] = new BringApiError(
+                '',
+                self::str($err['error'] ?? ''),
+                null,
+                isset($err['parameter']) ? self::str($err['parameter']) : null,
+            );
+        }
+        foreach (self::listOf($decoded['consignments'] ?? null) as $consignment) {
+            $errors = [...$errors, ...self::parseErrorList(self::listOf($consignment['errors'] ?? null))];
+        }
+        foreach (self::listOf($decoded['consignmentSet'] ?? null) as $consignment) {
+            if (isset($consignment['error']) && is_array($consignment['error'])) {
+                $errors[] = self::parseErrorItem($consignment['error']);
+            }
+        }
+        if ($errors !== []) {
+            return $errors;
+        }
+
+        $omError = $decoded['responsePropertiesType']['errorType'] ?? null;
+        if (is_array($omError)) {
+            return [new BringApiError(
+                self::str($omError['errorCodeType'] ?? ''),
+                self::str($omError['description'] ?? ''),
+            )];
+        }
+        if (isset($decoded['error']) && is_array($decoded['error'])) {
+            return [new BringApiError(
+                self::str($decoded['error']['code'] ?? ''),
+                self::str($decoded['error']['message'] ?? ''),
+                isset($decoded['status']) ? self::str($decoded['status']) : null,
+            )];
+        }
+        if (isset($decoded['reason'])) {
+            return [new BringApiError(self::str($decoded['status'] ?? ''), self::str($decoded['reason']))];
+        }
+        if (isset($decoded['code']) && (isset($decoded['message']) || isset($decoded['description']))) {
+            return [self::parseErrorItem($decoded)];
+        }
+
+        return [];
+    }
+
+    /**
+     * @param array<mixed, mixed> $items
+     * @return list<BringApiError>
+     */
+    private static function parseErrorList(array $items): array
+    {
+        $errors = [];
+        foreach ($items as $item) {
+            if (is_string($item)) {
+                $errors[] = new BringApiError($item, $item);
+            } elseif (is_array($item)) {
+                $errors[] = self::parseErrorItem($item);
+            }
+        }
+
+        return $errors;
+    }
+
+    /** @param array<mixed, mixed> $err */
+    private static function parseErrorItem(array $err): BringApiError
+    {
+        $message = $err['description'] ?? $err['message'] ?? null;
+        if ($message === null && isset($err['messages']) && is_array($err['messages'])) {
+            $message = self::pickMessage($err['messages']);
+        }
+        $type = $err['messageType'] ?? $err['title'] ?? $err['system'] ?? null;
+
+        return new BringApiError(
+            self::str($err['code'] ?? $err['errorCode'] ?? ''),
+            self::str($message ?? ''),
+            $type !== null ? self::str($type) : null,
+            isset($err['field']) && $err['field'] !== '' ? self::str($err['field']) : null,
+            isset($err['uniqueId']) ? self::str($err['uniqueId']) : null,
+        );
+    }
+
+    /**
+     * Bring's multi-language message lists: [{"lang":"en","message":"…"}, …].
+     * Prefer English, else the first entry.
+     *
+     * @param array<mixed, mixed> $messages
+     */
+    private static function pickMessage(array $messages): ?string
+    {
+        $first = null;
+        foreach ($messages as $m) {
+            if (!is_array($m) || !isset($m['message'])) {
+                continue;
+            }
+            if (strtolower(self::str($m['lang'] ?? '')) === 'en') {
+                return self::str($m['message']);
+            }
+            $first ??= self::str($m['message']);
+        }
+
+        return $first;
+    }
+
+    /** @return list<array<mixed, mixed>> */
+    private static function listOf(mixed $value): array
+    {
+        if (!is_array($value)) {
+            return [];
+        }
+
+        return array_values(array_filter($value, 'is_array'));
+    }
+
+    private static function str(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
     }
 
     /**
