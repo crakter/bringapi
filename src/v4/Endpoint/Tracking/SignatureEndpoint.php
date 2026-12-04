@@ -40,7 +40,6 @@ final class SignatureEndpoint implements Endpoint
 {
     public const DEFAULT_BASE_URL = 'https://api.bring.com/tracking/';
 
-    private const ACCEPT = 'image/*';
 
     public function __construct(
         private readonly string $signatureLinkPath,
@@ -66,14 +65,11 @@ final class SignatureEndpoint implements Endpoint
         return HttpMethod::GET;
     }
 
-    /**
-     * The closest {@see AcceptType}; the request itself sends
-     * `Accept: image/*` because Bring does not document the image type.
-     */
+    /** Any image type: Bring does not document which one it serves. */
     #[\Override]
     public function accept(): AcceptType
     {
-        return AcceptType::PNG;
+        return AcceptType::IMAGE;
     }
 
     /**
@@ -107,7 +103,7 @@ final class SignatureEndpoint implements Endpoint
     ): RequestInterface {
         return $requests
             ->createRequest($this->method()->value, $this->uri($uris))
-            ->withHeader('Accept', self::ACCEPT);
+            ->withHeader('Accept', $this->accept()->value);
     }
 
     #[\Override]

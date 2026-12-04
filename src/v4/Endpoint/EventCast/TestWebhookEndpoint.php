@@ -43,13 +43,13 @@ final class TestWebhookEndpoint implements Endpoint
     }
 
     /**
-     * The closest {@see AcceptType}; the request sends
-     * `Accept: text/plain, application/json`.
+     * Bring answers text/plain. The request itself also accepts JSON
+     * (`Accept: text/plain, application/json`) for its 400 errors.
      */
     #[\Override]
     public function accept(): AcceptType
     {
-        return AcceptType::JSON;
+        return AcceptType::TEXT;
     }
 
     #[\Override]
