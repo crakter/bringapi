@@ -18,6 +18,7 @@ final class ByIdEndpoint extends AbstractJsonEndpoint
     public function __construct(
         private readonly Country $country,
         private readonly string $id,
+        private readonly ?Country $requestCountryCode = null,
     ) {
     }
 
@@ -35,6 +36,13 @@ final class ByIdEndpoint extends AbstractJsonEndpoint
             $this->country->value,
             rawurlencode($this->id),
         );
+    }
+
+    /** @return array<string, mixed> */
+    #[\Override]
+    protected function queryParameters(): array
+    {
+        return $this->requestCountryCode === null ? [] : ['requestCountryCode' => $this->requestCountryCode->value];
     }
 
     /** @param array<mixed, mixed> $decoded */

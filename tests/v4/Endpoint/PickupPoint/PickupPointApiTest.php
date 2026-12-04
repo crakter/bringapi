@@ -165,6 +165,21 @@ final class PickupPointApiTest extends TestCase
         self::assertSame('Pakkeboks KIWI Lervig Brygge', $resp->pickupPoint->name);
     }
 
+    public function testDefaultByPostalCode(): void
+    {
+        // The spec's "Default Pickuppoint" example is identical to by-id.json.
+        $client = new RecordingClient([new Response(200, [], self::fixture('by-id.json'))]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        $resp = $api->pickupPoint()->defaultByPostalCode(Country::NO, '4014', Country::NO);
+
+        self::assertSame(
+            'https://api.bring.com/pickuppoint/api/pickuppoint/NO/postalCode/4014/default?requestCountryCode=NO',
+            (string) $client->lastRequest()->getUri(),
+        );
+        self::assertSame('111755', $resp->pickupPoint?->id);
+    }
+
     public function testSearchOptionsBecomeQueryParameters(): void
     {
         $client = new RecordingClient([new Response(200, [], '{"pickupPoint":[]}')]);
@@ -226,6 +241,21 @@ final class PickupPointApiTest extends TestCase
         $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
 
         self::assertNull($api->pickupPoint()->byPostalCode(Country::DK, '1950')->attribution);
+    }
+
+    public function testAllAndByIdSendRequestCountryCode(): void
+    {
+        $client = new RecordingClient([
+            new Response(200, [], '{"pickupPoint":[]}'),
+            new Response(200, [], '{"pickupPoint":[]}'),
+        ]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        $api->pickupPoint()->all(Country::NO, Country::SE);
+        $api->pickupPoint()->byId(Country::NO, '111755', Country::SE);
+
+        self::assertSame('requestCountryCode=SE', $client->requests[0]->getUri()->getQuery());
+        self::assertSame('requestCountryCode=SE', $client->requests[1]->getUri()->getQuery());
     }
 
     public function testInvalidOpeningTimeRejected(): void

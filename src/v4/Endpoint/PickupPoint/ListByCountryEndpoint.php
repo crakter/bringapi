@@ -15,8 +15,10 @@ use Bring\Api\Http\HttpMethod;
  */
 final class ListByCountryEndpoint extends AbstractJsonEndpoint
 {
-    public function __construct(private readonly Country $country)
-    {
+    public function __construct(
+        private readonly Country $country,
+        private readonly ?Country $requestCountryCode = null,
+    ) {
     }
 
     #[\Override]
@@ -32,6 +34,13 @@ final class ListByCountryEndpoint extends AbstractJsonEndpoint
             'https://api.bring.com/pickuppoint/api/pickuppoint/%s/all',
             $this->country->value,
         );
+    }
+
+    /** @return array<string, mixed> */
+    #[\Override]
+    protected function queryParameters(): array
+    {
+        return $this->requestCountryCode === null ? [] : ['requestCountryCode' => $this->requestCountryCode->value];
     }
 
     /** @param array<mixed, mixed> $decoded */

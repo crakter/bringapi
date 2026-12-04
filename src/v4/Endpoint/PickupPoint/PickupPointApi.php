@@ -22,18 +22,24 @@ final class PickupPointApi
     {
     }
 
-    public function all(Country $country): PickupPointListResponse
+    /**
+     * Every pickup point in a country.
+     *
+     * @param Country|null $requestCountryCode country of the requester; only applies to Norwegian pickup points
+     */
+    public function all(Country $country, ?Country $requestCountryCode = null): PickupPointListResponse
     {
         $this->assertSupported($country);
 
-        return $this->transport->send(new ListByCountryEndpoint($country));
+        return $this->transport->send(new ListByCountryEndpoint($country, $requestCountryCode));
     }
 
-    public function byId(Country $country, string $pickupPointId): PickupPointResponse
+    /** @param Country|null $requestCountryCode country of the requester; only applies to Norwegian pickup points */
+    public function byId(Country $country, string $pickupPointId, ?Country $requestCountryCode = null): PickupPointResponse
     {
         $this->assertSupported($country);
 
-        return $this->transport->send(new ByIdEndpoint($country, $pickupPointId));
+        return $this->transport->send(new ByIdEndpoint($country, $pickupPointId, $requestCountryCode));
     }
 
     /**
@@ -53,6 +59,19 @@ final class PickupPointApi
         $this->assertSupported($country);
 
         return $this->transport->send(new ByLocationEndpoint($country, $latitude, $longitude, $options));
+    }
+
+    /**
+     * The default pickup point for a postal code. Bring supports this for
+     * Norwegian postal codes only; other countries get a 400 from Bring.
+     *
+     * @param Country|null $requestCountryCode country of the requester (Bring accepts NO)
+     */
+    public function defaultByPostalCode(Country $country, string $postalCode, ?Country $requestCountryCode = null): PickupPointResponse
+    {
+        $this->assertSupported($country);
+
+        return $this->transport->send(new DefaultByPostalCodeEndpoint($country, $postalCode, $requestCountryCode));
     }
 
     private function assertSupported(Country $country): void
