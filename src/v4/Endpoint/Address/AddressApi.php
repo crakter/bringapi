@@ -20,6 +20,16 @@ final class AddressApi
     {
     }
 
+    /**
+     * Postal codes matching the filter, paged via
+     * {@see PostalCodeListResponse::$navigation}. Without a filter Bring
+     * returns every postal code of the country (NO, DK, FI and SJ only).
+     */
+    public function postalCodes(Country $country, ?PostalCodeFilter $filter = null): PostalCodeListResponse
+    {
+        return $this->transport->send(new PostalCodesEndpoint($country, $filter));
+    }
+
     public function postalCode(Country $country, string $postalCode): PostalCodeLookupResponse
     {
         return $this->transport->send(new PostalCodeLookupEndpoint($country, $postalCode));

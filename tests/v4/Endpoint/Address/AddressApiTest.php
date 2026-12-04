@@ -8,9 +8,11 @@ use Bring\Api\ApiClient;
 use Bring\Api\Auth\Credentials;
 use Bring\Api\Endpoint\Address\AddressApi;
 use Bring\Api\Endpoint\Address\PostalCodeDetails;
+use Bring\Api\Endpoint\Address\PostalCodeFilter;
 use Bring\Api\Endpoint\Address\PostalCodeLookupResponse;
 use Bring\Api\Endpoint\Address\PostalCodeType;
 use Bring\Api\Enum\Country;
+use Bring\Api\Exception\InvalidArgumentException;
 use Bring\Api\Tests\Support\RecordingClient;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -47,6 +49,16 @@ final class AddressApiTest extends TestCase
         "postal_codes":[
         {"postal_code":"1555","city":"Son","municipalityId":"3019","municipality":"Vestby","county":"Viken","po_box":false,"latitude":"59.5237","longitude":"10.6862","postal_code_type":"STREET_ADDRESSES"},
         {"postal_code":"1556","city":"Son","municipalityId":"3019","municipality":"Vestby","county":"Viken","po_box":true,"latitude":"59.5237","longitude":"10.6862","postal_code_type":"STREET_ADDRESSES"}]}
+        JSON;
+
+    // Example "Postal codes with county and municipality" of GET /api/{country-code}/postal-codes.
+    private const POSTAL_CODES_BY_MUNICIPALITY = <<<'JSON'
+        {"navigation":{"total_hits":4,"self":"https://api.bring.com/address/api/no/postal-codes?county=viken&municipality=vestby&page=1"},
+        "postal_codes":[
+        {"postal_code":"1555","city":"Son","municipalityId":"3019","municipality":"Vestby","county":"Viken","po_box":false,"latitude":"59.5237","longitude":"10.6862","postal_code_type":"STREET_ADDRESSES"},
+        {"postal_code":"1556","city":"Son","municipalityId":"3019","municipality":"Vestby","county":"Viken","po_box":true,"latitude":"59.5237","longitude":"10.6862","postal_code_type":"STREET_ADDRESSES"},
+        {"postal_code":"1540","city":"Hølen","municipalityId":"3019","municipality":"Vestby","county":"Viken","po_box":false,"latitude":"59.5237","longitude":"10.6862","postal_code_type":"STREET_ADDRESSES"},
+        {"postal_code":"1545","city":"Hvitsten","municipalityId":"3019","municipality":"Vestby","county":"Viken","po_box":false,"latitude":"59.5237","longitude":"10.6862","postal_code_type":"STREET_ADDRESSES"}]}
         JSON;
 
     private static function api(RecordingClient $client): ApiClient
@@ -120,6 +132,51 @@ final class AddressApiTest extends TestCase
         self::assertNull($resp->first());
         self::assertSame('', $resp->city);
         self::assertSame([], $resp->cities());
+    }
+
+    public function testPostalCodesListsMatchesWithNavigation(): void
+    {
+        $client = new RecordingClient([self::json(self::POSTAL_CODES_BY_MUNICIPALITY)]);
+
+        $resp = self::api($client)->address()->postalCodes(Country::NO, new PostalCodeFilter(county: 'viken', municipality: 'vestby'));
+
+        self::assertSame(
+            'https://api.bring.com/address/api/no/postal-codes?county=viken&municipality=vestby',
+            (string) $client->lastRequest()->getUri(),
+        );
+        self::assertCount(4, $resp->postalCodes);
+        self::assertSame(['1555', '1556', '1540', '1545'], array_map(static fn (PostalCodeDetails $p): string => $p->postalCode, $resp->postalCodes));
+        self::assertSame('Hølen', $resp->postalCodes[2]->city);
+        self::assertSame(4, $resp->navigation?->totalHits);
+    }
+
+    public function testPostalCodesWithoutFilterAndWithEveryFilter(): void
+    {
+        $client = new RecordingClient([self::json('{"postal_codes":[]}'), self::json('{"postal_codes":[]}')]);
+        $api = self::api($client);
+
+        $api->address()->postalCodes(Country::DK);
+        $api->address()->postalCodes(Country::NO, new PostalCodeFilter(
+            postalCode: '1555',
+            city: 'Son',
+            county: 'Viken',
+            municipality: 'Vestby',
+            postalCodeType: PostalCodeType::PO_BOX,
+            page: 2,
+            limit: 20,
+        ));
+
+        self::assertSame('https://api.bring.com/address/api/dk/postal-codes', (string) $client->requests[0]->getUri());
+        self::assertSame(
+            'postal_code=1555&city=Son&county=Viken&municipality=Vestby&postal_code_type=PO_BOX&page=2&limit=20',
+            $client->requests[1]->getUri()->getQuery(),
+        );
+    }
+
+    public function testPostalCodeFilterRejectsUnknownType(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new PostalCodeFilter(postalCodeType: PostalCodeType::UNKNOWN);
     }
 
     public function testSuggestionsSendsQParameter(): void
