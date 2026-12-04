@@ -19,6 +19,7 @@ use Crakter\BringApi\Exception\BringClientException;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 
@@ -99,5 +100,31 @@ class GenerateReportTest extends TestCase
         $this->assertInstanceOf(ClientsInterface::class, $this->class->setReportTypeId('x'));
         $this->assertInstanceOf(ClientsInterface::class, $this->class->send());
         $this->assertJsonStringEqualsJsonString($this->json, $this->class->toJson());
+    }
+
+    /**
+     * Unset report parameters must not be sent as empty query parameters
+     * (selectedCriteria=&fromDate=&...); only the documented parameters of the
+     * report type (here fromDate/toDate, format DD.MM.YYYY) are sent.
+     */
+    public function testSendOnlySendsSetParameters(): void
+    {
+        $history = [];
+        $stack = HandlerStack::create(new MockHandler([$this->class->getResponse()]));
+        $stack->push(Middleware::history($history));
+        $this->class->setClient(new Client(['handler' => $stack]));
+        $this->class->setApiEntity(
+            (new ReportsEntity())
+                ->setFromDate(new \DateTime('2015-01-01'))
+                ->setToDate(new \DateTime('2015-10-19')),
+        );
+        $this->class->setCustomerId('00012341234')->setReportTypeId('PARCELS-PRE_NOTIFICATION_RECEIVED')->send();
+
+        $this->assertSame('fromDate=01.01.2015&toDate=19.10.2015', $history[0]['request']->getUri()->getQuery());
+    }
+
+    public function testEmptyEntitySendsNoParameters(): void
+    {
+        $this->assertSame([], (new ReportsEntity())->toArray());
     }
 }
