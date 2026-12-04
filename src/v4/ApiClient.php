@@ -10,6 +10,8 @@ use Bring\Api\Auth\HeaderAuthorization;
 use Bring\Api\Auth\NullAuthorization;
 use Bring\Api\Endpoint\Address\AddressApi;
 use Bring\Api\Endpoint\Booking\BookingApi;
+use Bring\Api\Endpoint\Documents\DocumentsApi;
+use Bring\Api\Endpoint\Invoice\InvoiceApi;
 use Bring\Api\Endpoint\ModifyDelivery\ModifyDeliveryApi;
 use Bring\Api\Endpoint\OrderManagement\OrderManagementApi;
 use Bring\Api\Endpoint\PickupPoint\PickupPointApi;
@@ -171,6 +173,16 @@ final class ApiClient
     public function reports(): ReportsApi
     {
         return new ReportsApi($this->transport);
+    }
+
+    public function invoice(): InvoiceApi
+    {
+        return new InvoiceApi($this->transport);
+    }
+
+    public function documents(): DocumentsApi
+    {
+        return new DocumentsApi($this->transport);
     }
 
     public function postalCode(): PostalCodeApi
