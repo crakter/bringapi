@@ -9,6 +9,7 @@ use Bring\Api\Endpoint\Booking\BookingProduct;
 use Bring\Api\Endpoint\Booking\Incoterm;
 use Bring\Api\Endpoint\Booking\WhoPaysInvoice;
 use Bring\Api\Enum\AdditionalService;
+use Bring\Api\Enum\Country;
 use Bring\Api\Enum\Product;
 use Bring\Api\Exception\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -108,9 +109,18 @@ final class BookingProductTest extends TestCase
         self::assertSame('OIL_EXPRESS', $product->code());
     }
 
-    public function testEnumProductStillUsesTheBookingCode(): void
+    public function testEnumProductWithoutCountriesAssumesDomesticNorway(): void
     {
-        self::assertSame(Product::BUSINESS_PARCEL->bookingProductId(), (new BookingProduct(Product::BUSINESS_PARCEL))->code());
+        self::assertSame('5000', (new BookingProduct(Product::BUSINESS_PARCEL))->code());
+    }
+
+    public function testEnumProductUsesTheCodeForTheRoute(): void
+    {
+        $product = new BookingProduct(Product::PICKUP_PARCEL);
+
+        self::assertSame('5800', $product->code(Country::NO, Country::NO));
+        self::assertSame('0340', $product->code(Country::NO, Country::DK));
+        self::assertSame('0340', $product->toArray(Country::SE, Country::SE)['id']);
     }
 
     public function testMessageForRecipientLongerThan400IsRejected(): void

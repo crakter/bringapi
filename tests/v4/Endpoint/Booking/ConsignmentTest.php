@@ -203,7 +203,35 @@ final class ConsignmentTest extends TestCase
     {
         $a = self::consignment(returnProduct: Product::RETURN_PICKUP_PARCEL)->toArray();
 
-        self::assertSame(['id' => Product::RETURN_PICKUP_PARCEL->bookingProductId()], $a['returnProduct']);
+        self::assertSame(['id' => '9300'], $a['returnProduct']);
+    }
+
+    public function testCrossBorderProductsGetTheirCrossBorderCode(): void
+    {
+        // BUSINESS_PARCEL is 5000 inside Norway but 0330 from Norway to
+        // Sweden; its return counterpart likewise 9000 / 0331.
+        $a = (new Consignment(
+            product: new BookingProduct(Product::BUSINESS_PARCEL),
+            sender: self::address('Demo Sender', Country::NO),
+            recipient: self::address('Demo Recipient', Country::SE),
+            packages: [new Package(weightInKg: 1)],
+            returnProduct: Product::RETURN_BUSINESS_PARCEL,
+        ))->toArray();
+
+        self::assertSame('0330', $a['product']['id']);
+        self::assertSame(['id' => '0331'], $a['returnProduct']);
+    }
+
+    public function testDomesticNorwayProductsGetTheirDomesticCode(): void
+    {
+        $a = (new Consignment(
+            product: new BookingProduct(Product::HOME_DELIVERY_PARCEL),
+            sender: self::address('Demo Sender', Country::NO),
+            recipient: self::address('Demo Recipient', Country::NO),
+            packages: [new Package(weightInKg: 1)],
+        ))->toArray();
+
+        self::assertSame('5600', $a['product']['id']);
     }
 
     public function testConsolidatedShipmentIdLongerThan35IsRejected(): void

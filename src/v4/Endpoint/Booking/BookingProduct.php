@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Bring\Api\Endpoint\Booking;
 
 use Bring\Api\Enum\AdditionalService;
+use Bring\Api\Enum\Country;
 use Bring\Api\Enum\Product;
 use Bring\Api\Exception\InvalidArgumentException;
 
@@ -41,18 +42,29 @@ final class BookingProduct
         }
     }
 
-    /** product.id as sent to Bring. */
-    public function code(): string
+    /**
+     * product.id as sent to Bring: the service code for this route.
+     *
+     * Several products have one code inside Norway and another across a
+     * border (BUSINESS_PARCEL is 5000 domestic, 0330 otherwise), so pass the
+     * sender's and recipient's countries. {@see Consignment} does. Without
+     * them the domestic-Norway code is assumed.
+     */
+    public function code(?Country $from = null, ?Country $to = null): string
     {
-        // Booking API wants the numeric service code in product.id, not the
-        // string enum value the Shipping Guide uses (see Product::bookingProductId).
-        return $this->id instanceof Product ? $this->id->bookingProductId() : $this->id;
+        if (!$this->id instanceof Product) {
+            return $this->id;
+        }
+
+        return $from !== null && $to !== null
+            ? $this->id->codeFor($from, $to)
+            : $this->id->bookingProductId();
     }
 
     /** @return array<string, mixed> */
-    public function toArray(): array
+    public function toArray(?Country $from = null, ?Country $to = null): array
     {
-        $a = ['id' => $this->code()];
+        $a = ['id' => $this->code($from, $to)];
         if ($this->additionalServices !== []) {
             $a['additionalServices'] = array_map(
                 static fn (AdditionalService|BookingAdditionalService|string $s): array => match (true) {

@@ -117,7 +117,7 @@ final class Consignment
     {
         $a = [
             'shippingDateTime' => $this->shippingDateTime->format(\DateTimeInterface::ATOM),
-            'product' => $this->product->toArray(),
+            'product' => $this->product->toArray($this->sender->countryCode, $this->recipient->countryCode),
             'parties' => [
                 'sender' => $this->sender->toArray(),
                 'recipient' => $this->recipient->toArray(),
@@ -147,7 +147,10 @@ final class Consignment
         }
         if ($this->returnProduct !== null) {
             $a['returnProduct'] = [
-                'id' => $this->returnProduct instanceof Product ? $this->returnProduct->bookingProductId() : $this->returnProduct,
+                // The return travels from the recipient back to the sender.
+                'id' => $this->returnProduct instanceof Product
+                    ? $this->returnProduct->codeFor($this->recipient->countryCode, $this->sender->countryCode)
+                    : $this->returnProduct,
             ];
         }
         if ($this->generateQrCodes !== null) {
