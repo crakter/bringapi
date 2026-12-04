@@ -16,6 +16,11 @@ use Bring\Api\Http\HttpMethod;
  * paths, Bring's spec gives the country code of this one in upper case
  * ("NO"), so it is sent that way.
  *
+ * Optional `from_date` (first date, not in the past) and
+ * `look_ahead_days` (default 14, max 14). The spec types from_date as
+ * "dd-MMM-yyyy", but the API's own INVALID_DATE_FORMAT message asks for
+ * an ISO date ("e.g. 2023-03-23"), which is what is sent.
+ *
  * @extends AbstractJsonEndpoint<MailboxDeliveryDatesResponse>
  */
 final class MailboxDeliveryDatesEndpoint extends AbstractJsonEndpoint
@@ -23,6 +28,8 @@ final class MailboxDeliveryDatesEndpoint extends AbstractJsonEndpoint
     public function __construct(
         private readonly Country $country,
         private readonly string $postalCode,
+        private readonly ?\DateTimeInterface $fromDate = null,
+        private readonly ?int $lookAheadDays = null,
     ) {
     }
 
@@ -40,6 +47,21 @@ final class MailboxDeliveryDatesEndpoint extends AbstractJsonEndpoint
             $this->country->value,
             rawurlencode($this->postalCode),
         );
+    }
+
+    /** @return array<string, mixed> */
+    #[\Override]
+    protected function queryParameters(): array
+    {
+        $q = [];
+        if ($this->fromDate !== null) {
+            $q['from_date'] = $this->fromDate->format('Y-m-d');
+        }
+        if ($this->lookAheadDays !== null) {
+            $q['look_ahead_days'] = $this->lookAheadDays;
+        }
+
+        return $q;
     }
 
     /** @param array<mixed, mixed> $decoded */

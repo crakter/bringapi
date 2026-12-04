@@ -46,8 +46,19 @@ final class AddressApi
         return $this->transport->send(new SuggestionsEndpoint($country, $query, $page, $limit));
     }
 
-    public function mailboxDeliveryDates(Country $country, string $postalCode): MailboxDeliveryDatesResponse
-    {
-        return $this->transport->send(new MailboxDeliveryDatesEndpoint($country, $postalCode));
+    /**
+     * Coming dates when the mail carrier visits the postal code.
+     * Norwegian postal codes only.
+     *
+     * @param \DateTimeInterface|null $fromDate      first date to consider; must not be in the past
+     * @param int|null                $lookAheadDays days ahead to return (Bring's default and max: 14)
+     */
+    public function mailboxDeliveryDates(
+        Country $country,
+        string $postalCode,
+        ?\DateTimeInterface $fromDate = null,
+        ?int $lookAheadDays = null,
+    ): MailboxDeliveryDatesResponse {
+        return $this->transport->send(new MailboxDeliveryDatesEndpoint($country, $postalCode, $fromDate, $lookAheadDays));
     }
 }

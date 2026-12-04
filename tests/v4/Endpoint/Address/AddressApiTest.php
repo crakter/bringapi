@@ -194,6 +194,15 @@ final class AddressApiTest extends TestCase
         self::assertSame('2023-02-06', $resp->deliveryDates[0]->format('Y-m-d'));
     }
 
+    public function testMailboxDeliveryDatesSendsFromDateAndLookAhead(): void
+    {
+        $client = new RecordingClient([self::json('{"delivery_dates":[]}')]);
+
+        self::api($client)->address()->mailboxDeliveryDates(Country::NO, '1555', new \DateTimeImmutable('2027-03-23 15:00'), 7);
+
+        self::assertSame('from_date=2027-03-23&look_ahead_days=7', $client->lastRequest()->getUri()->getQuery());
+    }
+
     public function testSuggestionsSendsQParameter(): void
     {
         $client = new RecordingClient([self::json(self::SUGGESTIONS)]);
