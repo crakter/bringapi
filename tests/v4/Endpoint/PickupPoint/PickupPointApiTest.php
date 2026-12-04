@@ -47,6 +47,34 @@ final class PickupPointApiTest extends TestCase
         self::assertStringEndsWith('/SE/location/59.331,18.064.json', $uri);
     }
 
+    public function testByIdReadsFirstEntryOfPickupPointList(): void
+    {
+        $client = new RecordingClient([new Response(200, [], self::fixture('by-id.json'))]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        $resp = $api->pickupPoint()->byId(Country::NO, '111755');
+
+        self::assertNotNull($resp->pickupPoint);
+        self::assertSame('111755', $resp->pickupPoint->id);
+        self::assertSame('Pakkeboks KIWI Lervig Brygge', $resp->pickupPoint->name);
+    }
+
+    public function testByIdWithEmptyListHasNoPickupPoint(): void
+    {
+        $client = new RecordingClient([new Response(200, [], '{"pickupPoint":[]}')]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+
+        self::assertNull($api->pickupPoint()->byId(Country::NO, '1')->pickupPoint);
+    }
+
+    private static function fixture(string $name): string
+    {
+        $body = file_get_contents(__DIR__ . '/fixtures/' . $name);
+        self::assertIsString($body);
+
+        return $body;
+    }
+
     public function testUnsupportedCountryRejected(): void
     {
         $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), new RecordingClient([]));
