@@ -16,7 +16,7 @@ final class BookingApi
     }
 
     /**
-     * Book one or more consignments. Pass {@see BookingRequest::asTest()} (or
+     * Book one consignment (POST /booking/api/create). Pass {@see BookingRequest::asTest()} (or
      * {@see \Bring\Api\ApiClient::withTestMode()} on the facade) to set
      * X-Bring-Test-Indicator so Bring does not actually generate labels.
      */
