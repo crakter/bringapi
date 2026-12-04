@@ -21,7 +21,6 @@ use Bring\Api\Endpoint\Booking\BookingProduct;
 use Bring\Api\Endpoint\Booking\BookingRequest;
 use Bring\Api\Endpoint\Booking\Consignment;
 use Bring\Api\Endpoint\Pickup\PickupAddress;
-use Bring\Api\Endpoint\Pickup\PickupApi;
 use Bring\Api\Endpoint\Pickup\PickupDetails;
 use Bring\Api\Endpoint\Pickup\PickupOrderRequest;
 use Bring\Api\Endpoint\Pickup\PickupPackages;
@@ -88,8 +87,7 @@ try {
         printf("  tracking: %s\n", $c->trackingUrl() ?? '(none)');
     }
 
-    $pickup = new PickupApi($bring->transport());
-    $order = $pickup->create(new PickupOrderRequest(
+    $order = $bring->pickup()->create(new PickupOrderRequest(
         service: PickupService::PARCEL,
         countryCode: Country::NO,
         customerNumber: $customerNumber,

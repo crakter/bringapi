@@ -30,7 +30,7 @@ final class CustomerInfoApiTest extends TestCase
         $client = new RecordingClient([new Response(200, ['Content-Type' => 'application/json'], self::SPEC_EXAMPLE)]);
         $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k', 'https://example.com'), $client);
 
-        $resp = (new CustomerInfoApi($api->transport()))->customers();
+        $resp = $api->customerInfo()->customers();
 
         $req = $client->lastRequest();
         self::assertSame('GET', $req->getMethod());

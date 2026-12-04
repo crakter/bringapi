@@ -150,9 +150,9 @@ final class PickupApiTest extends TestCase
     public function testModifyAndCancelNeverCarryTheTestHeader(): void
     {
         $client = new RecordingClient([new Response(200, [], '{"status":"ACCEPTED"}'), new Response(200, [], '{"status":"ACCEPTED"}')]);
-        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k', 'https://example.com'), $client, retry: false)
-            ->withTestMode();
-        $pickup = new PickupApi($api->transport());
+        $pickup = ApiClient::withCredentials(new Credentials('me@example.com', 'k', 'https://example.com'), $client, retry: false)
+            ->withTestMode()
+            ->pickup();
 
         $pickup->modify('1', new \DateTimeImmutable('2026-05-06'));
         self::assertSame('', $client->lastRequest()->getHeaderLine(HeaderNames::TEST_MODE));
@@ -239,9 +239,8 @@ final class PickupApiTest extends TestCase
 
     private static function api(RecordingClient $client): PickupApi
     {
-        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k', 'https://example.com'), $client, retry: false);
-
-        return new PickupApi($api->transport());
+        return ApiClient::withCredentials(new Credentials('me@example.com', 'k', 'https://example.com'), $client, retry: false)
+            ->pickup();
     }
 
     private static function minimalOrder(): PickupOrderRequest

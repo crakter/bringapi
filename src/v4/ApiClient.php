@@ -10,11 +10,13 @@ use Bring\Api\Auth\HeaderAuthorization;
 use Bring\Api\Auth\NullAuthorization;
 use Bring\Api\Endpoint\Address\AddressApi;
 use Bring\Api\Endpoint\Booking\BookingApi;
+use Bring\Api\Endpoint\CustomerInfo\CustomerInfoApi;
 use Bring\Api\Endpoint\Documents\DocumentsApi;
 use Bring\Api\Endpoint\EventCast\EventCastApi;
 use Bring\Api\Endpoint\Invoice\InvoiceApi;
 use Bring\Api\Endpoint\ModifyDelivery\ModifyDeliveryApi;
 use Bring\Api\Endpoint\OrderManagement\OrderManagementApi;
+use Bring\Api\Endpoint\Pickup\PickupApi;
 use Bring\Api\Endpoint\PickupPoint\PickupPointApi;
 use Bring\Api\Endpoint\PostalCode\PostalCodeApi;
 use Bring\Api\Endpoint\Reports\ReportsApi;
@@ -164,6 +166,18 @@ final class ApiClient
     public function booking(): BookingApi
     {
         return new BookingApi($this->transport);
+    }
+
+    /** Pickup API: order, modify and cancel pickups, list pickup options. */
+    public function pickup(): PickupApi
+    {
+        return new PickupApi($this->transport);
+    }
+
+    /** Customer Info API: customer numbers and the services each may book. */
+    public function customerInfo(): CustomerInfoApi
+    {
+        return new CustomerInfoApi($this->transport);
     }
 
     public function tracking(): TrackingApi
