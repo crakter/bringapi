@@ -28,7 +28,12 @@ use ReflectionProperty;
  * @author Martin Madsen <crakter@gmail.com>
  * @deprecated since 4.0. Replaced by typed request DTOs under
  *             Bring\Api\Endpoint\<Api>\*Request. Kept for v3 compatibility.
+ *
+ * Entities store arbitrary request fields as properties (set(), __set(),
+ * __call('setXxx')), e.g. report-specific parameters; #[\AllowDynamicProperties]
+ * keeps PHP >= 8.2 from raising "Creation of dynamic property" deprecations.
  */
+#[\AllowDynamicProperties]
 abstract class ApiEntityBase
 {
     /**

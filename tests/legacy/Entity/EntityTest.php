@@ -93,6 +93,29 @@ class EntityTest extends TestCase
         $this->class->setQ('testing');
         $this->assertSame('testing', $this->class->getQ());
     }
+
+    /**
+     * Entities keep arbitrary request fields as properties; PHP >= 8.2 must not
+     * flag that as a deprecated dynamic property.
+     */
+    public function testDynamicPropertiesRaiseNoDeprecation(): void
+    {
+        $deprecations = [];
+        set_error_handler(static function (int $errno, string $errstr) use (&$deprecations): bool {
+            $deprecations[] = $errstr;
+
+            return true;
+        }, E_DEPRECATED);
+        try {
+            (new TrackingEntity())->setCallback('cb');
+            (new ReportsEntity())->setCustomerSpecificParameter('x');
+            (new EntityTesting())->set(['dynamic' => 'value']);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame([], $deprecations);
+    }
 }
 
 class EntityTesting extends ApiEntityBase implements ApiEntityInterface
