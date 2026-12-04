@@ -11,11 +11,13 @@ use Bring\Api\Dto\Contact;
 use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressEndpoint;
 use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressRequest;
 use Bring\Api\Endpoint\ModifyDelivery\ModifyDeliveryApi;
+use Bring\Api\Endpoint\ModifyDelivery\ModifyDeliveryResponse;
 use Bring\Api\Endpoint\ModifyDelivery\StopShipmentEndpoint;
 use Bring\Api\Endpoint\ModifyDelivery\StopShipmentRequest;
 use Bring\Api\Endpoint\ModifyDelivery\UpdateContactEndpoint;
 use Bring\Api\Endpoint\ModifyDelivery\UpdateContactRequest;
 use Bring\Api\Enum\Country;
+use Bring\Api\Exception\BringApiException;
 use Bring\Api\Http\HeaderNames;
 use Bring\Api\Tests\Support\RecordingClient;
 use GuzzleHttp\Psr7\Response;
@@ -26,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(StopShipmentEndpoint::class)]
 #[CoversClass(ChangeAddressEndpoint::class)]
 #[CoversClass(UpdateContactEndpoint::class)]
+#[CoversClass(ModifyDeliveryResponse::class)]
 final class ModifyDeliveryApiTest extends TestCase
 {
     private const CREATED = '{"code":"201","message":"Successfully submitted stop delivery order","title":"CREATED"}';
@@ -74,5 +77,51 @@ final class ModifyDeliveryApiTest extends TestCase
         self::assertSame('POST', $request->getMethod());
         self::assertSame('https://www.mybring.com/modify-delivery/modifications/contactDetails', (string) $request->getUri());
         self::assertFalse($request->hasHeader(HeaderNames::TEST_MODE));
+    }
+
+    public function testParsesDocumentedCreatedAcknowledgement(): void
+    {
+        $response = $this->api->stopShipment(new StopShipmentRequest('SHIPMENT_NUMBER'));
+
+        self::assertSame('201', $response->code);
+        self::assertSame('CREATED', $response->status);
+        self::assertSame('Successfully submitted stop delivery order', $response->message);
+        self::assertTrue($response->isCreated());
+    }
+
+    public function testReadsStatusFieldFromPublishedSchema(): void
+    {
+        $response = ModifyDeliveryResponse::fromArray(['message' => 'ok', 'status' => 'CREATED']);
+
+        self::assertSame('CREATED', $response->status);
+        self::assertNull($response->code);
+        self::assertTrue($response->isCreated());
+    }
+
+    public function testEmptyBodyIsNotReportedAsCreated(): void
+    {
+        $response = ModifyDeliveryResponse::fromArray([]);
+
+        self::assertSame('', $response->status);
+        self::assertFalse($response->isCreated());
+    }
+
+    public function testNoLongerEligibleSurfacesAsBringApiException(): void
+    {
+        $client = new RecordingClient([new Response(
+            412,
+            ['Content-Type' => 'application/json'],
+            '{"code":"412","message":"Shipment is no longer eligible for modification.","title":"PRECONDITION_FAILED"}',
+        )]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client)->modifyDelivery();
+
+        try {
+            $api->stopShipment(new StopShipmentRequest('SHIPMENT_NUMBER'));
+            self::fail('Expected BringApiException');
+        } catch (BringApiException $e) {
+            self::assertSame(412, $e->getStatusCode());
+            self::assertSame('412', $e->getErrors()[0]->code);
+            self::assertSame('Shipment is no longer eligible for modification.', $e->getErrors()[0]->message);
+        }
     }
 }
