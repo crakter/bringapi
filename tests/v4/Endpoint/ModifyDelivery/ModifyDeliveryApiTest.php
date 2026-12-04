@@ -6,12 +6,13 @@ namespace Bring\Api\Tests\Endpoint\ModifyDelivery;
 
 use Bring\Api\ApiClient;
 use Bring\Api\Auth\Credentials;
-use Bring\Api\Dto\Address;
 use Bring\Api\Dto\Contact;
 use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressEndpoint;
 use Bring\Api\Endpoint\ModifyDelivery\ChangeAddressRequest;
 use Bring\Api\Endpoint\ModifyDelivery\ModifyDeliveryApi;
 use Bring\Api\Endpoint\ModifyDelivery\ModifyDeliveryResponse;
+use Bring\Api\Endpoint\ModifyDelivery\NewRecipientAddress;
+use Bring\Api\Endpoint\ModifyDelivery\RecipientAddress;
 use Bring\Api\Endpoint\ModifyDelivery\StopShipmentEndpoint;
 use Bring\Api\Endpoint\ModifyDelivery\StopShipmentRequest;
 use Bring\Api\Endpoint\ModifyDelivery\UpdateContactEndpoint;
@@ -31,6 +32,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(UpdateContactEndpoint::class)]
 #[CoversClass(ModifyDeliveryResponse::class)]
 #[CoversClass(StopShipmentRequest::class)]
+#[CoversClass(ChangeAddressRequest::class)]
+#[CoversClass(NewRecipientAddress::class)]
+#[CoversClass(RecipientAddress::class)]
 final class ModifyDeliveryApiTest extends TestCase
 {
     private const CREATED = '{"code":"201","message":"Successfully submitted stop delivery order","title":"CREATED"}';
@@ -75,15 +79,111 @@ final class ModifyDeliveryApiTest extends TestCase
 
     public function testChangeAddressPostsToDocumentedPath(): void
     {
-        $this->api->changeAddress(new ChangeAddressRequest(
-            'SHIPMENT_NUMBER',
-            new Address('Ola', 'ADDRESS_LINE_1', null, '0121', 'OSLO', Country::NO),
-        ));
+        $this->api->changeAddress(self::changeAddressRequest());
 
         $request = $this->client->lastRequest();
         self::assertSame('POST', $request->getMethod());
         self::assertSame('https://www.mybring.com/modify-delivery/modifications/address', (string) $request->getUri());
         self::assertFalse($request->hasHeader(HeaderNames::TEST_MODE));
+    }
+
+    public function testChangeAddressSendsDocumentedBody(): void
+    {
+        $this->api->changeAddress(self::changeAddressRequest());
+
+        // Bring's request example, with the fee and currency the schema requires.
+        $expected = <<<'JSON'
+            {
+              "changeAddressFee": 206.25,
+              "currencyCode": "DKK",
+              "newAddress": {
+                "addressLine1": "ADDRESS_LINE_1",
+                "addressLine2": "ADDRESS_LINE_1 CAN BE NULL OR EMPTY",
+                "city": "OSLO",
+                "countryCode": "NO",
+                "emailAddress": " ",
+                "phoneNumber": " ",
+                "postalCode": "0121"
+              },
+              "oldAddress": {
+                "addressLine1": "ADDRESS_LINE_1",
+                "addressLine2": "ADDRESS_LINE_2",
+                "city": "CITY",
+                "countryCode": "NO",
+                "postalCode": "2212"
+              },
+              "shipmentNumber": "SHIPMENT_NUMBER"
+            }
+            JSON;
+        self::assertJsonStringEqualsJsonString($expected, (string) $this->client->lastRequest()->getBody());
+    }
+
+    public function testChangeAddressSendsNewContactDetailsAndOmitsMissingAddressLine2(): void
+    {
+        $request = new ChangeAddressRequest(
+            'SHIPMENT_NUMBER',
+            new NewRecipientAddress('Storgata 1', '0121', 'OSLO', 'no', emailAddress: 'a@example.com', phoneNumber: '+4712345678'),
+            new RecipientAddress('Gamleveien 2', '2212', 'KONGSVINGER', Country::NO),
+            '206.25',
+            'NOK',
+        );
+
+        $body = $request->toArray();
+        self::assertSame(206.25, $body['changeAddressFee']);
+        self::assertSame('NO', $body['newAddress']['countryCode']);
+        self::assertSame('a@example.com', $body['newAddress']['emailAddress']);
+        self::assertSame('+4712345678', $body['newAddress']['phoneNumber']);
+        self::assertArrayNotHasKey('addressLine2', $body['newAddress']);
+        self::assertArrayNotHasKey('addressLine2', $body['oldAddress']);
+    }
+
+    public function testChangeAddressRejectsCountriesBringDoesNotServe(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('countryCode must be one of NO, SE, DK');
+        new RecipientAddress('Street 1', '12345', 'Helsinki', Country::FI);
+    }
+
+    public function testChangeAddressRejectsNonNumericFee(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new ChangeAddressRequest(
+            'SHIPMENT_NUMBER',
+            new NewRecipientAddress('Storgata 1', '0121', 'OSLO', Country::NO),
+            new RecipientAddress('Gamleveien 2', '2212', 'KONGSVINGER', Country::NO),
+            'free',
+            'NOK',
+        );
+    }
+
+    public function testChangeAddressRejectsEmptyRequiredAddressField(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('NewRecipientAddress: city must not be empty.');
+        new NewRecipientAddress('Storgata 1', '0121', '', Country::NO);
+    }
+
+    private static function changeAddressRequest(): ChangeAddressRequest
+    {
+        return new ChangeAddressRequest(
+            shipmentNumber: 'SHIPMENT_NUMBER',
+            newAddress: new NewRecipientAddress(
+                addressLine1: 'ADDRESS_LINE_1',
+                postalCode: '0121',
+                city: 'OSLO',
+                countryCode: Country::NO,
+                addressLine2: 'ADDRESS_LINE_1 CAN BE NULL OR EMPTY',
+            ),
+            oldAddress: new RecipientAddress(
+                addressLine1: 'ADDRESS_LINE_1',
+                postalCode: '2212',
+                city: 'CITY',
+                countryCode: Country::NO,
+                addressLine2: 'ADDRESS_LINE_2',
+            ),
+            changeAddressFee: 206.25,
+            currencyCode: 'DKK',
+        );
     }
 
     public function testUpdateContactDetailsPostsToDocumentedPath(): void
