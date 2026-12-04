@@ -11,7 +11,10 @@ use Bring\Api\Http\HeaderNames;
 use Bring\Api\Http\HttpMethod;
 
 /**
- * POST https://api.bring.com/booking/api/booking
+ * POST https://api.bring.com/booking/api/create
+ *
+ * The only booking operation Bring documents (base URL
+ * https://api.bring.com/booking, path /api/create).
  *
  * @extends AbstractJsonEndpoint<BookingResponse>
  */
@@ -30,7 +33,7 @@ final class BookEndpoint extends AbstractJsonEndpoint implements SupportsTestMod
     #[\Override]
     protected function baseUri(): string
     {
-        return 'https://api.bring.com/booking/api/booking';
+        return 'https://api.bring.com/booking/api/create';
     }
 
     /** @return array<mixed, mixed>|null */

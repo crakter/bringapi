@@ -60,7 +60,7 @@ final class BookingApiTest extends TestCase
 
         $req = $client->lastRequest();
         self::assertSame('POST', $req->getMethod());
-        self::assertSame('https://api.bring.com/booking/api/booking', (string) $req->getUri());
+        self::assertSame('https://api.bring.com/booking/api/create', (string) $req->getUri());
         self::assertSame('true', $req->getHeaderLine(HeaderNames::TEST_MODE));
 
         $body = json_decode((string) $req->getBody(), true);
