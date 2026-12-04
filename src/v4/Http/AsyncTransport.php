@@ -6,6 +6,7 @@ namespace Bring\Api\Http;
 
 use Bring\Api\Auth\AuthorizationInterface;
 use Bring\Api\Endpoint\Endpoint;
+use Bring\Api\Endpoint\RequiresClientUrl;
 use Bring\Api\Endpoint\SupportsTestMode;
 use Bring\Api\Exception\BringApiException;
 use Bring\Api\Exception\BringTransportException;
@@ -79,6 +80,14 @@ final class AsyncTransport
     {
         $request = $endpoint->buildRequest($this->requests, $this->streams, $this->uris);
         $request = $this->auth->applyTo($request);
+        if ($endpoint instanceof RequiresClientUrl && $request->getHeaderLine(HeaderNames::CLIENT_URL) === '') {
+            throw new InvalidArgumentException(sprintf(
+                'Bring rejects %s %s without the %s header: pass clientUrl to Credentials.',
+                $request->getMethod(),
+                $request->getUri()->getPath(),
+                HeaderNames::CLIENT_URL,
+            ));
+        }
         if ($this->testMode && $endpoint instanceof SupportsTestMode) {
             $request = $request->withHeader(HeaderNames::TEST_MODE, 'true');
         }

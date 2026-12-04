@@ -19,6 +19,7 @@ use Bring\Api\Enum\Country;
 use Bring\Api\Enum\Product;
 use Bring\Api\Exception\BringApiException;
 use Bring\Api\Exception\BringTransportException;
+use Bring\Api\Exception\InvalidArgumentException;
 use Bring\Api\Exception\UnexpectedResponseException;
 use Bring\Api\Http\HeaderNames;
 use Bring\Api\Http\Transport;
@@ -67,7 +68,7 @@ final class TransportTest extends TestCase
             $this->factory,
             $this->factory,
             $this->factory,
-            new NullAuthorization(),
+            new HeaderAuthorization(new Credentials('me@example.com', 'k', 'https://example.com')),
         ))->withTestMode(true);
 
         $transport->send(new BookEndpoint(self::bookingRequest()));
@@ -325,5 +326,25 @@ final class TransportTest extends TestCase
             toPostalCode: '5003',
             packages: [['weightInGrams' => 1000]],
         )));
+    }
+
+    public function testBookingWithoutClientUrlFailsBeforeSending(): void
+    {
+        $client = new RecordingClient([new Response(200, [], '{}')]);
+        $transport = new Transport(
+            $client,
+            $this->factory,
+            $this->factory,
+            $this->factory,
+            new HeaderAuthorization(new Credentials('me@example.com', 'k')),
+        );
+
+        try {
+            $transport->send(new BookEndpoint(self::bookingRequest()));
+            self::fail('expected InvalidArgumentException');
+        } catch (InvalidArgumentException $e) {
+            self::assertStringContainsString('X-Bring-Client-URL', $e->getMessage());
+        }
+        self::assertSame([], $client->requests);
     }
 }

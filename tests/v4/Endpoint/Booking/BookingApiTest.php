@@ -25,7 +25,7 @@ final class BookingApiTest extends TestCase
     public function testBookSerialisesAndPostsToCorrectUrl(): void
     {
         $client = new RecordingClient([new Response(200, [], '{"consignments":[{"confirmation":{"consignmentNumber":"BR-1"}}]}')]);
-        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $client);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k', 'https://example.com'), $client);
 
         $sender = new Address(
             name: 'Sender Co',
