@@ -47,6 +47,34 @@ final class AddressApi
     }
 
     /**
+     * Addresses matching a structured query (Address API).
+     *
+     * @param int|null $limit results per page; Bring's default and max: 10
+     */
+    public function addresses(Country $country, AddressQuery $query, ?int $page = null, ?int $limit = null): AddressListResponse
+    {
+        return $this->transport->send(new AddressesEndpoint($country, $query, $page, $limit));
+    }
+
+    /**
+     * Address suggestions for a single free-text input (street address
+     * with house number and letter, place or PO box), prefix based.
+     *
+     * @param string   $query e.g. "kolåsveien 9", "storgata, son" or "postboks 506"
+     * @param int|null $limit results per page; Bring's default and max: 10
+     */
+    public function addressSuggestions(Country $country, string $query, ?int $page = null, ?int $limit = null): AddressListResponse
+    {
+        return $this->transport->send(new AddressSuggestionsEndpoint($country, $query, $page, $limit));
+    }
+
+    /** One address by its address_id (HTTP 404 when unknown). */
+    public function addressById(Country $country, string $addressId): AddressDetails
+    {
+        return $this->transport->send(new AddressByIdEndpoint($country, $addressId));
+    }
+
+    /**
      * Coming dates when the mail carrier visits the postal code.
      * Norwegian postal codes only.
      *
