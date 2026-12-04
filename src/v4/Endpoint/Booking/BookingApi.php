@@ -35,6 +35,11 @@ final class BookingApi
         return $this->transport->send(new PickupEndpoint($request));
     }
 
+    /**
+     * @deprecated since 4.x, use {@see \Bring\Api\Endpoint\CustomerInfo\CustomerInfoApi::customers()}.
+     *             The list moved to Bring's Customer Info API; this calls
+     *             GET https://api.bring.com/customer-info/customers.
+     */
     public function customers(): CustomersResponse
     {
         return $this->transport->send(new CustomersEndpoint());

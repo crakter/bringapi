@@ -15,6 +15,7 @@ use Bring\Api\Enum\AdditionalService;
 use Bring\Api\Enum\Country;
 use Bring\Api\Enum\Product;
 use Bring\Api\Http\HeaderNames;
+use Bring\Api\Tests\Endpoint\CustomerInfo\CustomerInfoApiTest;
 use Bring\Api\Tests\Support\RecordingClient;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -127,5 +128,20 @@ final class BookingApiTest extends TestCase
 
         self::assertSame('123456789012345678', $resp->confirmationNumber);
         self::assertSame('https://www.mybring.com/order-pickup/receipt/x', $resp->order?->url);
+    }
+
+    public function testLegacyCustomersCallsTheCustomerInfoApi(): void
+    {
+        $client = new RecordingClient([new Response(200, [], CustomerInfoApiTest::SPEC_EXAMPLE)]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k', 'https://example.com'), $client);
+
+        $resp = $api->booking()->customers();
+
+        self::assertSame('https://api.bring.com/customer-info/customers', (string) $client->lastRequest()->getUri());
+        self::assertCount(2, $resp->customers);
+        self::assertSame('5', $resp->customers[0]['customerNumber']);
+        self::assertSame('Demo customer (00000000005)', $resp->customers[0]['name']);
+        self::assertSame('NO', $resp->customers[0]['countryCode']);
+        self::assertContains('PICKUP_PARCEL', $resp->customers[0]['products']);
     }
 }
