@@ -16,6 +16,7 @@ use Bring\Api\Endpoint\Booking\PickupRequest;
 use Bring\Api\Enum\AdditionalService;
 use Bring\Api\Enum\Country;
 use Bring\Api\Enum\Product;
+use Bring\Api\Exception\InvalidArgumentException;
 use Bring\Api\Http\HeaderNames;
 use Bring\Api\Tests\Endpoint\CustomerInfo\CustomerInfoApiTest;
 use Bring\Api\Tests\Support\RecordingClient;
@@ -161,5 +162,15 @@ final class BookingApiTest extends TestCase
             $consignment->shippingDateTime->format(\DateTimeInterface::ATOM),
             $consignment->toArray()['shippingDateTime'],
         );
+    }
+
+    public function testMoreThanOneConsignmentIsRejected(): void
+    {
+        $address = new Address('A', 'Street 1', null, '0150', 'Oslo', Country::NO);
+        $consignment = new Consignment(new BookingProduct(Product::BUSINESS_PARCEL), $address, $address, [new Package(weightInKg: 1)]);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('BOOK-INPUT-005');
+        new BookingRequest('1', '5', [$consignment, $consignment]);
     }
 }

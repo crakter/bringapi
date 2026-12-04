@@ -11,15 +11,19 @@ use Bring\Api\Enum\Product;
 use Bring\Api\Exception\InvalidArgumentException;
 
 /**
- * Bring Booking API request body. One BookingRequest produces one or more
- * consignments in the same POST.
+ * Bring Booking API request body: exactly one consignment per POST.
+ *
+ * Bring books each shipment individually and answers BOOK-INPUT-005
+ * "Multiple consignments in one booking is not supported" otherwise, so
+ * the constructor rejects more than one consignment; send one request per
+ * consignment instead.
  */
 final class BookingRequest
 {
     /**
      * @param string                  $schemaVersion  current Bring Booking API schema version (currently "1")
      * @param string                  $customerNumber Mybring customer number, e.g. "PARCELS_NORWAY-10001123123"
-     * @param list<Consignment>       $consignments
+     * @param list<Consignment>       $consignments   exactly one (Bring rejects more)
      * @param bool                    $testIndicator  sends the X-Bring-Test-Indicator header (never the deprecated body field)
      */
     public function __construct(
@@ -30,6 +34,11 @@ final class BookingRequest
     ) {
         if ($consignments === []) {
             throw new InvalidArgumentException('BookingRequest: at least one consignment is required.');
+        }
+        if (count($consignments) > 1) {
+            throw new InvalidArgumentException(
+                'BookingRequest: Bring books one consignment per request (BOOK-INPUT-005); send one BookingRequest per consignment.',
+            );
         }
         if ($customerNumber === '') {
             throw new InvalidArgumentException('BookingRequest: customerNumber must not be empty.');
