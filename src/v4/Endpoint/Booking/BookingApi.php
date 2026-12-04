@@ -44,4 +44,10 @@ final class BookingApi
     {
         return $this->transport->send(new CustomersEndpoint());
     }
+
+    /** Every error code the Booking API can return, with its message (GET /booking/api/errors). */
+    public function errorTypes(): ErrorTypesResponse
+    {
+        return $this->transport->send(new ErrorTypesEndpoint());
+    }
 }

@@ -199,4 +199,21 @@ final class BookingApiTest extends TestCase
         self::assertSame(['label' => ['generation' => 'NONE']], $request->toArray()['options']);
         self::assertArrayNotHasKey('options', BookingRequest::create('5', $consignment)->toArray());
     }
+
+    public function testErrorTypesListsBookingErrorCodes(): void
+    {
+        // Start of the spec's "Error Response" example.
+        $client = new RecordingClient([new Response(200, [], '{"errorTypes":[{"code":"BOOK-INPUT-001","message":"Bad request","suffixable":false},{"code":"BOOK-INPUT-005","message":"Multiple consignments in one booking is not supported","suffixable":false}]}')]);
+        $api = ApiClient::withCredentials(new Credentials('me@example.com', 'k', 'https://example.com'), $client);
+
+        $resp = $api->booking()->errorTypes();
+
+        $req = $client->lastRequest();
+        self::assertSame('GET', $req->getMethod());
+        self::assertSame('https://api.bring.com/booking/api/errors', (string) $req->getUri());
+        self::assertCount(2, $resp->errorTypes);
+        self::assertSame(['code' => 'BOOK-INPUT-001', 'message' => 'Bad request', 'suffixable' => false], $resp->errorTypes[0]);
+        self::assertSame('Multiple consignments in one booking is not supported', $resp->messageFor('BOOK-INPUT-005'));
+        self::assertNull($resp->messageFor('NOPE'));
+    }
 }
