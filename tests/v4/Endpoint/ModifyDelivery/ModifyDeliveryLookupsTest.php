@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bring\Api\Tests\Endpoint\ModifyDelivery;
+
+use Bring\Api\ApiClient;
+use Bring\Api\Auth\Credentials;
+use Bring\Api\Endpoint\ModifyDelivery\AllowedModificationsEndpoint;
+use Bring\Api\Endpoint\ModifyDelivery\AllowedModificationsResponse;
+use Bring\Api\Endpoint\ModifyDelivery\ModifyDeliveryApi;
+use Bring\Api\Exception\BringApiException;
+use Bring\Api\Exception\InvalidArgumentException;
+use Bring\Api\Tests\Support\RecordingClient;
+use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+/** The read-only Modify Delivery endpoints; bodies are Bring's documented examples. */
+#[CoversClass(ModifyDeliveryApi::class)]
+#[CoversClass(AllowedModificationsEndpoint::class)]
+#[CoversClass(AllowedModificationsResponse::class)]
+final class ModifyDeliveryLookupsTest extends TestCase
+{
+    private RecordingClient $client;
+
+    public function testAllowedModificationsQueriesShipmentAndParsesCauses(): void
+    {
+        $api = $this->api(200, <<<'JSON'
+            {
+              "allowedModifications": ["MODIFY_COD", "CHANGE_ADDRESS"],
+              "failureCauses": {"STOP_DELIVERY": ["PRODUCT_NOT_VALID_FOR_REQUEST"]},
+              "userLang": "en"
+            }
+            JSON);
+
+        $allowed = $api->allowedModifications('707262014721', 'en');
+
+        $request = $this->client->lastRequest();
+        self::assertSame('GET', $request->getMethod());
+        self::assertSame('https://www.mybring.com/modify-delivery/allowed-modification?q=707262014721&language=en', (string) $request->getUri());
+        self::assertSame(['MODIFY_COD', 'CHANGE_ADDRESS'], $allowed->allowedModifications);
+        self::assertTrue($allowed->isAllowed(AllowedModificationsResponse::CHANGE_ADDRESS));
+        self::assertFalse($allowed->isAllowed(AllowedModificationsResponse::STOP_DELIVERY));
+        self::assertSame(['PRODUCT_NOT_VALID_FOR_REQUEST'], $allowed->failureCausesFor(AllowedModificationsResponse::STOP_DELIVERY));
+        self::assertSame([], $allowed->failureCausesFor(AllowedModificationsResponse::MODIFY_COD));
+        self::assertSame('en', $allowed->userLang);
+    }
+
+    public function testAllowedModificationsOmitsLanguageByDefault(): void
+    {
+        $api = $this->api(200, '{"allowedModifications":[],"failureCauses":{}}');
+
+        $api->allowedModifications('707262014721');
+
+        self::assertSame('q=707262014721', $this->client->lastRequest()->getUri()->getQuery());
+    }
+
+    public function testAllowedModificationsRejectsEmptyShipmentNumber(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new AllowedModificationsEndpoint('');
+    }
+
+    public function testShipmentNotFoundIsThrown(): void
+    {
+        $api = $this->api(404, '{"code":"404","message":"No tracking details for query SHIPMENT_NUMBER","title":"NOT_FOUND"}');
+
+        try {
+            $api->allowedModifications('SHIPMENT_NUMBER');
+            self::fail('Expected BringApiException');
+        } catch (BringApiException $e) {
+            self::assertSame(404, $e->getStatusCode());
+            self::assertSame('No tracking details for query SHIPMENT_NUMBER', $e->getErrors()[0]->message);
+        }
+    }
+
+    private function api(int $status, string $body): ModifyDeliveryApi
+    {
+        $this->client = new RecordingClient([new Response($status, ['Content-Type' => 'application/json'], $body)]);
+
+        return ApiClient::withCredentials(new Credentials('me@example.com', 'k'), $this->client)->modifyDelivery();
+    }
+}

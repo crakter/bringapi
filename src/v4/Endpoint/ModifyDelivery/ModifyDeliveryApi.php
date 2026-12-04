@@ -26,6 +26,17 @@ final class ModifyDeliveryApi
     {
     }
 
+    /**
+     * Which modifications Bring allows on the shipment, and why the others
+     * are not (GET /modify-delivery/allowed-modification).
+     *
+     * @param string|null $language passed through as Bring's "language" query parameter
+     */
+    public function allowedModifications(string $shipmentNumber, ?string $language = null): AllowedModificationsResponse
+    {
+        return $this->transport->send(new AllowedModificationsEndpoint($shipmentNumber, $language));
+    }
+
     public function stopShipment(StopShipmentRequest $request): ModifyDeliveryResponse
     {
         return $this->transport->send(new StopShipmentEndpoint($request));
