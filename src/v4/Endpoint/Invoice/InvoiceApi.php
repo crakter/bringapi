@@ -9,7 +9,7 @@ use Bring\Api\Http\Transport;
 /**
  * Invoice API — https://developer.bring.com/api/invoice/.
  *
- * Lists a customer's invoices. Bring rate-limits this API: a 429 answer
+ * Lists a customer's invoices and downloads them as PDF. Bring rate-limits this API: a 429 answer
  * carries a Retry-After header, and repeated identical requests in a short
  * time should be avoided.
  */
@@ -42,5 +42,16 @@ final class InvoiceApi
             $onlyWithSpecification,
             $onlyProcessed,
         ));
+    }
+
+    /**
+     * Downloads one invoice as PDF and returns the raw bytes.
+     *
+     * @param string $customerNumber The API customer number.
+     * @param string $invoiceNumber  E.g. {@see Invoice::$invoiceNumber} from {@see listInvoices()}.
+     */
+    public function downloadPdf(string $customerNumber, string $invoiceNumber): string
+    {
+        return $this->transport->send(new InvoicePdfEndpoint($customerNumber, $invoiceNumber));
     }
 }
