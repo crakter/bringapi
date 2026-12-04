@@ -33,7 +33,11 @@ abstract class ReturnFileTypes
     public const XML = 'xml';
     public const JSON = 'json';
     public const PDF = 'pdf';
-    public const XLS = 'xls';
+    // Bring's Reports API delivers Excel reports as .xlsx (the constant name
+    // is kept for backwards compatibility).
+    public const XLS = 'xlsx';
+    // Reports API: CSV report, delivered as a ZIP archive.
+    public const CSV = 'csv';
     public const HTML = 'html';
     public const PNG = 'png';
 }

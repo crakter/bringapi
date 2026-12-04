@@ -254,7 +254,7 @@ abstract class Base
     }
 
     /**
-     * Sets the Header to say we want XLS back from Bring API
+     * Sets the Header to say we want an Excel (.xlsx) file back from Bring API
      * @return ClientsInterface All clients must implement ClientsInterface
      */
     public function setReturnXls(): self
@@ -404,7 +404,7 @@ abstract class Base
 
                 return json_encode($xml);
             case ReturnFileTypes::XLS:
-                $tmpFile = tempnam(sys_get_temp_dir(), 'BringApi') ?: sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'bringapi_' . bin2hex(random_bytes(8)) . '.xls';
+                $tmpFile = tempnam(sys_get_temp_dir(), 'BringApi') ?: sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'bringapi_' . bin2hex(random_bytes(8)) . '.xlsx';
                 file_put_contents($tmpFile, (string) $this->getResponse()->getBody());
                 if (!class_exists(PhpSpreadsheetIOFactory::class) && !class_exists(\PHPExcel_IOFactory::class)) {
                     @unlink($tmpFile);

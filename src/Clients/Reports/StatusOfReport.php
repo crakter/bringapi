@@ -85,7 +85,7 @@ class StatusOfReport extends Base implements ClientsInterface
 
     /**
      * Gets the available xls from response, revert to status if not available
-     * @example https://www.mybring.com/reports/api/report/db285042-6e8d-4563-94ca-eb1100706a73.xls
+     * @example https://www.mybring.com/reports/api/report/db285042-6e8d-4563-94ca-eb1100706a73.xlsx
      * @see Base::toArray()
      * @see StatusOfReport::checkStatus()
      * @see StatusOfReport::getStatus()

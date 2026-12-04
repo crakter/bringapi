@@ -48,7 +48,7 @@ class GetReport extends Base implements ClientsInterface
     public function __construct(ApiEntityInterface $apiEntity = null, AuthorizationInterface $authorizationModule = null, ClientInterface $client = null)
     {
         parent::__construct($apiEntity, $authorizationModule, $client);
-        //Sets the reponse to XML as default - can be changed to XLS by ->setReturnXls()
+        //Sets the reponse to XML as default - can be changed to Excel (.xlsx) by ->setReturnXls()
         $this->setReturnXml();
     }
 

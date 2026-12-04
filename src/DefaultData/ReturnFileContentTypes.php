@@ -34,5 +34,9 @@ abstract class ReturnFileContentTypes
     public const JSON = 'application/json';
     public const HTML = 'text/html';
     public const PNG = 'image/png';
-    public const XLS = 'application/vnd.ms-excel';
+    // Excel (.xlsx) as documented by the Reports API (the constant name is
+    // kept for backwards compatibility).
+    public const XLS = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    // Reports API: CSV report, delivered as a ZIP archive.
+    public const CSV = 'application/zip';
 }
